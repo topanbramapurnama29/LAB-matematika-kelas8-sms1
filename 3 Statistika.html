@@ -1,0 +1,1273 @@
+<!DOCTYPE html>
+<html lang="id" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lab Statistika #3: Ukuran Penyebaran Data — Jangkauan &amp; Kuartil</title>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+
+    .tab-content {
+      animation: fadeIn 0.28s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.92); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .animate-pop-in {
+      animation: popIn 0.35s ease-out forwards;
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 50;
+    }
+
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #raport-standar-b,
+      #certificate-card * {
+        visibility: visible;
+      }
+      #raport-standar-b {
+        position: fixed;
+        inset: 0;
+        margin: auto;
+        width: 90%;
+        height: fit-content;
+        box-shadow: none !important;
+        border: 3px solid #2563eb !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 min-h-screen flex flex-col">
+
+  <!-- Canvas Konfeti Mandiri -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- HEADER STICKY BERGRADIEN (INDIGO-600 -> PURPLE-600) — JUDUL PENUH TANPA TRUNCATE -->
+  <header class="sticky top-0 z-40 bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-lg no-print">
+    <div class="max-w-6xl mx-auto px-4 py-3.5 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-white/15 backdrop-blur flex items-center justify-center shrink-0 border border-white/20">
+          <!-- Ikon Boxplot Inline SVG -->
+          <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="2" y1="12" x2="7" y2="12"></line>
+            <line x1="17" y1="12" x2="22" y2="12"></line>
+            <rect x="7" y="7" width="10" height="10" rx="1.5"></rect>
+            <line x1="12" y1="7" x2="12" y2="17"></line>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-xl font-extrabold tracking-tight leading-snug break-words whitespace-normal">
+            Lab Statistika #3: Ukuran Penyebaran Data &mdash; Jangkauan &amp; Kuartil
+          </h1>
+          <p class="text-xs sm:text-sm text-indigo-100 font-medium leading-snug">
+            BAB 10 &bull; Matematika Kelas VIII SMP
+          </p>
+        </div>
+      </div>
+
+      <!-- Tombol Toggle Dark/Light Mode -->
+      <button id="theme-toggle" type="button" aria-label="Ganti Tema"
+        class="p-2.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 transition flex items-center gap-2 shrink-0 cursor-pointer">
+        <svg id="icon-sun" class="w-5 h-5 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="5"></circle>
+          <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path>
+        </svg>
+        <svg id="icon-moon" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+        <span id="theme-label" class="hidden sm:inline text-xs font-semibold">Dark</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="max-w-6xl w-full mx-auto px-4 py-6 flex-1 space-y-5">
+
+    <!-- PANEL COLLAPSIBLE: BEKAL DARI PERTEMUAN SEBELUMNYA (FILE 2) -->
+    <div class="rounded-2xl border border-indigo-200 dark:border-indigo-900 bg-white dark:bg-slate-900 shadow-sm overflow-hidden no-print">
+      <button id="bekal-toggle" type="button"
+        class="w-full px-5 py-3.5 flex items-center justify-between gap-3 bg-indigo-50/80 dark:bg-indigo-950/50 hover:bg-indigo-100/70 dark:hover:bg-indigo-900/40 transition text-left cursor-pointer animate-pulse">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-indigo-600 text-white shrink-0">BEKAL</span>
+          <span class="font-bold text-sm sm:text-base text-indigo-900 dark:text-indigo-200 leading-snug">
+            Bekal dari Pertemuan Sebelumnya (File 2: Mean, Modus, Median)
+          </span>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <span id="bekal-hint" class="hidden sm:inline text-xs font-semibold text-indigo-600 dark:text-indigo-400">Klik untuk membuka</span>
+          <svg id="bekal-chevron" class="w-5 h-5 text-indigo-600 dark:text-indigo-300 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M6 9l6 6 6-6"></path>
+          </svg>
+        </div>
+      </button>
+      <div id="bekal-content" class="hidden px-5 py-4 border-t border-indigo-100 dark:border-indigo-900/60 space-y-3 text-xs sm:text-sm">
+        <div class="grid sm:grid-cols-3 gap-3">
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+            <strong class="text-indigo-700 dark:text-indigo-300 block mb-1">Mean / Rata-Rata (x&#772;)</strong>
+            Jumlah seluruh nilai datum dibagi banyaknya datum:
+            <div class="font-mono font-bold mt-1 text-indigo-800 dark:text-indigo-200">x&#772; = &Sigma;(x &middot; f) / &Sigma;f</div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+            <strong class="text-purple-700 dark:text-purple-300 block mb-1">Modus (M<sub>o</sub>)</strong>
+            Nilai datum yang <strong>paling sering muncul</strong> (memiliki frekuensi paling besar). Bisa 1, 2 (bimodus), atau tidak ada.
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+            <strong class="text-teal-700 dark:text-teal-300 block mb-1">Median (M<sub>e</sub> / Q<sub>2</sub> / K<sub>2</sub>)</strong>
+            <strong>Nilai tengah</strong> setelah data diurutkan dari terkecil ke terbesar. Konsep ini menjadi kunci untuk menentukan Kuartil!
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- NAVIGASI 4 TAB UTAMA -->
+    <nav class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 no-print" role="tablist">
+      <button type="button" data-tab="tab1" class="tab-btn p-3 rounded-xl text-left border transition shadow-sm bg-indigo-600 text-white border-indigo-600 cursor-pointer">
+        <span class="block text-[11px] font-semibold opacity-85 uppercase tracking-wider">Tab 1</span>
+        <span class="block font-bold text-sm leading-tight mt-0.5">Jangkauan (Range)</span>
+      </button>
+      <button type="button" data-tab="tab2" class="tab-btn p-3 rounded-xl text-left border transition bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-800 hover:border-indigo-400 cursor-pointer">
+        <span class="block text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider">Tab 2</span>
+        <span class="block font-bold text-sm leading-tight mt-0.5">Kuartil (K<sub>1</sub>, K<sub>2</sub>, K<sub>3</sub>)</span>
+      </button>
+      <button type="button" data-tab="tab3" class="tab-btn p-3 rounded-xl text-left border transition bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-800 hover:border-indigo-400 cursor-pointer">
+        <span class="block text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider">Tab 3</span>
+        <span class="block font-bold text-sm leading-tight mt-0.5">Diagram Kotak Garis</span>
+      </button>
+      <button type="button" data-tab="tab4" class="tab-btn p-3 rounded-xl text-left border transition bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-800 hover:border-indigo-400 cursor-pointer">
+        <span class="block text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider">Tab 4</span>
+        <span class="block font-bold text-sm leading-tight mt-0.5">Ringkasan &amp; Uji Peringkat</span>
+      </button>
+    </nav>
+
+    <!-- ===================================================== -->
+    <!-- TAB 1: JANGKAUAN (RANGE)                              -->
+    <!-- ===================================================== -->
+    <section id="tab1" class="tab-content space-y-6">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 space-y-5">
+        <div>
+          <h2 class="font-bold text-base sm:text-lg">Jangkauan (Range) &mdash; Selisih Nilai Terbesar dan Terkecil</h2>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+            Semakin <strong>kecil</strong> nilai jangkauan, semakin <strong>merata/stabil</strong> data tersebut. Semakin <strong>besar</strong> jangkauan, semakin <strong>menyebar</strong> datanya.
+          </p>
+        </div>
+
+        <div class="p-4 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-900 text-center font-mono font-bold text-sm sm:text-base text-indigo-800 dark:text-indigo-200">
+          R = x<sub>maks</sub> &minus; x<sub>min</sub>
+        </div>
+
+        <!-- 3 Tombol Preset Studi Kasus -->
+        <div class="flex flex-wrap gap-2">
+          <button type="button" data-range="72, 75, 78, 80, 76, 74, 77" class="range-preset-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 text-white border border-indigo-600 transition cursor-pointer">
+            Nilai Ulangan Kelas A (Stabil)
+          </button>
+          <button type="button" data-range="50, 65, 75, 85, 95, 60, 90" class="range-preset-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:border-purple-400 transition cursor-pointer">
+            Nilai Ulangan Kelas B (Menyebar)
+          </button>
+          <button type="button" data-range="70, 72, 74, 75, 73, 71, 100" class="range-preset-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:border-rose-400 transition cursor-pointer">
+            Data dengan Pencilan (Outlier)
+          </button>
+        </div>
+
+        <label class="block space-y-1">
+          <span class="text-xs font-bold text-slate-600 dark:text-slate-300">Input Data Bebas (pisahkan dengan koma):</span>
+          <input id="range-input" type="text" value="72, 75, 78, 80, 76, 74, 77"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 font-mono font-bold text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </label>
+
+        <!-- Data Terurut + Sorotan Min/Maks -->
+        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-3">
+          <div class="flex flex-wrap justify-between items-center gap-2 text-xs font-bold">
+            <span class="text-slate-600 dark:text-slate-300">Data setelah diurutkan:</span>
+            <div class="flex items-center gap-3">
+              <span class="inline-flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> x<sub>min</sub></span>
+              <span class="inline-flex items-center gap-1.5 text-rose-600 dark:text-rose-400"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> x<sub>maks</sub></span>
+            </div>
+          </div>
+          <div id="range-chips" class="flex flex-wrap items-center gap-2"></div>
+        </div>
+
+        <!-- Kartu Hasil Perhitungan -->
+        <div id="range-cards" class="grid sm:grid-cols-3 gap-3"></div>
+
+        <!-- Visualisasi Sebaran Titik Data pada Garis Bilangan (SVG) -->
+        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-2">
+          <span class="block text-xs font-bold text-slate-600 dark:text-slate-300">Visualisasi Sebaran Titik Data pada Garis Bilangan:</span>
+          <div class="w-full overflow-x-auto">
+            <svg id="range-svg" viewBox="0 0 600 130" class="w-full min-w-[460px] h-auto"></svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- TAB 2: KUARTIL (K1/Q1, K2/Q2, K3/Q3) — ALUR BERTAHAP  -->
+    <!-- ===================================================== -->
+    <section id="tab2" class="tab-content hidden space-y-6">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 space-y-5">
+        <div>
+          <h2 class="font-bold text-base sm:text-lg">Kuartil (K<sub>1</sub>/Q<sub>1</sub>, K<sub>2</sub>/Q<sub>2</sub>, K<sub>3</sub>/Q<sub>3</sub>) &mdash; Penemuan Bertahap 4 Bagian</h2>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+            Ikuti panduan langkah demi langkah di atas deret data untuk membelah data menjadi <strong>4 bagian sama banyak (4 warna berbeda)</strong>.
+          </p>
+        </div>
+
+        <!-- Tombol Preset Ganjil & Genap -->
+        <div class="flex flex-wrap gap-2">
+          <button type="button" data-q="4, 6, 7, 8, 10, 12, 15" class="q-preset-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 text-white border border-indigo-600 transition cursor-pointer">
+            Data Ganjil (n = 7)
+          </button>
+          <button type="button" data-q="52, 56, 60, 65, 70, 74, 78, 82, 90" class="q-preset-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:border-purple-400 transition cursor-pointer">
+            Data Ganjil (n = 9)
+          </button>
+          <button type="button" data-q="10, 12, 14, 16, 18, 20, 24, 28" class="q-preset-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:border-teal-400 transition cursor-pointer">
+            Data Genap (n = 8)
+          </button>
+          <button type="button" data-q="60, 65, 68, 70, 72, 76, 80, 84, 88, 92" class="q-preset-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:border-amber-400 transition cursor-pointer">
+            Data Genap (n = 10)
+          </button>
+        </div>
+
+        <label class="block space-y-1">
+          <span class="text-xs font-bold text-slate-600 dark:text-slate-300">Input Data Bebas (minimal 4 angka, pisahkan dengan koma):</span>
+          <input id="q-input" type="text" value="4, 6, 7, 8, 10, 12, 15"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 font-mono font-bold text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </label>
+
+        <!-- PANEL PANDUAN LANGKAH BERTAHAP (MUNCUL SATU PER SATU) -->
+        <div class="p-4 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
+              Panduan Menentukan Kuartil
+            </span>
+            <span id="q-step-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-indigo-600 text-white">
+              Tahap 0 / 3 &bull; Awal (Data Netral)
+            </span>
+          </div>
+
+          <div id="q-guide-steps" class="space-y-2 text-xs sm:text-sm"></div>
+
+          <!-- Tombol Aksi Bertahap -->
+          <div class="flex flex-wrap items-center gap-2 pt-1">
+            <button id="btn-step-k2" type="button"
+              class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 hover:bg-indigo-700 text-white transition shadow-sm cursor-pointer">
+              Tentukan K<sub>2</sub>
+            </button>
+            <button id="btn-step-k1" type="button"
+              class="hidden px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition shadow-sm cursor-pointer">
+              Tentukan K<sub>1</sub>
+            </button>
+            <button id="btn-step-k3" type="button"
+              class="hidden px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-rose-600 hover:bg-rose-700 text-white transition shadow-sm cursor-pointer">
+              Tentukan K<sub>3</sub>
+            </button>
+            <button id="btn-step-reset" type="button"
+              class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer">
+              Reset Langkah
+            </button>
+          </div>
+        </div>
+
+        <!-- DERET DATA INTERAKTIF DENGAN PENANDA & PEWARNAAN BERTAHAP -->
+        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-bold">
+            <span class="text-slate-600 dark:text-slate-300">Deret data terurut dari terkecil ke terbesar:</span>
+            <span id="q-n-badge" class="px-2.5 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 font-mono">n = 7</span>
+          </div>
+
+          <div id="q-visual-chips" class="flex flex-nowrap items-start justify-center gap-0.5 overflow-x-auto py-3 px-1"></div>
+
+          <!-- Legenda Warna Dinamis sesuai tahap -->
+          <div id="q-legend" class="flex flex-wrap justify-center gap-3 text-[11px] font-bold"></div>
+        </div>
+
+        <!-- Kartu Hasil Kuartil, H, Qd -->
+        <div id="q-result-cards" class="grid sm:grid-cols-2 lg:grid-cols-5 gap-3"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- TAB 3: DIAGRAM KOTAK GARIS (BOXPLOT)                  -->
+    <!-- ===================================================== -->
+    <section id="tab3" class="tab-content hidden space-y-6">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="font-bold text-base sm:text-lg">Diagram Kotak Garis (Boxplot) &amp; Analisis Sebaran</h2>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+              Menampilkan 5 ringkasan data sekaligus: <strong>x<sub>min</sub>, K<sub>1</sub>/Q<sub>1</sub>, K<sub>2</sub>/Q<sub>2</sub> (Median), K<sub>3</sub>/Q<sub>3</sub>, dan x<sub>maks</sub></strong>.
+            </p>
+          </div>
+          <button id="bp-toggle-compare" type="button" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-purple-600 hover:bg-purple-700 text-white transition shadow-sm cursor-pointer">
+            Mode Perbandingan 2 Dataset
+          </button>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-4">
+          <label class="block space-y-1">
+            <span class="text-xs font-bold text-indigo-700 dark:text-indigo-300">Dataset A (Kelas Stabil):</span>
+            <input id="bp-input-a" type="text" value="68, 72, 74, 75, 76, 78, 82"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 font-mono font-bold text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </label>
+          <label id="bp-wrap-b" class="hidden block space-y-1">
+            <span class="text-xs font-bold text-rose-600 dark:text-rose-400">Dataset B (Kelas Menyebar Lebar):</span>
+            <input id="bp-input-b" type="text" value="40, 55, 65, 75, 85, 92, 100"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 font-mono font-bold text-sm focus:outline-none focus:ring-2 focus:ring-rose-500" />
+          </label>
+        </div>
+
+        <!-- Visualisasi Boxplot SVG -->
+        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-2">
+          <div class="w-full overflow-x-auto">
+            <svg id="bp-svg" viewBox="0 0 640 240" class="w-full min-w-[480px] h-auto"></svg>
+          </div>
+        </div>
+
+        <div id="bp-analysis" class="p-4 rounded-xl bg-teal-50/70 dark:bg-teal-950/40 border border-teal-200 dark:border-teal-900 text-xs sm:text-sm text-teal-900 dark:text-teal-200 leading-relaxed"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- TAB 4: RINGKASAN, KUIS & UJI PERINGKAT                -->
+    <!-- ===================================================== -->
+    <section id="tab4" class="tab-content hidden space-y-6">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 space-y-4">
+        <h2 class="font-bold text-lg">Ringkasan Rumus Ukuran Penyebaran Data</h2>
+        <div class="overflow-x-auto">
+          <table class="w-full min-w-[680px] text-left text-xs sm:text-sm border-collapse">
+            <thead>
+              <tr class="bg-indigo-50 dark:bg-indigo-950/60 text-indigo-800 dark:text-indigo-200">
+                <th class="p-3 px-4 rounded-tl-xl font-bold whitespace-nowrap">Istilah</th>
+                <th class="p-3 px-4 font-bold whitespace-nowrap">Rumus</th>
+                <th class="p-3 px-4 rounded-tr-xl font-bold whitespace-nowrap">Keterangan</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+              <tr>
+                <td class="p-3 px-4 font-semibold whitespace-nowrap text-indigo-700 dark:text-indigo-400">Jangkauan (R)</td>
+                <td class="p-3 px-4 font-mono whitespace-nowrap">R = x<sub>maks</sub> &minus; x<sub>min</sub></td>
+                <td class="p-3 px-4 whitespace-nowrap">Selisih nilai terbesar dan nilai terkecil</td>
+              </tr>
+              <tr>
+                <td class="p-3 px-4 font-semibold whitespace-nowrap text-purple-700 dark:text-purple-400">Kuartil (K<sub>1</sub>/Q<sub>1</sub>, K<sub>2</sub>/Q<sub>2</sub>, K<sub>3</sub>/Q<sub>3</sub>)</td>
+                <td class="p-3 px-4 whitespace-nowrap">Membagi data terurut jadi 4 bagian</td>
+                <td class="p-3 px-4 whitespace-nowrap">K<sub>1</sub> = bawah, K<sub>2</sub> = median, K<sub>3</sub> = atas</td>
+              </tr>
+              <tr>
+                <td class="p-3 px-4 font-semibold whitespace-nowrap text-teal-700 dark:text-teal-400">Jangkauan kuartil atau jangkauan interkuartil (H)</td>
+                <td class="p-3 px-4 font-mono whitespace-nowrap">H = Q<sub>3</sub> &minus; Q<sub>1</sub></td>
+                <td class="p-3 px-4 whitespace-nowrap">Selisih kuartil atas dan kuartil bawah (lebar kotak boxplot)</td>
+              </tr>
+              <tr>
+                <td class="p-3 px-4 font-semibold whitespace-nowrap text-amber-700 dark:text-amber-400">Simpangan kuartil atau jangkauan semi interkuartil (Q<sub>d</sub>)</td>
+                <td class="p-3 px-4 font-mono whitespace-nowrap">Q<sub>d</sub> = &frac12; (Q<sub>3</sub> &minus; Q<sub>1</sub>)</td>
+                <td class="p-3 px-4 whitespace-nowrap">Setengah dari jangkauan kuartil atau jangkauan interkuartil</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Area Kuis Evaluasi Interaktif & Uji Peringkat (RAPORT STANDAR B - 3 Layar Terpisah) -->
+      <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-8 shadow-sm border border-slate-200 dark:border-slate-800">
+
+        <!-- 1. Layar Mulai Kuis -->
+        <div id="quiz-start-screen" class="max-w-xl mx-auto text-center space-y-5 py-4">
+          <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 text-white flex items-center justify-center text-3xl shadow-md">
+            🏆
+          </div>
+          <div class="space-y-1.5">
+            <span class="inline-block px-3 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 text-xs font-bold uppercase tracking-wider">Lab Statistika #3</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-800 dark:text-white">Uji Peringkat Penyebaran Data</h2>
+            <p class="text-sm text-slate-600 dark:text-slate-300">
+              Isi identitasmu lalu jawab <strong>10 soal evaluasi</strong> (jangkauan, kuartil, H, Qd, dan boxplot) untuk mendapatkan raport pencapaianmu!
+            </p>
+          </div>
+          <!-- Form Identitas Standar B: Nama, Kelas 8A-8J, Absen 1-40 -->
+          <div class="text-left space-y-3 bg-slate-50 dark:bg-slate-800/50 p-4 rounded-2xl border border-slate-200 dark:border-slate-700">
+            <div class="space-y-1.5">
+              <label for="student-name-input" class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">Nama Lengkap Siswa</label>
+              <input id="student-name-input" type="text" placeholder="Contoh: Raka Pratama" class="w-full px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 focus:border-indigo-500 outline-none text-sm font-semibold text-slate-800 dark:text-white">
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div class="space-y-1.5">
+                <label for="student-class-input" class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">Kelas</label>
+                <select id="student-class-input" class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 focus:border-indigo-500 outline-none text-sm font-semibold text-slate-800 dark:text-white">
+                  <option value="8A">8A</option>
+                  <option value="8B">8B</option>
+                  <option value="8C">8C</option>
+                  <option value="8D">8D</option>
+                  <option value="8E">8E</option>
+                  <option value="8F">8F</option>
+                  <option value="8G">8G</option>
+                  <option value="8H">8H</option>
+                  <option value="8I">8I</option>
+                  <option value="8J">8J</option>
+                </select>
+              </div>
+              <div class="space-y-1.5">
+                <label for="student-absent-input" class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">No. Absen</label>
+                <select id="student-absent-input" class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 focus:border-indigo-500 outline-none text-sm font-semibold text-slate-800 dark:text-white">
+                  <!-- Diisi otomatis 1-40 oleh JS -->
+                </select>
+              </div>
+            </div>
+          </div>
+          <button type="button" onclick="startQuiz()" class="w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm sm:text-base shadow-lg shadow-indigo-500/25 transition active:scale-95 cursor-pointer">
+            Mulai Kuis Evaluasi &rarr;
+          </button>
+        </div>
+
+        <!-- 2. Layar Pertanyaan Kuis (Wizard 1 per 1) -->
+        <div id="quiz-question-screen" class="hidden max-w-2xl mx-auto space-y-5">
+          <div class="flex items-center justify-between text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300">
+            <span id="quiz-progress-text">Soal 1 dari 10</span>
+            <span id="quiz-live-score" class="px-2.5 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300">Benar: 0</span>
+          </div>
+          <!-- Progress Bar -->
+          <div class="w-full h-2.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+            <div id="quiz-progress-bar" class="h-full bg-gradient-to-r from-indigo-500 to-purple-500 transition-all duration-300" style="width: 10%"></div>
+          </div>
+
+          <div class="space-y-2 pt-2">
+            <span id="quiz-category-badge" class="inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-indigo-100 dark:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300">Statistika</span>
+            <h3 id="quiz-question-text" class="text-base sm:text-lg font-bold text-slate-800 dark:text-white leading-snug"></h3>
+          </div>
+
+          <div id="quiz-options" class="grid grid-cols-1 gap-2.5">
+            <!-- Diisi oleh JS -->
+          </div>
+
+          <div id="quiz-feedback" class="hidden rounded-2xl p-4 text-xs sm:text-sm font-medium leading-relaxed"></div>
+
+          <div class="flex justify-end pt-2">
+            <button id="quiz-next-btn" type="button" onclick="nextQuizQuestion()" class="hidden px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-sm transition active:scale-95 cursor-pointer">
+              Soal Berikutnya &rarr;
+            </button>
+          </div>
+        </div>
+
+        <!-- 3. Layar Hasil / Kartu Raport Standar B -->
+        <div id="quiz-result-screen" class="hidden max-w-xl mx-auto animate-pop-in space-y-5">
+          <div id="raport-standar-b" class="relative rounded-3xl p-6 sm:p-8 text-center bg-gradient-to-br from-indigo-50 via-white to-amber-50 dark:from-slate-800 dark:via-slate-900 dark:to-purple-950 border-2 border-indigo-200 dark:border-indigo-700 shadow-lg space-y-4">
+            <div class="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-widest text-indigo-600 dark:text-indigo-300 bg-white/80 dark:bg-slate-800/80 px-3.5 py-1 rounded-full border border-indigo-200 dark:border-indigo-700">
+              Raport Pencapaian Praktikum
+            </div>
+            <p class="text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300">
+              Modul: <span id="cert-module-name" class="text-indigo-700 dark:text-indigo-300">Lab Statistika #3: Ukuran Penyebaran Data &mdash; Jangkauan &amp; Kuartil</span>
+            </p>
+            <div id="rank-icon" class="text-5xl">🏅</div>
+            <div>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Diberikan kepada:</p>
+              <h3 id="cert-student-name" class="text-2xl font-extrabold text-slate-800 dark:text-white mt-0.5">Siswa Hebat</h3>
+              <p id="cert-student-meta" class="text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300 mt-1">Kelas 8A &bull; Absen 1</p>
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-4 pt-1">
+              <div class="bg-white dark:bg-slate-800 rounded-2xl px-5 py-3 border border-slate-200 dark:border-slate-700 shadow-sm min-w-[120px]">
+                <p class="text-[11px] font-bold uppercase text-slate-500 dark:text-slate-400">Skor Akhir</p>
+                <p id="cert-score" class="text-3xl font-extrabold text-indigo-600 dark:text-indigo-400">100%</p>
+                <p id="cert-correct-detail" class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 mt-0.5">10 / 10 Benar</p>
+              </div>
+              <div class="bg-white dark:bg-slate-800 rounded-2xl px-5 py-3 border border-slate-200 dark:border-slate-700 shadow-sm min-w-[160px]">
+                <p class="text-[11px] font-bold uppercase text-slate-500 dark:text-slate-400">Predikat (Rank)</p>
+                <p id="cert-rank-badge" class="text-xl font-extrabold text-amber-600 dark:text-amber-400 mt-1">Mythical Immortal</p>
+              </div>
+            </div>
+            <p id="cert-message" class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed pt-1"></p>
+          </div>
+          <p class="text-center text-xs font-medium text-slate-500 dark:text-slate-400 no-print">
+            Silakan <strong>screenshot</strong> atau cetak kartu raport di atas sebagai bukti penyelesaian modul.
+          </p>
+          <div class="flex flex-wrap justify-center gap-3 no-print">
+            <button type="button" onclick="window.print()" class="px-5 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm transition active:scale-95 cursor-pointer">
+              Cetak / Simpan PDF
+            </button>
+            <button type="button" onclick="resetQuiz()" class="px-6 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-sm transition active:scale-95 cursor-pointer">
+              Ulangi Kuis Evaluasi
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="max-w-6xl w-full mx-auto px-4 py-6 text-center text-xs text-slate-500 dark:text-slate-400 no-print">
+    Lab Statistika #3 &bull; BAB 10 Statistika (Matematika Kelas VIII SMP)
+  </footer>
+
+  <script>
+    // =========================================================
+    // 1. UTILITAS, TEMA, BEKAL & NAVIGASI TAB
+    // =========================================================
+    const htmlEl = document.documentElement;
+    document.getElementById('theme-toggle').addEventListener('click', () => {
+      htmlEl.classList.toggle('dark');
+      const isDark = htmlEl.classList.contains('dark');
+      document.getElementById('icon-sun').classList.toggle('hidden', !isDark);
+      document.getElementById('icon-moon').classList.toggle('hidden', isDark);
+      document.getElementById('theme-label').textContent = isDark ? 'Light' : 'Dark';
+      updateRange();
+      renderBoxplot();
+    });
+
+    const bekalBtn = document.getElementById('bekal-toggle');
+    const bekalContent = document.getElementById('bekal-content');
+    const bekalChevron = document.getElementById('bekal-chevron');
+    const bekalHint = document.getElementById('bekal-hint');
+    let bekalOpenedOnce = false;
+    bekalBtn.addEventListener('click', () => {
+      const hidden = bekalContent.classList.toggle('hidden');
+      bekalChevron.classList.toggle('rotate-180', !hidden);
+      if (!bekalOpenedOnce) {
+        bekalOpenedOnce = true;
+        bekalBtn.classList.remove('animate-pulse');
+      }
+      bekalHint.textContent = hidden ? 'Klik untuk membuka' : 'Klik untuk menutup';
+    });
+
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const tabContents = document.querySelectorAll('.tab-content');
+    tabBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.tab;
+        tabBtns.forEach(b => {
+          const active = b === btn;
+          b.className = active
+            ? 'tab-btn p-3 rounded-xl text-left border transition shadow-sm bg-indigo-600 text-white border-indigo-600 cursor-pointer'
+            : 'tab-btn p-3 rounded-xl text-left border transition bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-800 hover:border-indigo-400 cursor-pointer';
+          b.querySelector('span').className = active
+            ? 'block text-[11px] font-semibold opacity-85 uppercase tracking-wider'
+            : 'block text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider';
+        });
+        tabContents.forEach(sec => sec.classList.toggle('hidden', sec.id !== target));
+      });
+    });
+
+    const parseNums = str => str.split(/[\s,;]+/).map(Number).filter(v => !Number.isNaN(v));
+    const fmtID = (num, dec = 2) => {
+      const rounded = Math.round(num * Math.pow(10, dec)) / Math.pow(10, dec);
+      return Number.isInteger(rounded) ? String(rounded) : rounded.toString().replace('.', ',');
+    };
+
+    function calcMedian(arr) {
+      const n = arr.length;
+      if (n === 0) return 0;
+      const mid = Math.floor(n / 2);
+      return n % 2 === 1 ? arr[mid] : (arr[mid - 1] + arr[mid]) / 2;
+    }
+
+    function calcQuartiles(nums) {
+      const sorted = [...nums].sort((a, b) => a - b);
+      const n = sorted.length;
+      const min = sorted[0];
+      const max = sorted[n - 1];
+      const q2 = calcMedian(sorted);
+      const mid = Math.floor(n / 2);
+      const lower = sorted.slice(0, mid);
+      const upper = n % 2 === 1 ? sorted.slice(mid + 1) : sorted.slice(mid);
+      const q1 = calcMedian(lower);
+      const q3 = calcMedian(upper);
+      const h = q3 - q1;
+      const qd = h / 2;
+      return { sorted, n, min, max, r: max - min, q1, q2, q3, h, qd, lower, upper };
+    }
+
+    // =========================================================
+    // 2. TAB 1: JANGKAUAN (RANGE)
+    // =========================================================
+    function updateRange() {
+      const nums = parseNums(document.getElementById('range-input').value);
+      const chipsEl = document.getElementById('range-chips');
+      const cardsEl = document.getElementById('range-cards');
+      const svg = document.getElementById('range-svg');
+      const isDark = htmlEl.classList.contains('dark');
+      const textCol = isDark ? '#e2e8f0' : '#334155';
+      const lineCol = isDark ? '#475569' : '#94a3b8';
+
+      if (nums.length < 2) {
+        chipsEl.innerHTML = `<span class="text-xs text-rose-500 font-semibold">Masukkan minimal 2 angka valid.</span>`;
+        cardsEl.innerHTML = '';
+        svg.innerHTML = '';
+        return;
+      }
+
+      const sorted = [...nums].sort((a, b) => a - b);
+      const min = sorted[0];
+      const max = sorted[sorted.length - 1];
+      const range = max - min;
+
+      chipsEl.innerHTML = sorted.map((v, i) => {
+        const isMin = i === 0;
+        const isMax = i === sorted.length - 1;
+        let cls = 'px-3 py-1.5 rounded-xl font-mono font-bold text-sm border ';
+        if (isMin) cls += 'bg-emerald-500 text-white border-emerald-600 shadow-sm';
+        else if (isMax) cls += 'bg-rose-500 text-white border-rose-600 shadow-sm';
+        else cls += 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-300 dark:border-slate-700';
+        return `<span class="${cls}">${v}</span>`;
+      }).join('');
+
+      cardsEl.innerHTML = `
+        <div class="p-4 rounded-2xl border border-emerald-200 dark:border-emerald-900 bg-emerald-50/70 dark:bg-emerald-950/30">
+          <span class="text-[11px] font-extrabold uppercase text-emerald-600 dark:text-emerald-400">Nilai Terkecil (x<sub>min</sub>)</span>
+          <div class="font-mono font-extrabold text-2xl text-emerald-700 dark:text-emerald-300 mt-1">${fmtID(min)}</div>
+        </div>
+        <div class="p-4 rounded-2xl border border-rose-200 dark:border-rose-900 bg-rose-50/70 dark:bg-rose-950/30">
+          <span class="text-[11px] font-extrabold uppercase text-rose-600 dark:text-rose-400">Nilai Terbesar (x<sub>maks</sub>)</span>
+          <div class="font-mono font-extrabold text-2xl text-rose-700 dark:text-rose-300 mt-1">${fmtID(max)}</div>
+        </div>
+        <div class="p-4 rounded-2xl border border-indigo-200 dark:border-indigo-900 bg-indigo-50/70 dark:bg-indigo-950/30">
+          <span class="text-[11px] font-extrabold uppercase text-indigo-600 dark:text-indigo-400">Jangkauan (R = x<sub>maks</sub> &minus; x<sub>min</sub>)</span>
+          <div class="font-mono font-extrabold text-2xl text-indigo-700 dark:text-indigo-300 mt-1">${fmtID(range)}</div>
+        </div>
+      `;
+
+      const padX = 50, w = 500, axisY = 80;
+      const span = max - min || 1;
+      const toX = v => padX + ((v - min) / span) * w;
+      let out = `<line x1="${padX - 15}" y1="${axisY}" x2="${padX + w + 15}" y2="${axisY}" stroke="${lineCol}" stroke-width="2.5" stroke-linecap="round"/>`;
+      out += `<line x1="${toX(min)}" y1="28" x2="${toX(max)}" y2="28" stroke="#6366f1" stroke-width="2.5"/>`;
+      out += `<line x1="${toX(min)}" y1="22" x2="${toX(min)}" y2="34" stroke="#6366f1" stroke-width="2.5"/>`;
+      out += `<line x1="${toX(max)}" y1="22" x2="${toX(max)}" y2="34" stroke="#6366f1" stroke-width="2.5"/>`;
+      out += `<text x="${(toX(min) + toX(max)) / 2}" y="20" text-anchor="middle" fill="#6366f1" font-size="13" font-weight="800">R = ${fmtID(range)}</text>`;
+
+      sorted.forEach((v, i) => {
+        const x = toX(v);
+        const col = i === 0 ? '#10b981' : (i === sorted.length - 1 ? '#f43f5e' : '#6366f1');
+        out += `<circle cx="${x}" cy="${axisY}" r="7" fill="${col}" stroke="${isDark ? '#020617' : '#ffffff'}" stroke-width="2"/>`;
+        if (i === 0 || i === sorted.length - 1) {
+          out += `<text x="${x}" y="${axisY + 26}" text-anchor="middle" fill="${col}" font-size="12" font-weight="800">${fmtID(v)}</text>`;
+        }
+      });
+      const midVal = (min + max) / 2;
+      out += `<text x="${toX(midVal)}" y="${axisY + 26}" text-anchor="middle" fill="${textCol}" font-size="11" font-weight="600">${fmtID(midVal, 1)}</text>`;
+      svg.innerHTML = out;
+    }
+
+    document.querySelectorAll('.range-preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.range-preset-btn').forEach(b => {
+          const active = b === btn;
+          b.className = active
+            ? 'range-preset-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 text-white border border-indigo-600 transition cursor-pointer'
+            : 'range-preset-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:border-indigo-400 transition cursor-pointer';
+        });
+        document.getElementById('range-input').value = btn.dataset.range;
+        updateRange();
+      });
+    });
+    document.getElementById('range-input').addEventListener('input', updateRange);
+
+    // =========================================================
+    // 3. TAB 2: KUARTIL (K1/Q1, K2/Q2, K3/Q3) — STEP-BY-STEP
+    // =========================================================
+    let qStep = 0; // 0 = Netral, 1 = K2 terpilih (2 warna), 2 = K1 terpilih (3 warna), 3 = K3 terpilih (4 warna)
+
+    function renderDivider(label, colorClass) {
+      return `
+        <div class="flex flex-col items-center px-0.5 shrink-0">
+          <div class="w-0.5 h-7 rounded-full bg-slate-400 dark:bg-slate-500"></div>
+          <span class="text-[9px] font-bold mt-0.5 ${colorClass} whitespace-nowrap">${label}</span>
+        </div>
+      `;
+    }
+
+    function updateQuartiles() {
+      const nums = parseNums(document.getElementById('q-input').value);
+      const chipsEl = document.getElementById('q-visual-chips');
+      const legendEl = document.getElementById('q-legend');
+      const cardsEl = document.getElementById('q-result-cards');
+      const guideEl = document.getElementById('q-guide-steps');
+      const stepBadge = document.getElementById('q-step-badge');
+      const nBadge = document.getElementById('q-n-badge');
+
+      const btnK2 = document.getElementById('btn-step-k2');
+      const btnK1 = document.getElementById('btn-step-k1');
+      const btnK3 = document.getElementById('btn-step-k3');
+
+      if (nums.length < 4) {
+        nBadge.textContent = `n = ${nums.length}`;
+        chipsEl.innerHTML = `<span class="text-xs text-rose-500 font-semibold">Masukkan minimal 4 angka valid untuk menghitung kuartil.</span>`;
+        legendEl.innerHTML = '';
+        cardsEl.innerHTML = '';
+        guideEl.innerHTML = '';
+        btnK2.classList.add('hidden');
+        btnK1.classList.add('hidden');
+        btnK3.classList.add('hidden');
+        return;
+      }
+
+      const st = calcQuartiles(nums);
+      const n = st.n;
+      const mid = Math.floor(n / 2);
+      const isOdd = n % 2 === 1;
+      nBadge.textContent = `n = ${n} (${isOdd ? 'Ganjil' : 'Genap'})`;
+
+      const lowerLen = st.lower.length;
+      const lowerMid = Math.floor(lowerLen / 2);
+      const lowerOdd = lowerLen % 2 === 1;
+
+      const upperStart = isOdd ? mid + 1 : mid;
+      const upperLen = st.upper.length;
+      const upperMid = Math.floor(upperLen / 2);
+      const upperOdd = upperLen % 2 === 1;
+
+      const badgeTexts = [
+        'Tahap 0 / 3 • Awal (Data Netral)',
+        'Tahap 1 / 3 • K2 Ditemukan (2 Warna)',
+        'Tahap 2 / 3 • K1 Ditemukan (3 Warna)',
+        'Tahap 3 / 3 • Selesai! (4 Warna)'
+      ];
+      stepBadge.textContent = badgeTexts[qStep];
+
+      btnK2.classList.toggle('hidden', qStep !== 0);
+      btnK1.classList.toggle('hidden', qStep !== 1);
+      btnK3.classList.toggle('hidden', qStep !== 2);
+
+      // Panduan Langkah Bertahap di Atas
+      let guideHtml = `
+        <div class="p-2.5 rounded-xl border ${qStep === 0 ? 'bg-white dark:bg-slate-900 border-indigo-400 shadow-sm' : 'bg-indigo-100/40 dark:bg-indigo-900/20 border-transparent opacity-85'}">
+          <strong>Langkah 1:</strong> Tentukan <strong>K<sub>2</sub> (Q<sub>2</sub> / Median)</strong> untuk membelah seluruh data menjadi <em>Data Bawah</em> (kiri) dan <em>Data Atas</em> (kanan).
+          ${qStep >= 1 ? `<span class="ml-1 font-mono font-extrabold text-indigo-700 dark:text-indigo-300">&rarr; K<sub>2</sub> = ${fmtID(st.q2)}</span>` : ''}
+        </div>
+      `;
+      if (qStep >= 1) {
+        guideHtml += `
+          <div class="p-2.5 rounded-xl border ${qStep === 1 ? 'bg-white dark:bg-slate-900 border-emerald-400 shadow-sm' : 'bg-emerald-100/40 dark:bg-emerald-900/20 border-transparent opacity-85'}">
+            <strong>Langkah 2:</strong> Belah <strong>Data Bawah</strong> [<span class="font-mono">${st.lower.join(', ')}</span>] untuk menentukan <strong>K<sub>1</sub> (Q<sub>1</sub> / Kuartil Bawah)</strong>.
+            ${qStep >= 2 ? `<span class="ml-1 font-mono font-extrabold text-emerald-700 dark:text-emerald-300">&rarr; K<sub>1</sub> = ${fmtID(st.q1)}</span>` : ''}
+          </div>
+        `;
+      }
+      if (qStep >= 2) {
+        guideHtml += `
+          <div class="p-2.5 rounded-xl border ${qStep === 2 ? 'bg-white dark:bg-slate-900 border-rose-400 shadow-sm' : 'bg-rose-100/40 dark:bg-rose-900/20 border-transparent opacity-85'}">
+            <strong>Langkah 3:</strong> Belah <strong>Data Atas</strong> [<span class="font-mono">${st.upper.join(', ')}</span>] untuk menentukan <strong>K<sub>3</sub> (Q<sub>3</sub> / Kuartil Atas)</strong>.
+            ${qStep >= 3 ? `<span class="ml-1 font-mono font-extrabold text-rose-700 dark:text-rose-300">&rarr; K<sub>3</sub> = ${fmtID(st.q3)}</span>` : ''}
+          </div>
+        `;
+      }
+      guideEl.innerHTML = guideHtml;
+
+      // Render Kotak Data Kompak (kuartil tetap netral!)
+      const neutralCls = 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-300 dark:border-slate-600';
+      const blueCls = 'bg-sky-100 dark:bg-sky-900/40 text-sky-900 dark:text-sky-100 border-sky-400';
+      const greenCls = 'bg-emerald-100 dark:bg-emerald-900/40 text-emerald-900 dark:text-emerald-100 border-emerald-400';
+      const amberCls = 'bg-amber-100 dark:bg-amber-900/40 text-amber-900 dark:text-amber-100 border-amber-400';
+      const roseCls = 'bg-rose-100 dark:bg-rose-900/40 text-rose-900 dark:text-rose-100 border-rose-400';
+
+      const makeBox = (val, boxCls, subTag = '') => `
+        <div class="relative flex flex-col items-center shrink-0">
+          <div class="min-w-[26px] h-7 px-1 rounded border ${boxCls} flex items-center justify-center font-mono font-semibold text-[11px] tabular-nums transition-all duration-300">
+            ${val}
+          </div>
+          ${subTag ? `<span class="text-[9px] font-bold mt-0.5 text-slate-600 dark:text-slate-300 whitespace-nowrap">${subTag}</span>` : `<span class="text-[9px] mt-0.5 opacity-0">-</span>`}
+        </div>
+      `;
+
+      // KHUSUS n = 10 & qStep >= 1: Tampilkan 2 baris bertumpuk (Data Bawah & Data Atas)
+      if (n === 10 && qStep >= 1) {
+        chipsEl.className = 'flex flex-col items-center justify-center gap-2.5 py-3 px-1 w-full';
+
+        // Baris Atas: 5 Data Bawah (indeks 0–4)
+        let rowTopHtml = '';
+        for (let i = 0; i < 5; i++) {
+          let cls = blueCls;
+          let tag = '';
+          if (qStep >= 2) {
+            if (i === 2) { cls = neutralCls; tag = 'K1'; }
+            else if (i < 2) { cls = blueCls; }
+            else { cls = greenCls; }
+          }
+          rowTopHtml += makeBox(st.sorted[i], cls, tag);
+        }
+
+        // Baris Bawah: 5 Data Atas (indeks 5–9)
+        let rowBotHtml = '';
+        for (let i = 5; i < 10; i++) {
+          let cls = amberCls;
+          let tag = '';
+          if (qStep >= 3) {
+            if (i === 7) { cls = neutralCls; tag = 'K3'; }
+            else if (i < 7) { cls = amberCls; }
+            else { cls = roseCls; }
+          }
+          rowBotHtml += makeBox(st.sorted[i], cls, tag);
+        }
+
+        chipsEl.innerHTML = `
+          <div class="w-full flex flex-col items-center gap-1">
+            <span class="text-[10px] font-bold text-slate-500 dark:text-slate-400">Baris Atas &bull; Data Bawah (5 datum)</span>
+            <div class="flex items-start justify-center gap-1.5">${rowTopHtml}</div>
+          </div>
+          <div class="w-full max-w-xs flex items-center gap-2 my-0.5">
+            <div class="flex-1 h-px bg-slate-300 dark:bg-slate-700"></div>
+            <span class="px-2 py-0.5 rounded-full border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-[10px] font-mono font-bold text-slate-700 dark:text-slate-200 whitespace-nowrap">K2 = ${fmtID(st.q2)}</span>
+            <div class="flex-1 h-px bg-slate-300 dark:bg-slate-700"></div>
+          </div>
+          <div class="w-full flex flex-col items-center gap-1">
+            <span class="text-[10px] font-bold text-slate-500 dark:text-slate-400">Baris Bawah &bull; Data Atas (5 datum)</span>
+            <div class="flex items-start justify-center gap-1.5">${rowBotHtml}</div>
+          </div>
+        `;
+      } else {
+        // Mode standar 1 baris kompak
+        chipsEl.className = 'flex flex-nowrap items-start justify-center gap-0.5 overflow-x-auto py-3 px-1';
+        let html = '';
+        for (let i = 0; i < n; i++) {
+          const val = st.sorted[i];
+
+          if (qStep >= 2 && !lowerOdd && i === lowerMid) {
+            html += renderDivider('K1', 'text-emerald-600 dark:text-emerald-400');
+          }
+          if (qStep >= 1 && !isOdd && i === mid) {
+            html += renderDivider('K2', 'text-indigo-600 dark:text-indigo-400');
+          }
+          if (qStep >= 3 && !upperOdd && i === upperStart + upperMid) {
+            html += renderDivider('K3', 'text-rose-600 dark:text-rose-400');
+          }
+
+          let boxCls = neutralCls;
+          let subTag = '';
+
+          if (qStep === 1) {
+            if (isOdd && i === mid) {
+              boxCls = neutralCls;
+              subTag = 'K2';
+            } else if (i < mid) {
+              boxCls = blueCls;
+            } else {
+              boxCls = amberCls;
+            }
+          } else if (qStep === 2) {
+            if (isOdd && i === mid) {
+              boxCls = neutralCls;
+              subTag = 'K2';
+            } else if (i < mid) {
+              if (lowerOdd && i === lowerMid) {
+                boxCls = neutralCls;
+                subTag = 'K1';
+              } else if (i < lowerMid) {
+                boxCls = blueCls;
+              } else {
+                boxCls = greenCls;
+              }
+            } else {
+              boxCls = amberCls;
+            }
+          } else if (qStep === 3) {
+            if (isOdd && i === mid) {
+              boxCls = neutralCls;
+              subTag = 'K2';
+            } else if (i < mid) {
+              if (lowerOdd && i === lowerMid) {
+                boxCls = neutralCls;
+                subTag = 'K1';
+              } else if (i < lowerMid) {
+                boxCls = blueCls;
+              } else {
+                boxCls = greenCls;
+              }
+            } else {
+              if (upperOdd && i === upperStart + upperMid) {
+                boxCls = neutralCls;
+                subTag = 'K3';
+              } else if (i < upperStart + upperMid) {
+                boxCls = amberCls;
+              } else {
+                boxCls = roseCls;
+              }
+            }
+          }
+
+          html += makeBox(val, boxCls, subTag);
+        }
+        chipsEl.innerHTML = html;
+      }
+
+      // Legenda Dinamis sesuai tahap
+      if (qStep === 0) {
+        legendEl.innerHTML = `<span class="text-slate-500 dark:text-slate-400">Belum ada pewarnaan. Klik <strong>Tentukan K<sub>2</sub></strong> untuk mulai membelah data.</span>`;
+      } else if (qStep === 1) {
+        legendEl.innerHTML = `
+          <span class="inline-flex items-center gap-1.5 text-sky-700 dark:text-sky-300"><span class="w-3 h-3 rounded bg-sky-400"></span> Data Bawah (50%)</span>
+          <span class="inline-flex items-center gap-1.5 text-amber-700 dark:text-amber-300"><span class="w-3 h-3 rounded bg-amber-400"></span> Data Atas (50%)</span>
+        `;
+      } else if (qStep === 2) {
+        legendEl.innerHTML = `
+          <span class="inline-flex items-center gap-1.5 text-sky-700 dark:text-sky-300"><span class="w-3 h-3 rounded bg-sky-400"></span> Bagian 1 (25%)</span>
+          <span class="inline-flex items-center gap-1.5 text-emerald-700 dark:text-emerald-300"><span class="w-3 h-3 rounded bg-emerald-400"></span> Bagian 2 (25%)</span>
+          <span class="inline-flex items-center gap-1.5 text-amber-700 dark:text-amber-300"><span class="w-3 h-3 rounded bg-amber-400"></span> Data Atas (50%)</span>
+        `;
+      } else {
+        legendEl.innerHTML = `
+          <span class="inline-flex items-center gap-1.5 text-sky-700 dark:text-sky-300"><span class="w-3 h-3 rounded bg-sky-400"></span> Bagian 1 (25%)</span>
+          <span class="inline-flex items-center gap-1.5 text-emerald-700 dark:text-emerald-300"><span class="w-3 h-3 rounded bg-emerald-400"></span> Bagian 2 (25%)</span>
+          <span class="inline-flex items-center gap-1.5 text-amber-700 dark:text-amber-300"><span class="w-3 h-3 rounded bg-amber-400"></span> Bagian 3 (25%)</span>
+          <span class="inline-flex items-center gap-1.5 text-rose-700 dark:text-rose-300"><span class="w-3 h-3 rounded bg-rose-400"></span> Bagian 4 (25%)</span>
+        `;
+      }
+
+      // Kartu Ringkasan Akhir
+      cardsEl.innerHTML = `
+        <div class="p-3.5 rounded-2xl border border-emerald-200 dark:border-emerald-900 bg-emerald-50/70 dark:bg-emerald-950/30 text-center">
+          <span class="text-[11px] font-extrabold uppercase text-emerald-600 dark:text-emerald-400">Kuartil Bawah (K<sub>1</sub>/Q<sub>1</sub>)</span>
+          <div class="font-mono font-extrabold text-2xl text-emerald-700 dark:text-emerald-300 mt-0.5">${qStep >= 2 ? fmtID(st.q1) : '?'}</div>
+        </div>
+        <div class="p-3.5 rounded-2xl border border-indigo-200 dark:border-indigo-900 bg-indigo-50/70 dark:bg-indigo-950/30 text-center">
+          <span class="text-[11px] font-extrabold uppercase text-indigo-600 dark:text-indigo-400">Median (K<sub>2</sub>/Q<sub>2</sub>)</span>
+          <div class="font-mono font-extrabold text-2xl text-indigo-700 dark:text-indigo-300 mt-0.5">${qStep >= 1 ? fmtID(st.q2) : '?'}</div>
+        </div>
+        <div class="p-3.5 rounded-2xl border border-rose-200 dark:border-rose-900 bg-rose-50/70 dark:bg-rose-950/30 text-center">
+          <span class="text-[11px] font-extrabold uppercase text-rose-600 dark:text-rose-400">Kuartil Atas (K<sub>3</sub>/Q<sub>3</sub>)</span>
+          <div class="font-mono font-extrabold text-2xl text-rose-700 dark:text-rose-300 mt-0.5">${qStep >= 3 ? fmtID(st.q3) : '?'}</div>
+        </div>
+        <div class="p-3.5 rounded-2xl border border-teal-200 dark:border-teal-900 bg-teal-50/70 dark:bg-teal-950/30 text-center">
+          <span class="text-[10px] font-extrabold uppercase text-teal-600 dark:text-teal-400 leading-tight block">Jangkauan kuartil atau jangkauan interkuartil (H = Q<sub>3</sub>&minus;Q<sub>1</sub>)</span>
+          <div class="font-mono font-extrabold text-2xl text-teal-700 dark:text-teal-300 mt-0.5">${qStep >= 3 ? fmtID(st.h) : '?'}</div>
+        </div>
+        <div class="p-3.5 rounded-2xl border border-amber-200 dark:border-amber-900 bg-amber-50/70 dark:bg-amber-950/30 text-center">
+          <span class="text-[10px] font-extrabold uppercase text-amber-600 dark:text-amber-400 leading-tight block">Simpangan kuartil atau jangkauan semi interkuartil (Q<sub>d</sub> = &frac12;H)</span>
+          <div class="font-mono font-extrabold text-2xl text-amber-700 dark:text-amber-300 mt-0.5">${qStep >= 3 ? fmtID(st.qd) : '?'}</div>
+        </div>
+      `;
+    }
+
+    document.getElementById('btn-step-k2').addEventListener('click', () => { qStep = 1; updateQuartiles(); });
+    document.getElementById('btn-step-k1').addEventListener('click', () => { qStep = 2; updateQuartiles(); });
+    document.getElementById('btn-step-k3').addEventListener('click', () => { qStep = 3; updateQuartiles(); });
+    document.getElementById('btn-step-reset').addEventListener('click', () => { qStep = 0; updateQuartiles(); });
+
+    document.querySelectorAll('.q-preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.q-preset-btn').forEach(b => {
+          const active = b === btn;
+          b.className = active
+            ? 'q-preset-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 text-white border border-indigo-600 transition cursor-pointer'
+            : 'q-preset-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:border-indigo-400 transition cursor-pointer';
+        });
+        document.getElementById('q-input').value = btn.dataset.q;
+        qStep = 0;
+        updateQuartiles();
+      });
+    });
+
+    document.getElementById('q-input').addEventListener('input', () => {
+      qStep = 0;
+      updateQuartiles();
+    });
+
+    // =========================================================
+    // 4. TAB 3: DIAGRAM KOTAK GARIS (BOXPLOT)
+    // =========================================================
+    let compareMode = false;
+    document.getElementById('bp-toggle-compare').addEventListener('click', () => {
+      compareMode = !compareMode;
+      document.getElementById('bp-wrap-b').classList.toggle('hidden', !compareMode);
+      document.getElementById('bp-toggle-compare').textContent = compareMode
+        ? 'Kembali ke 1 Dataset'
+        : 'Mode Perbandingan 2 Dataset';
+      renderBoxplot();
+    });
+
+    function renderBoxplot() {
+      const numsA = parseNums(document.getElementById('bp-input-a').value);
+      const numsB = parseNums(document.getElementById('bp-input-b').value);
+      const svg = document.getElementById('bp-svg');
+      const analysisEl = document.getElementById('bp-analysis');
+      const isDark = htmlEl.classList.contains('dark');
+      const textCol = isDark ? '#e2e8f0' : '#334155';
+      const gridCol = isDark ? '#334155' : '#cbd5e1';
+
+      if (numsA.length < 4 || (compareMode && numsB.length < 4)) {
+        svg.innerHTML = `<text x="320" y="120" text-anchor="middle" fill="${textCol}" font-size="14" font-weight="700">Masukkan minimal 4 angka valid pada setiap dataset.</text>`;
+        analysisEl.textContent = '';
+        return;
+      }
+
+      const stA = calcQuartiles(numsA);
+      const stB = compareMode ? calcQuartiles(numsB) : null;
+      const gMin = compareMode ? Math.min(stA.min, stB.min) : stA.min;
+      const gMax = compareMode ? Math.max(stA.max, stB.max) : stA.max;
+      const span = gMax - gMin || 1;
+      const padX = 75, w = 510;
+      const toX = v => padX + ((v - gMin) / span) * w;
+
+      let out = `<line x1="${padX - 10}" y1="195" x2="${padX + w + 10}" y2="195" stroke="${gridCol}" stroke-width="2"/>`;
+      for (let i = 0; i <= 4; i++) {
+        const val = gMin + (span * i) / 4;
+        const x = toX(val);
+        out += `<line x1="${x}" y1="190" x2="${x}" y2="200" stroke="${gridCol}" stroke-width="2"/>`;
+        out += `<text x="${x}" y="218" text-anchor="middle" fill="${textCol}" font-size="11" font-weight="600">${fmtID(val, 1)}</text>`;
+      }
+
+      function drawOne(st, cy, color, fill, label) {
+        const xMin = toX(st.min), xQ1 = toX(st.q1), xQ2 = toX(st.q2), xQ3 = toX(st.q3), xMax = toX(st.max);
+        let s = `<text x="12" y="${cy + 4}" fill="${color}" font-size="12" font-weight="800">${label}</text>`;
+        s += `<line x1="${xMin}" y1="${cy}" x2="${xQ1}" y2="${cy}" stroke="${color}" stroke-width="2.5"/>`;
+        s += `<line x1="${xQ3}" y1="${cy}" x2="${xMax}" y2="${cy}" stroke="${color}" stroke-width="2.5"/>`;
+        s += `<line x1="${xMin}" y1="${cy - 12}" x2="${xMin}" y2="${cy + 12}" stroke="${color}" stroke-width="2.5"/>`;
+        s += `<line x1="${xMax}" y1="${cy - 12}" x2="${xMax}" y2="${cy + 12}" stroke="${color}" stroke-width="2.5"/>`;
+        s += `<rect x="${xQ1}" y="${cy - 22}" width="${Math.max(2, xQ3 - xQ1)}" height="44" rx="6" fill="${fill}" stroke="${color}" stroke-width="2.5"/>`;
+        s += `<line x1="${xQ2}" y1="${cy - 22}" x2="${xQ2}" y2="${cy + 22}" stroke="${color}" stroke-width="3.5"/>`;
+        s += `<text x="${xMin}" y="${cy - 18}" text-anchor="middle" fill="${textCol}" font-size="10" font-weight="700">${fmtID(st.min)}</text>`;
+        s += `<text x="${xQ1}" y="${cy + 36}" text-anchor="middle" fill="${color}" font-size="10" font-weight="700">K1:${fmtID(st.q1)}</text>`;
+        s += `<text x="${xQ2}" y="${cy - 28}" text-anchor="middle" fill="${color}" font-size="11" font-weight="800">K2:${fmtID(st.q2)}</text>`;
+        s += `<text x="${xQ3}" y="${cy + 36}" text-anchor="middle" fill="${color}" font-size="10" font-weight="700">K3:${fmtID(st.q3)}</text>`;
+        s += `<text x="${xMax}" y="${cy - 18}" text-anchor="middle" fill="${textCol}" font-size="10" font-weight="700">${fmtID(st.max)}</text>`;
+        return s;
+      }
+
+      if (!compareMode) {
+        out += drawOne(stA, 100, '#4f46e5', isDark ? 'rgba(99,102,241,0.28)' : 'rgba(99,102,241,0.18)', 'Data A');
+        analysisEl.innerHTML = `<strong>Ringkasan 5 Serangkai Dataset A:</strong> x<sub>min</sub> = ${fmtID(stA.min)}, K<sub>1</sub>/Q<sub>1</sub> = ${fmtID(stA.q1)}, K<sub>2</sub>/Q<sub>2</sub> = ${fmtID(stA.q2)}, K<sub>3</sub>/Q<sub>3</sub> = ${fmtID(stA.q3)}, x<sub>maks</sub> = ${fmtID(stA.max)}. Lebar kotak (<strong>jangkauan kuartil atau jangkauan interkuartil H = ${fmtID(stA.h)}</strong>) menunjukkan sebaran 50% data tengah.`;
+      } else {
+        out += drawOne(stA, 65, '#4f46e5', isDark ? 'rgba(99,102,241,0.28)' : 'rgba(99,102,241,0.18)', 'Data A');
+        out += drawOne(stB, 145, '#e11d48', isDark ? 'rgba(244,63,94,0.25)' : 'rgba(244,63,94,0.16)', 'Data B');
+        const moreStable = stA.h <= stB.h ? 'Dataset A' : 'Dataset B';
+        analysisEl.innerHTML = `<strong>Perbandingan Sebaran:</strong> Jangkauan kuartil atau jangkauan interkuartil Dataset A adalah <strong>H = ${fmtID(stA.h)}</strong> (R = ${fmtID(stA.r)}), sedangkan Dataset B adalah <strong>H = ${fmtID(stB.h)}</strong> (R = ${fmtID(stB.r)}). Kotak yang lebih pendek menunjukkan data lebih <strong>stabil/merata</strong> &mdash; dalam contoh ini <strong>${moreStable}</strong> lebih merata.`;
+      }
+
+      svg.innerHTML = out;
+    }
+
+    document.getElementById('bp-input-a').addEventListener('input', renderBoxplot);
+    document.getElementById('bp-input-b').addEventListener('input', renderBoxplot);
+
+    // =========================================================
+    // 5. TAB 4: KUIS EVALUASI & RAPORT STANDAR B
+    // =========================================================
+    const quizQuestions = [
+      { cat: 'Jangkauan', q: 'Jangkauan (Range) dari data 65, 70, 72, 80, 95 adalah...', options: ['20', '25', '30', '35'], ans: 2, exp: 'R = xmaks - xmin = 95 - 65 = 30.' },
+      { cat: 'Interpretasi', q: 'Jika dua kelas memiliki rata-rata nilai yang sama, kelas yang memiliki nilai jangkauan lebih kecil menunjukkan data yang...', options: ['Lebih menyebar', 'Lebih merata dan stabil', 'Lebih banyak pencilan', 'Selalu lebih tinggi'], ans: 1, exp: 'Semakin kecil jangkauan, semakin rapat/stabil sebaran nilai siswa.' },
+      { cat: 'Kuartil', q: 'Kuartil membagi sekumpulan data yang telah diurutkan menjadi ... bagian sama banyak.', options: ['2 bagian', '3 bagian', '4 bagian', '5 bagian'], ans: 2, exp: 'K1, K2, dan K3 membagi data terurut menjadi 4 bagian (masing-masing 25%).' },
+      { cat: 'Kuartil', q: 'Kuartil tengah (K2/Q2) memiliki nama lain yaitu...', options: ['Mean', 'Modus', 'Median', 'Jangkauan'], ans: 2, exp: 'K2 tepat berada di tengah data terurut sehingga sama dengan Median.' },
+      { cat: 'Kuartil', q: 'Diketahui data terurut: 4, 6, 7, 8, 10, 12, 15. Nilai K1, K2, dan K3 berturut-turut adalah...', options: ['6, 8, 12', '4, 8, 15', '6, 7, 10', '7, 8, 12'], ans: 0, exp: 'n=7 → K2 = 8. Paruh bawah [4,6,7] → K1 = 6. Paruh atas [10,12,15] → K3 = 12.' },
+      { cat: 'Jangkauan Kuartil', q: 'Rumus jangkauan kuartil atau jangkauan interkuartil (H) adalah...', options: ['Q1 + Q3', 'Q3 - Q1', 'Q2 - Q1', '½ (Q3 - Q1)'], ans: 1, exp: 'Jangkauan kuartil atau jangkauan interkuartil H = Q3 - Q1.' },
+      { cat: 'Simpangan Kuartil', q: 'Jika diketahui Q1 = 60 dan Q3 = 84, maka nilai simpangan kuartil atau jangkauan semi interkuartil (Qd) adalah...', options: ['12', '18', '24', '72'], ans: 0, exp: 'Simpangan kuartil atau jangkauan semi interkuartil Qd = ½ (Q3 - Q1) = ½ (84 - 60) = 12.' },
+      { cat: 'Boxplot', q: 'Pada Diagram Kotak Garis (Boxplot), panjang kotak menunjukkan nilai...', options: ['Jangkauan (R)', 'Jangkauan kuartil atau jangkauan interkuartil (H)', 'Nilai minimum', 'Modus'], ans: 1, exp: 'Kotak pada boxplot membentang dari Q1 ke Q3 sehingga panjangnya sama dengan H = Q3 - Q1.' },
+      { cat: 'Prosedur', q: 'Langkah PERTAMA yang wajib dilakukan sebelum menentukan Jangkauan maupun Kuartil adalah...', options: ['Mengurutkan data dari terkecil ke terbesar', 'Mencari rata-rata', 'Mengalikan semua datum', 'Menghapus nilai tengah'], ans: 0, exp: 'Data harus diurutkan terlebih dahulu dari terkecil ke terbesar.' },
+      { cat: 'Jangkauan', q: 'Jika nilai minimum suatu data adalah 50 dan jangkauannya 38, maka nilai maksimumnya adalah...', options: ['12', '76', '88', '98'], ans: 2, exp: 'xmaks = xmin + R = 50 + 38 = 88.' }
+    ];
+
+    const MODULE_TITLE = 'Lab Statistika #3: Ukuran Penyebaran Data — Jangkauan & Kuartil';
+    let currentQIdx = 0;
+    let correctCount = 0;
+    let answeredCurrent = false;
+    let studentName = 'Siswa Hebat';
+    let studentClass = '8A';
+    let studentAbsent = '1';
+
+    function initAbsentDropdown() {
+      const absentSelect = document.getElementById('student-absent-input');
+      if (!absentSelect) return;
+      absentSelect.innerHTML = '';
+      for (let i = 1; i <= 40; i++) {
+        const opt = document.createElement('option');
+        opt.value = i;
+        opt.textContent = i;
+        absentSelect.appendChild(opt);
+      }
+    }
+
+    function startQuiz() {
+      const input = document.getElementById('student-name-input').value.trim();
+      studentName = input || 'Siswa Hebat';
+      studentClass = document.getElementById('student-class-input').value || '8A';
+      studentAbsent = document.getElementById('student-absent-input').value || '1';
+      currentQIdx = 0;
+      correctCount = 0;
+      document.getElementById('quiz-start-screen').classList.add('hidden');
+      document.getElementById('quiz-result-screen').classList.add('hidden');
+      document.getElementById('quiz-question-screen').classList.remove('hidden');
+      renderQuizQuestion();
+    }
+
+    function renderQuizQuestion() {
+      answeredCurrent = false;
+      const q = quizQuestions[currentQIdx];
+      const total = quizQuestions.length;
+      document.getElementById('quiz-progress-text').textContent = `Soal ${currentQIdx + 1} dari ${total}`;
+      document.getElementById('quiz-live-score').textContent = `Benar: ${correctCount}`;
+      document.getElementById('quiz-progress-bar').style.width = `${((currentQIdx + 1) / total) * 100}%`;
+      document.getElementById('quiz-category-badge').textContent = q.cat;
+      document.getElementById('quiz-question-text').textContent = q.q;
+      document.getElementById('quiz-feedback').classList.add('hidden');
+      document.getElementById('quiz-next-btn').classList.add('hidden');
+
+      const optContainer = document.getElementById('quiz-options');
+      optContainer.innerHTML = '';
+      const letters = ['A', 'B', 'C', 'D'];
+      q.options.forEach((opt, i) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.id = `q-opt-${i}`;
+        btn.className = 'text-left px-4 py-3 rounded-2xl bg-slate-50 dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 hover:border-indigo-400 dark:hover:border-indigo-500 text-sm font-semibold text-slate-700 dark:text-slate-200 transition flex items-center gap-3 cursor-pointer';
+        btn.innerHTML = `<span class="w-7 h-7 shrink-0 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-xs font-extrabold text-indigo-600 dark:text-indigo-400">${letters[i]}</span><span>${opt}</span>`;
+        btn.onclick = () => selectQuizOption(i);
+        optContainer.appendChild(btn);
+      });
+    }
+
+    function selectQuizOption(selectedIdx) {
+      if (answeredCurrent) return;
+      answeredCurrent = true;
+      const q = quizQuestions[currentQIdx];
+      const fb = document.getElementById('quiz-feedback');
+      fb.classList.remove('hidden');
+
+      for (let i = 0; i < q.options.length; i++) {
+        const btn = document.getElementById(`q-opt-${i}`);
+        btn.classList.add('pointer-events-none');
+        if (i === q.ans) {
+          btn.className = 'text-left px-4 py-3 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 border-2 border-emerald-500 text-sm font-bold text-emerald-800 dark:text-emerald-200 flex items-center gap-3';
+        } else if (i === selectedIdx) {
+          btn.className = 'text-left px-4 py-3 rounded-2xl bg-rose-50 dark:bg-rose-950/60 border-2 border-rose-500 text-sm font-semibold text-rose-800 dark:text-rose-200 flex items-center gap-3';
+        }
+      }
+
+      if (selectedIdx === q.ans) {
+        correctCount++;
+        document.getElementById('quiz-live-score').textContent = `Benar: ${correctCount}`;
+        fb.className = 'rounded-2xl p-4 text-xs sm:text-sm font-medium leading-relaxed bg-emerald-50 dark:bg-emerald-950/50 text-emerald-900 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800';
+        fb.innerHTML = `✅ <strong>Benar!</strong> ${q.exp}`;
+      } else {
+        fb.className = 'rounded-2xl p-4 text-xs sm:text-sm font-medium leading-relaxed bg-rose-50 dark:bg-rose-950/50 text-rose-900 dark:text-rose-200 border border-rose-200 dark:border-rose-800';
+        fb.innerHTML = `❌ <strong>Belum tepat.</strong> ${q.exp}`;
+      }
+
+      const nextBtn = document.getElementById('quiz-next-btn');
+      nextBtn.textContent = currentQIdx === quizQuestions.length - 1 ? 'Lihat Raport & Peringkat 🏆' : 'Soal Berikutnya →';
+      nextBtn.classList.remove('hidden');
+    }
+
+    function nextQuizQuestion() {
+      if (currentQIdx < quizQuestions.length - 1) {
+        currentQIdx++;
+        renderQuizQuestion();
+      } else {
+        showQuizResult();
+      }
+    }
+
+    /* Raport Standar B: Skala Persentase (0-100) */
+    function getRankInfo(score) {
+      if (score === 100) return { name: 'Mythical Immortal', icon: '👑', color: 'text-rose-600 dark:text-rose-400', msg: 'Sempurna! Penguasaanmu tentang jangkauan, kuartil, H, Qd, dan boxplot benar-benar tanpa cela!' };
+      if (score >= 90) return { name: 'Mythical Glory', icon: '🌟', color: 'text-fuchsia-600 dark:text-fuchsia-400', msg: 'Luar biasa tinggi! Hanya sedikit lagi menuju kesempurnaan mutlak.' };
+      if (score >= 80) return { name: 'Mythic', icon: '🏆', color: 'text-amber-600 dark:text-amber-400', msg: 'Selamat! Kamu sudah menembus peringkat Mythic dalam memahami Lab Statistika #3!' };
+      if (score >= 70) return { name: 'Legend', icon: '⚡', color: 'text-purple-600 dark:text-purple-400', msg: 'Keren sekali! Pemahamanmu sudah sangat solid. Coba sedikit lagi untuk meraih Mythic!' };
+      if (score >= 50) return { name: 'Epic', icon: '🛡️', color: 'text-teal-600 dark:text-teal-400', msg: 'Bagus! Kamu menguasai sebagian besar materi. Tinjau ulang beberapa konsep penyebaran data agar makin mantap.' };
+      if (score >= 20) return { name: 'Elite', icon: '⚔️', color: 'text-indigo-600 dark:text-indigo-400', msg: 'Terus semangat berlatih! Pelajari kembali simulasi Tab 1–3 untuk naik peringkat lebih tinggi.' };
+      return { name: 'Warrior', icon: '🔰', color: 'text-slate-600 dark:text-slate-300', msg: 'Jangan menyerah! Pelajari kembali eksperimen di Tab 1–3 lalu coba ulangi kuisnya.' };
+    }
+
+    function showQuizResult() {
+      const total = quizQuestions.length;
+      const score = Math.round((correctCount / total) * 100);
+      const rank = getRankInfo(score);
+
+      document.getElementById('quiz-question-screen').classList.add('hidden');
+      document.getElementById('quiz-result-screen').classList.remove('hidden');
+
+      document.getElementById('cert-module-name').textContent = MODULE_TITLE;
+      document.getElementById('cert-student-name').textContent = studentName;
+      document.getElementById('cert-student-meta').textContent = `Kelas ${studentClass} • Absen ${studentAbsent}`;
+      document.getElementById('cert-score').textContent = `${score}%`;
+      document.getElementById('cert-correct-detail').textContent = `${correctCount} / ${total} Benar`;
+      document.getElementById('rank-icon').textContent = rank.icon;
+
+      const rankBadge = document.getElementById('cert-rank-badge');
+      rankBadge.textContent = rank.name;
+      rankBadge.className = `text-xl font-extrabold mt-1 ${rank.color}`;
+      document.getElementById('cert-message').textContent = rank.msg;
+
+      if (score >= 80) {
+        launchConfetti();
+      }
+    }
+
+    function resetQuiz() {
+      document.getElementById('quiz-result-screen').classList.add('hidden');
+      document.getElementById('quiz-start-screen').classList.remove('hidden');
+    }
+
+    function launchConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ['#6366f1', '#8b5cf6', '#14b8a6', '#f59e0b', '#f43f5e', '#38bdf8'];
+      const pieces = Array.from({ length: 130 }, () => ({
+        x: Math.random() * canvas.width, y: -20 - Math.random() * canvas.height * 0.4,
+        w: 6 + Math.random() * 6, h: 8 + Math.random() * 8,
+        vy: 2.5 + Math.random() * 3.5, vx: -1.5 + Math.random() * 3,
+        rot: Math.random() * Math.PI * 2, vr: -0.1 + Math.random() * 0.2,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      }));
+      let frames = 0;
+      function tick() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach(p => {
+          p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+          ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+          ctx.fillStyle = p.color; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        });
+        if (++frames < 220) requestAnimationFrame(tick);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      requestAnimationFrame(tick);
+    }
+
+    // Inisialisasi Awal
+    updateRange();
+    updateQuartiles();
+    renderBoxplot();
+    initAbsentDropdown();
+  </script>
+</body>
+</html>

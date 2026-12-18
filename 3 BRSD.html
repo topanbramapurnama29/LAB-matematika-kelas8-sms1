@@ -1,0 +1,1394 @@
+<!DOCTYPE html>
+<html lang="id" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lab BRSD #3: Volume Bangun Ruang Sisi Datar</title>
+  <!-- Font Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .tab-content { animation: fadeIn 0.28s ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    input[type="range"] { accent-color: #4f46e5; }
+    .dark input[type="range"] { accent-color: #818cf8; }
+    @keyframes popIn {
+      0% { transform: scale(0.92); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop-in {
+      animation: popIn 0.35s ease-out forwards;
+    }
+    @keyframes bekalBlink {
+      0%, 100% {
+        box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.55);
+        background-color: rgba(99, 102, 241, 0.08);
+      }
+      50% {
+        box-shadow: 0 0 0 6px rgba(99, 102, 241, 0);
+        background-color: rgba(245, 158, 11, 0.16);
+      }
+    }
+    .bekal-blink {
+      animation: bekalBlink 1.4s ease-in-out infinite;
+    }
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 50;
+    }
+    @media print {
+      body * { visibility: hidden; }
+      #raport-standar-b, #raport-standar-b * { visibility: visible; }
+      #raport-standar-b {
+        position: fixed;
+        inset: 0;
+        margin: auto;
+        width: 90%;
+        height: fit-content;
+        box-shadow: none !important;
+        border: 3px solid #2563eb !important;
+      }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 min-h-screen flex flex-col">
+
+  <!-- Canvas Konfeti -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- 1. HEADER STICKY BERGRADIEN (INDIGO-PURPLE-TEAL) -->
+  <header class="sticky top-0 z-40 bg-gradient-to-r from-indigo-600 via-purple-600 to-teal-600 text-white shadow-lg">
+    <div class="max-w-6xl mx-auto px-4 py-3.5 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-white/15 backdrop-blur flex items-center justify-center shrink-0 border border-white/20">
+          <!-- Ikon Volume / Kubus 3D Inline SVG -->
+          <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+            <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+            <line x1="12" y1="22.08" x2="12" y2="12"></line>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-lg sm:text-xl font-extrabold tracking-tight truncate">Lab BRSD #3: Volume BRSD</h1>
+          <p class="text-xs sm:text-sm text-indigo-100 font-medium truncate">BAB 8: Bangun Ruang Sisi Datar &bull; Kelas 8 SMP</p>
+        </div>
+      </div>
+
+      <!-- Tombol Toggle Dark/Light Mode -->
+      <button id="theme-toggle" type="button" aria-label="Ganti Tema"
+        class="p-2.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 transition flex items-center gap-2 shrink-0 cursor-pointer">
+        <svg id="icon-sun" class="w-5 h-5 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="5"></circle>
+          <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path>
+        </svg>
+        <svg id="icon-moon" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+        <span id="theme-label" class="hidden sm:inline text-xs font-semibold">Dark</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="max-w-6xl w-full mx-auto px-4 py-6 flex-1 space-y-5">
+
+    <!-- 2. PANEL COLLAPSIBLE: BEKAL DARI PERTEMUAN SEBELUMNYA -->
+    <section class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+      <button id="prereq-toggle" type="button"
+        class="w-full px-5 py-3.5 flex items-center justify-between text-left hover:bg-slate-50 dark:hover:bg-slate-800/60 transition cursor-pointer bekal-blink">
+        <div class="flex items-center gap-3">
+          <span class="w-8 h-8 rounded-lg bg-indigo-100 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-bold text-sm">
+            💡
+          </span>
+          <div>
+            <h2 class="font-bold text-sm sm:text-base">Bekal dari Pertemuan Sebelumnya</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Klik untuk mengingat satuan volume (1 liter = 1 dm&sup3; = 1.000 cm&sup3;) &amp; konsep luas alas</p>
+          </div>
+        </div>
+        <svg id="prereq-arrow" class="w-5 h-5 text-slate-400 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="6 9 12 15 18 9"></polyline>
+        </svg>
+      </button>
+
+      <div id="prereq-body" class="hidden px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800">
+        <div class="grid md:grid-cols-2 gap-4">
+          <div class="p-4 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-100 dark:border-indigo-900/60">
+            <h3 class="font-bold text-indigo-700 dark:text-indigo-300 text-sm mb-2">1. Konversi Satuan Volume &amp; Liter</h3>
+            <div class="px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-indigo-200 dark:border-indigo-800 font-mono font-bold text-indigo-700 dark:text-indigo-300 text-center text-xs sm:text-sm">
+              1 liter = 1 dm&sup3; = 1.000 cm&sup3;
+            </div>
+            <p class="text-xs text-slate-600 dark:text-slate-400 mt-2">
+              Tangga satuan kubik (m&sup3;, dm&sup3;, cm&sup3;) turun 1 tingkat dikali <strong>1.000</strong>, naik 1 tingkat dibagi <strong>1.000</strong>.
+            </p>
+          </div>
+
+          <div class="p-4 rounded-xl bg-teal-50/70 dark:bg-teal-950/40 border border-teal-100 dark:border-teal-900/60">
+            <h3 class="font-bold text-teal-700 dark:text-teal-300 text-sm mb-2">2. Konsep Luas Alas</h3>
+            <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+              <strong>Volume</strong> adalah ukuran seberapa banyak ruang (isi) yang dapat ditempati suatu bangun ruang. Untuk bangun tegak seperti kubus, balok, dan prisma, kita cukup mengalikan <strong>Luas Alas &times; Tinggi</strong>.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. PANEL DI LUAR: BEKAL TAMBAHAN (RUMUS LUAS BANGUN DATAR + ILUSTRASI SVG) -->
+    <section class="bg-white dark:bg-slate-900 rounded-2xl border-2 border-amber-200 dark:border-amber-900/70 shadow-sm overflow-hidden">
+      <button id="topping-toggle" type="button"
+        class="w-full px-5 py-3.5 flex items-center justify-between text-left bg-amber-50/70 dark:bg-amber-950/30 hover:bg-amber-50 dark:hover:bg-amber-950/50 transition cursor-pointer bekal-blink">
+        <div class="flex items-center gap-3">
+          <span class="w-8 h-8 rounded-lg bg-amber-200/80 dark:bg-amber-900/60 text-amber-800 dark:text-amber-300 flex items-center justify-center font-bold text-sm">
+            &#10024;
+          </span>
+          <div>
+            <h2 class="font-bold text-sm sm:text-base text-amber-900 dark:text-amber-200">Bekal Tambahan: Rumus Luas Bangun Datar</h2>
+            <p class="text-xs text-amber-700/80 dark:text-amber-300/80">Menu pengingat visual luas alas (klik untuk minimize/buka)</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="topping-label" class="hidden sm:inline text-[11px] font-bold px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-amber-300 dark:border-amber-700 text-amber-700 dark:text-amber-300">Tampilkan</span>
+          <svg id="topping-arrow" class="w-5 h-5 text-amber-600 dark:text-amber-400 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </div>
+      </button>
+
+      <!-- Isi 7 Kartu Bangun Datar (Tampil Langsung di Luar Prasyarat) -->
+      <div id="topping-body" class="hidden p-4 sm:p-5 border-t border-amber-100 dark:border-amber-900/50">
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7 gap-3">
+          <!-- 1. Persegi -->
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 flex flex-col items-center text-center">
+            <svg viewBox="0 0 110 80" class="w-full h-16">
+              <rect x="30" y="10" width="50" height="50" rx="2" fill="#6366f1" fill-opacity="0.22" stroke="#4f46e5" stroke-width="2" />
+              <line x1="25" y1="35" x2="35" y2="35" stroke="#4f46e5" stroke-width="1.5" />
+              <line x1="75" y1="35" x2="85" y2="35" stroke="#4f46e5" stroke-width="1.5" />
+              <text x="55" y="74" text-anchor="middle" font-size="11" font-weight="700" fill="#4f46e5">s</text>
+              <text x="20" y="39" text-anchor="end" font-size="11" font-weight="700" fill="#4f46e5">s</text>
+            </svg>
+            <span class="font-bold text-xs mt-1">Persegi</span>
+            <span class="font-mono font-extrabold text-[11px] text-indigo-600 dark:text-indigo-400 mt-0.5 whitespace-nowrap">L = s &times; s</span>
+          </div>
+
+          <!-- 2. Persegi Panjang -->
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 flex flex-col items-center text-center">
+            <svg viewBox="0 0 110 80" class="w-full h-16">
+              <rect x="16" y="18" width="76" height="40" rx="2" fill="#8b5cf6" fill-opacity="0.22" stroke="#7c3aed" stroke-width="2" />
+              <text x="54" y="72" text-anchor="middle" font-size="11" font-weight="700" fill="#7c3aed">p</text>
+              <text x="100" y="42" text-anchor="start" font-size="11" font-weight="700" fill="#7c3aed">l</text>
+            </svg>
+            <span class="font-bold text-xs mt-1">Persegi Panjang</span>
+            <span class="font-mono font-extrabold text-[11px] text-purple-600 dark:text-purple-400 mt-0.5 whitespace-nowrap">L = p &times; l</span>
+          </div>
+
+          <!-- 3. Segitiga -->
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 flex flex-col items-center text-center">
+            <svg viewBox="0 0 110 80" class="w-full h-16">
+              <polygon points="18,60 92,60 55,12" fill="#0ea5e9" fill-opacity="0.22" stroke="#0284c7" stroke-width="2" stroke-linejoin="round" />
+              <line x1="55" y1="12" x2="55" y2="60" stroke="#0284c7" stroke-width="1.6" stroke-dasharray="3 2" />
+              <rect x="55" y="52" width="8" height="8" fill="none" stroke="#0284c7" stroke-width="1.2" />
+              <text x="55" y="74" text-anchor="middle" font-size="11" font-weight="700" fill="#0284c7">a</text>
+              <text x="64" y="40" font-size="11" font-weight="700" fill="#0284c7">t</text>
+            </svg>
+            <span class="font-bold text-xs mt-1">Segitiga</span>
+            <span class="font-mono font-extrabold text-[11px] text-sky-600 dark:text-sky-400 mt-0.5 whitespace-nowrap">L = &frac12; &times; a &times; t</span>
+          </div>
+
+          <!-- 4. Trapesium -->
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 flex flex-col items-center text-center">
+            <svg viewBox="0 0 110 80" class="w-full h-16">
+              <polygon points="28,18 82,18 96,58 14,58" fill="#14b8a6" fill-opacity="0.22" stroke="#0d9488" stroke-width="2" stroke-linejoin="round" />
+              <line x1="36" y1="18" x2="36" y2="58" stroke="#0d9488" stroke-width="1.6" stroke-dasharray="3 2" />
+              <text x="55" y="13" text-anchor="middle" font-size="11" font-weight="700" fill="#0d9488">a</text>
+              <text x="55" y="73" text-anchor="middle" font-size="11" font-weight="700" fill="#0d9488">b</text>
+              <text x="44" y="42" font-size="11" font-weight="700" fill="#0d9488">t</text>
+            </svg>
+            <span class="font-bold text-xs mt-1">Trapesium</span>
+            <span class="font-mono font-extrabold text-[10px] text-teal-600 dark:text-teal-400 mt-0.5 whitespace-nowrap">L = &frac12;(a+b)&times;t</span>
+          </div>
+
+          <!-- 5. Jajargenjang -->
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 flex flex-col items-center text-center">
+            <svg viewBox="0 0 110 80" class="w-full h-16">
+              <polygon points="30,18 96,18 80,58 14,58" fill="#f59e0b" fill-opacity="0.22" stroke="#d97706" stroke-width="2" stroke-linejoin="round" />
+              <line x1="30" y1="18" x2="30" y2="58" stroke="#d97706" stroke-width="1.6" stroke-dasharray="3 2" />
+              <text x="47" y="73" text-anchor="middle" font-size="11" font-weight="700" fill="#d97706">a</text>
+              <text x="37" y="42" font-size="11" font-weight="700" fill="#d97706">t</text>
+            </svg>
+            <span class="font-bold text-xs mt-1">Jajargenjang</span>
+            <span class="font-mono font-extrabold text-[11px] text-amber-600 dark:text-amber-400 mt-0.5 whitespace-nowrap">L = a &times; t</span>
+          </div>
+
+          <!-- 6. Belah Ketupat -->
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 flex flex-col items-center text-center">
+            <svg viewBox="0 0 110 80" class="w-full h-16">
+              <polygon points="55,10 92,38 55,66 18,38" fill="#f43f5e" fill-opacity="0.20" stroke="#e11d48" stroke-width="2" stroke-linejoin="round" />
+              <line x1="18" y1="38" x2="92" y2="38" stroke="#e11d48" stroke-width="1.5" stroke-dasharray="3 2" />
+              <line x1="55" y1="10" x2="55" y2="66" stroke="#e11d48" stroke-width="1.5" stroke-dasharray="3 2" />
+              <text x="72" y="34" font-size="10" font-weight="700" fill="#e11d48">d&#8321;</text>
+              <text x="59" y="54" font-size="10" font-weight="700" fill="#e11d48">d&#8322;</text>
+            </svg>
+            <span class="font-bold text-xs mt-1">Belah Ketupat</span>
+            <span class="font-mono font-extrabold text-[10px] text-rose-600 dark:text-rose-400 mt-0.5 whitespace-nowrap">L = &frac12;&times;d&#8321;&times;d&#8322;</span>
+          </div>
+
+          <!-- 7. Layang-layang -->
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 flex flex-col items-center text-center">
+            <svg viewBox="0 0 110 80" class="w-full h-16">
+              <polygon points="55,8 86,28 55,70 24,28" fill="#10b981" fill-opacity="0.22" stroke="#059669" stroke-width="2" stroke-linejoin="round" />
+              <line x1="24" y1="28" x2="86" y2="28" stroke="#059669" stroke-width="1.5" stroke-dasharray="3 2" />
+              <line x1="55" y1="8" x2="55" y2="70" stroke="#059669" stroke-width="1.5" stroke-dasharray="3 2" />
+              <text x="70" y="24" font-size="10" font-weight="700" fill="#059669">d&#8321;</text>
+              <text x="59" y="52" font-size="10" font-weight="700" fill="#059669">d&#8322;</text>
+            </svg>
+            <span class="font-bold text-xs mt-1">Layang-layang</span>
+            <span class="font-mono font-extrabold text-[10px] text-emerald-600 dark:text-emerald-400 mt-0.5 whitespace-nowrap">L = &frac12;&times;d&#8321;&times;d&#8322;</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. NAVIGASI 4 TAB UTAMA -->
+    <nav class="grid grid-cols-2 lg:grid-cols-4 gap-2.5" role="tablist">
+      <button type="button" data-tab="tab1" class="tab-btn p-3 rounded-xl text-left border transition shadow-sm bg-indigo-600 text-white border-indigo-600 cursor-pointer">
+        <span class="block text-[11px] font-semibold opacity-85 uppercase tracking-wider">Tab 1</span>
+        <span class="block font-bold text-sm leading-tight mt-0.5">Kubus &amp; Balok</span>
+      </button>
+      <button type="button" data-tab="tab2" class="tab-btn p-3 rounded-xl text-left border transition bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-800 hover:border-indigo-400 cursor-pointer">
+        <span class="block text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider">Tab 2</span>
+        <span class="block font-bold text-sm leading-tight mt-0.5">Prisma 3D (Ekstrusi)</span>
+      </button>
+      <button type="button" data-tab="tab3" class="tab-btn p-3 rounded-xl text-left border transition bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-800 hover:border-indigo-400 cursor-pointer">
+        <span class="block text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider">Tab 3</span>
+        <span class="block font-bold text-sm leading-tight mt-0.5">Limas (Gundukan Pasir)</span>
+      </button>
+      <button type="button" data-tab="tab4" class="tab-btn p-3 rounded-xl text-left border transition bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-800 hover:border-indigo-400 cursor-pointer">
+        <span class="block text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider">Tab 4</span>
+        <span class="block font-bold text-sm leading-tight mt-0.5">Kesimpulan &amp; Kuis</span>
+      </button>
+    </nav>
+
+    <!-- ===================================================== -->
+    <!-- TAB 1: KUBUS & BALOK (TUMPUKAN KUBUS SATUAN)          -->
+    <!-- ===================================================== -->
+    <section id="tab1" class="tab-content space-y-6">
+      <div class="grid lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="font-bold text-base sm:text-lg">Tumpukan Kubus Satuan (1&times;1&times;1)</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Isi lapisan demi lapisan ke dalam wadah 3D isometrik transparan.</p>
+            </div>
+            <span id="t1-vol-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-100 text-indigo-700 dark:bg-indigo-900/50 dark:text-indigo-300">V = 27 satuan&sup3;</span>
+          </div>
+
+          <!-- Tombol Cepat Kubus / Balok -->
+          <div class="flex gap-2">
+            <button type="button" data-shape="kubus" class="t1-shape-btn flex-1 py-2 px-3 rounded-xl text-xs font-bold border bg-indigo-600 text-white border-indigo-600 transition cursor-pointer">Kubus (s &times; s &times; s)</button>
+            <button type="button" data-shape="balok" class="t1-shape-btn flex-1 py-2 px-3 rounded-xl text-xs font-bold border bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-indigo-400 transition cursor-pointer">Balok (p &times; l &times; t)</button>
+          </div>
+
+          <!-- Slider Dimensi -->
+          <div id="t1-kubus-ctrl" class="space-y-1">
+            <div class="flex justify-between text-xs font-semibold">
+              <label for="t1-s">Panjang Rusuk Kubus (s)</label>
+              <span id="t1-s-val" class="text-indigo-600 dark:text-indigo-400 font-bold">3 satuan</span>
+            </div>
+            <input id="t1-s" type="range" min="1" max="4" step="1" value="3" class="w-full cursor-pointer" />
+          </div>
+
+          <div id="t1-balok-ctrl" class="hidden grid sm:grid-cols-3 gap-3">
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs font-semibold">
+                <label for="t1-p">Panjang (p)</label>
+                <span id="t1-p-val" class="text-indigo-600 dark:text-indigo-400 font-bold">4</span>
+              </div>
+              <input id="t1-p" type="range" min="1" max="4" step="1" value="4" class="w-full cursor-pointer" />
+            </div>
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs font-semibold">
+                <label for="t1-l">Lebar (l)</label>
+                <span id="t1-l-val" class="text-indigo-600 dark:text-indigo-400 font-bold">3</span>
+              </div>
+              <input id="t1-l" type="range" min="1" max="4" step="1" value="3" class="w-full cursor-pointer" />
+            </div>
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs font-semibold">
+                <label for="t1-t">Tinggi (t)</label>
+                <span id="t1-t-val" class="text-indigo-600 dark:text-indigo-400 font-bold">3</span>
+              </div>
+              <input id="t1-t" type="range" min="1" max="4" step="1" value="3" class="w-full cursor-pointer" />
+            </div>
+          </div>
+
+          <!-- Slider Lapisan -->
+          <div class="p-3 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-900/60 space-y-1.5">
+            <div class="flex justify-between text-xs font-bold">
+              <label for="t1-layer">Isi Lapisan (Layer-by-Layer)</label>
+              <span id="t1-layer-val" class="text-indigo-600 dark:text-indigo-400">2 dari 3 lapisan</span>
+            </div>
+            <input id="t1-layer" type="range" min="0" max="3" step="1" value="2" class="w-full cursor-pointer" />
+          </div>
+
+          <!-- SVG Isometrik -->
+          <div class="w-full rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 overflow-hidden flex items-center justify-center">
+            <svg id="t1-svg" viewBox="0 0 440 300" class="w-full max-w-md h-auto"></svg>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="t1-play-btn" type="button" class="px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white transition shadow-sm cursor-pointer">
+              &#9654; Putar Animasi Isi
+            </button>
+            <button id="t1-reset-btn" type="button" class="px-4 py-2 rounded-xl text-xs font-bold border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition cursor-pointer">
+              Reset
+            </button>
+            <span id="t1-filled-info" class="ml-auto text-xs font-mono font-bold text-teal-600 dark:text-teal-400">Terisi: 18 kubus satuan</span>
+          </div>
+        </div>
+
+        <!-- Rumus Live & Penemuan Bertahap -->
+        <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 space-y-4">
+          <h2 class="font-bold text-base sm:text-lg">Rumus Live: Volume = p &times; l &times; t</h2>
+          <div id="t1-live-formula" class="p-3.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-900 font-mono text-sm font-extrabold text-indigo-700 dark:text-indigo-300 text-center">
+            V = 3 &times; 3 &times; 3 = 27 satuan&sup3;
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="p-3 rounded-xl bg-cyan-50 dark:bg-cyan-950/40 border border-cyan-200 dark:border-cyan-900">
+              <span class="block text-[10px] font-bold uppercase text-cyan-700 dark:text-cyan-400">1 Lapisan Alas</span>
+              <span id="t1-stat-base" class="block text-base sm:text-lg font-extrabold text-cyan-800 dark:text-cyan-200 mt-0.5">9</span>
+              <span id="t1-stat-base-expr" class="block text-[10px] font-mono text-slate-500 dark:text-slate-400">3 &times; 3</span>
+            </div>
+            <div class="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900">
+              <span class="block text-[10px] font-bold uppercase text-amber-700 dark:text-amber-400">Lapisan (t)</span>
+              <span id="t1-stat-layers" class="block text-base sm:text-lg font-extrabold text-amber-800 dark:text-amber-200 mt-0.5">3</span>
+              <span class="block text-[10px] font-mono text-slate-500 dark:text-slate-400">tinggi</span>
+            </div>
+            <div class="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900">
+              <span class="block text-[10px] font-bold uppercase text-emerald-700 dark:text-emerald-400">Total Kubus</span>
+              <span id="t1-stat-total" class="block text-base sm:text-lg font-extrabold text-emerald-800 dark:text-emerald-200 mt-0.5">27</span>
+              <span id="t1-stat-total-expr" class="block text-[10px] font-mono text-slate-500 dark:text-slate-400">s&sup3;</span>
+            </div>
+          </div>
+
+          <div class="space-y-3 text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+            <div class="p-4 rounded-xl border border-indigo-200 dark:border-indigo-900 bg-indigo-50/50 dark:bg-indigo-950/30">
+              <strong class="text-indigo-700 dark:text-indigo-300 block mb-1">Langkah 1: Lapisan Dasar</strong>
+              Banyak kubus di lapisan paling bawah sama dengan <strong>luas alas (p &times; l)</strong>.
+            </div>
+            <div class="p-4 rounded-xl border border-teal-200 dark:border-teal-900 bg-teal-50/50 dark:bg-teal-950/30">
+              <strong class="text-teal-700 dark:text-teal-300 block mb-1">Langkah 2: Tumpuk Setinggi t</strong>
+              Mengisi <strong>t</strong> lapisan identik menghasilkan rumus <strong>V = p &times; l &times; t</strong> (khusus kubus: <strong>V = s&sup3;</strong>).
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- TAB 2: PRISMA 3D (EKSTRUSI ALAS × TINGGI)             -->
+    <!-- ===================================================== -->
+    <section id="tab2" class="tab-content hidden space-y-6">
+      <div class="grid lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="font-bold text-base sm:text-lg">Prisma 3D: Trik Ekstrusi Alas &times; Tinggi</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Tarik slider <strong>ekstrusi</strong> untuk menumpuk alas menjadi prisma 3D yang tegas kedalamannya.</p>
+            </div>
+            <span id="t2-vol-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-teal-100 text-teal-700 dark:bg-teal-900/50 dark:text-teal-300">V = 96 cm&sup3;</span>
+          </div>
+
+          <!-- Pilihan Bentuk Alas -->
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" data-base="segitiga" class="t2-base-btn py-2 px-2 rounded-xl text-xs font-bold border bg-indigo-600 text-white border-indigo-600 transition cursor-pointer">Prisma Segitiga</button>
+            <button type="button" data-base="segiempat" class="t2-base-btn py-2 px-2 rounded-xl text-xs font-bold border bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-indigo-400 transition cursor-pointer">Segiempat / Balok</button>
+            <button type="button" data-base="segilima" class="t2-base-btn py-2 px-2 rounded-xl text-xs font-bold border bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-indigo-400 transition cursor-pointer">Prisma Segilima</button>
+          </div>
+
+          <!-- Slider Tinggi Ekstrusi -->
+          <div class="p-3 rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-100 dark:border-amber-900/60 space-y-1.5">
+            <div class="flex justify-between text-xs font-bold">
+              <label for="t2-t-slider">Tinggi Ekstrusi Prisma (t)</label>
+              <span id="t2-t-val" class="text-amber-700 dark:text-amber-400">80% (8 cm dari 10 cm)</span>
+            </div>
+            <input id="t2-t-slider" type="range" min="0" max="100" value="80" class="w-full cursor-pointer" />
+          </div>
+
+          <!-- Tombol Sorot Alas vs Tinggi -->
+          <div class="flex flex-wrap gap-2">
+            <button id="t2-hl-alas" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold border bg-cyan-50 dark:bg-cyan-950/40 text-cyan-700 dark:text-cyan-300 border-cyan-500 transition cursor-pointer">
+              Sorot Alas &amp; Tutup
+            </button>
+            <button id="t2-hl-tinggi" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold border bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border-amber-500 transition cursor-pointer">
+              Sorot Tinggi (t)
+            </button>
+          </div>
+
+          <!-- SVG 3D Isometrik/Oblik -->
+          <div class="w-full rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 overflow-hidden flex items-center justify-center">
+            <svg id="t2-svg" viewBox="0 0 440 310" class="w-full max-w-md h-auto"></svg>
+          </div>
+
+          <div id="t2-calc-box" class="p-3.5 rounded-xl bg-slate-100/80 dark:bg-slate-800/70 text-xs sm:text-sm font-mono space-y-1"></div>
+        </div>
+
+        <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 space-y-4">
+          <h2 class="font-bold text-base sm:text-lg">Memahami Ekstrusi 3D</h2>
+          <div class="space-y-3 text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+            <div class="p-4 rounded-xl border border-cyan-200 dark:border-cyan-900 bg-cyan-50/50 dark:bg-cyan-950/30">
+              <h3 class="font-bold text-cyan-700 dark:text-cyan-300 mb-1">1. Bidang Alas (Ekstrusi 0%)</h3>
+              Hitung luas alas (<span class="font-mono font-bold">L<sub>alas</sub></span>) menggunakan kartu <em>Bekal Tambahan</em> di atas.
+            </div>
+            <div class="p-4 rounded-xl border border-amber-200 dark:border-amber-900 bg-amber-50/50 dark:bg-amber-950/30">
+              <h3 class="font-bold text-amber-700 dark:text-amber-300 mb-1">2. Ekstrusi ke Atas (t)</h3>
+              <strong>Ekstrusi</strong> adalah proses mendorong atau menumpuk bidang datar tegak lurus setinggi <strong>t</strong>. Garis putus-putus menandakan rusuk di bagian belakang agar kedalaman 3D terlihat jelas.
+            </div>
+            <div class="p-4 rounded-xl border border-emerald-200 dark:border-emerald-900 bg-emerald-50/50 dark:bg-emerald-950/30">
+              <h3 class="font-bold text-emerald-700 dark:text-emerald-300 mb-2">3. Rumus Universal Prisma</h3>
+              <div class="px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-emerald-300 dark:border-emerald-700 text-center font-mono font-extrabold text-emerald-700 dark:text-emerald-300 text-base">
+                V<sub>prisma</sub> = L<sub>alas</sub> &times; t
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- TAB 3: LIMAS (EKSPERIMEN GUNDUKAN PASIR)              -->
+    <!-- ===================================================== -->
+    <section id="tab3" class="tab-content hidden space-y-6">
+      <div class="grid lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-8 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="font-bold text-base sm:text-lg">Eksperimen Gundukan Pasir: Limas &rarr; Balok</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Limas persegi panjang terbalik (alas di atas) dan balok memiliki <strong>luas alas &amp; tinggi yang sama</strong>.</p>
+            </div>
+            <span id="t3-frac-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-200">Balok Terisi: 0/3 (0%)</span>
+          </div>
+
+          <!-- Tombol Aksi Berurutan -->
+          <div class="flex flex-wrap gap-2.5">
+            <button id="t3-fill-limas" type="button" class="flex-1 min-w-[150px] py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold bg-amber-500 hover:bg-amber-600 text-white transition shadow-sm cursor-pointer">
+              1. Isi Pasir ke Limas
+            </button>
+            <button id="t3-pour-balok" type="button" class="flex-1 min-w-[150px] py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 hover:bg-indigo-700 text-white transition shadow-sm cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed">
+              2. Tuang ke Balok
+            </button>
+            <button id="t3-reset" type="button" class="py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 transition cursor-pointer">
+              Ulangi Eksperimen (Reset)
+            </button>
+          </div>
+
+          <!-- Banner Status Dinamis (Notifikasi Pintar) -->
+          <div id="t3-status-box" class="p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200">
+            Langkah awal: Klik tombol <strong>"1. Isi Pasir ke Limas"</strong> untuk mengambil pasir dari gundukan.
+          </div>
+
+          <!-- SVG 3D: Gundukan Pasir -> Limas Terbalik -> Balok Transparan -->
+          <div class="w-full rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 overflow-hidden p-2">
+            <svg id="t3-svg" viewBox="0 0 600 275" class="w-full h-auto"></svg>
+          </div>
+        </div>
+
+        <!-- Kesimpulan & Mini Kalkulator -->
+        <div class="lg:col-span-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 space-y-4">
+          <div class="p-4 rounded-xl bg-gradient-to-br from-emerald-50 to-teal-50 dark:from-emerald-950/50 dark:to-teal-950/40 border border-emerald-200 dark:border-emerald-800 space-y-2">
+            <h2 class="font-bold text-sm sm:text-base text-emerald-800 dark:text-emerald-300">Kesimpulan Eksperimen</h2>
+            <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+              Karena balok baru penuh setelah dituang tepat <strong>3 kali</strong> dari limas se-alas &amp; se-tinggi:
+            </p>
+            <div class="px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-emerald-300 dark:border-emerald-700 text-center font-mono font-extrabold text-emerald-700 dark:text-emerald-300 text-sm sm:text-base">
+              V<sub>limas</sub> = &frac13; &times; L<sub>alas</sub> &times; t
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/40 space-y-3">
+            <h3 class="font-bold text-sm">Mini Kalkulator Limas Persegi Panjang</h3>
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs font-semibold">
+                <label for="t3-p">Panjang Alas (p)</label>
+                <span id="t3-p-val" class="text-indigo-600 dark:text-indigo-400 font-bold">8 cm</span>
+              </div>
+              <input id="t3-p" type="range" min="4" max="16" step="1" value="8" class="w-full cursor-pointer" />
+            </div>
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs font-semibold">
+                <label for="t3-l">Lebar Alas (l)</label>
+                <span id="t3-l-val" class="text-indigo-600 dark:text-indigo-400 font-bold">6 cm</span>
+              </div>
+              <input id="t3-l" type="range" min="3" max="12" step="1" value="6" class="w-full cursor-pointer" />
+            </div>
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs font-semibold">
+                <label for="t3-h">Tinggi Limas (t)</label>
+                <span id="t3-h-val" class="text-teal-600 dark:text-teal-400 font-bold">9 cm</span>
+              </div>
+              <input id="t3-h" type="range" min="3" max="18" step="1" value="9" class="w-full cursor-pointer" />
+            </div>
+            <div id="t3-calc-out" class="p-3 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-mono text-xs sm:text-sm space-y-1"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- TAB 4: KESIMPULAN, KUIS & UJI PERINGKAT               -->
+    <!-- ===================================================== -->
+    <section id="tab4" class="tab-content hidden space-y-6">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 space-y-5">
+        <h2 class="font-bold text-lg">Ringkasan Rumus Volume BRSD</h2>
+        <div class="overflow-x-auto">
+          <table class="w-full min-w-[540px] text-left text-xs sm:text-sm border-collapse">
+            <thead>
+              <tr class="bg-indigo-50 dark:bg-indigo-950/60 text-indigo-800 dark:text-indigo-200">
+                <th class="p-3 px-4 rounded-tl-xl font-bold whitespace-nowrap">Bangun Ruang</th>
+                <th class="p-3 px-4 font-bold whitespace-nowrap">Rumus Volume</th>
+                <th class="p-3 px-4 rounded-tr-xl font-bold whitespace-nowrap">Keterangan</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+              <tr>
+                <td class="p-3 px-4 font-semibold whitespace-nowrap">Kubus</td>
+                <td class="p-3 px-4 font-mono font-bold text-indigo-600 dark:text-indigo-400 whitespace-nowrap">V = s&sup3;</td>
+                <td class="p-3 px-4 whitespace-nowrap">s = panjang rusuk kubus</td>
+              </tr>
+              <tr>
+                <td class="p-3 px-4 font-semibold whitespace-nowrap">Balok</td>
+                <td class="p-3 px-4 font-mono font-bold text-purple-600 dark:text-purple-400 whitespace-nowrap">V = p &times; l &times; t</td>
+                <td class="p-3 px-4 whitespace-nowrap">p = panjang, l = lebar, t = tinggi</td>
+              </tr>
+              <tr>
+                <td class="p-3 px-4 font-semibold whitespace-nowrap">Prisma</td>
+                <td class="p-3 px-4 font-mono font-bold text-teal-600 dark:text-teal-400 whitespace-nowrap">V = L<sub>alas</sub> &times; t</td>
+                <td class="p-3 px-4 whitespace-nowrap">L<sub>alas</sub> = luas alas, t = tinggi prisma</td>
+              </tr>
+              <tr>
+                <td class="p-3 px-4 font-semibold whitespace-nowrap">Limas</td>
+                <td class="p-3 px-4 font-mono font-bold text-rose-600 dark:text-rose-400 whitespace-nowrap">V = &frac13; &times; L<sub>alas</sub> &times; t</td>
+                <td class="p-3 px-4 whitespace-nowrap">Sepertiga volume balok se-alas &amp; se-tinggi</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Area Kuis Evaluasi Interaktif & Uji Peringkat (RAPORT STANDAR B - 3 Layar Terpisah) -->
+      <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-8 shadow-sm border border-slate-200 dark:border-slate-800">
+
+        <!-- 1. Layar Mulai Kuis -->
+        <div id="quiz-start-screen" class="max-w-xl mx-auto text-center space-y-5 py-4">
+          <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-indigo-500 to-teal-600 text-white flex items-center justify-center text-3xl shadow-md">
+            🏆
+          </div>
+          <div class="space-y-1.5">
+            <span class="inline-block px-3 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 text-xs font-bold uppercase tracking-wider">Lab BRSD #3</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-800 dark:text-white">Uji Peringkat Volume BRSD</h2>
+            <p class="text-sm text-slate-600 dark:text-slate-300">
+              Isi identitasmu lalu jawab <strong>10 soal evaluasi</strong> (kubus, balok, prisma, limas, dan konversi liter) untuk mendapatkan raport pencapaianmu!
+            </p>
+          </div>
+          <!-- Form Identitas Standar B: Nama, Kelas 8A-8J, Absen 1-40 -->
+          <div class="text-left space-y-3 bg-slate-50 dark:bg-slate-800/50 p-4 rounded-2xl border border-slate-200 dark:border-slate-700">
+            <div class="space-y-1.5">
+              <label for="student-name-input" class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">Nama Lengkap Siswa</label>
+              <input id="student-name-input" type="text" placeholder="Contoh: Raka Pratama" class="w-full px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 focus:border-indigo-500 outline-none text-sm font-semibold text-slate-800 dark:text-white">
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div class="space-y-1.5">
+                <label for="student-class-input" class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">Kelas</label>
+                <select id="student-class-input" class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 focus:border-indigo-500 outline-none text-sm font-semibold text-slate-800 dark:text-white">
+                  <option value="8A">8A</option>
+                  <option value="8B">8B</option>
+                  <option value="8C">8C</option>
+                  <option value="8D">8D</option>
+                  <option value="8E">8E</option>
+                  <option value="8F">8F</option>
+                  <option value="8G">8G</option>
+                  <option value="8H">8H</option>
+                  <option value="8I">8I</option>
+                  <option value="8J">8J</option>
+                </select>
+              </div>
+              <div class="space-y-1.5">
+                <label for="student-absent-input" class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">No. Absen</label>
+                <select id="student-absent-input" class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 focus:border-indigo-500 outline-none text-sm font-semibold text-slate-800 dark:text-white">
+                  <!-- Diisi otomatis 1-40 oleh JS -->
+                </select>
+              </div>
+            </div>
+          </div>
+          <button type="button" onclick="startQuiz()" class="w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm sm:text-base shadow-lg shadow-indigo-500/25 transition active:scale-95 cursor-pointer">
+            Mulai Kuis Evaluasi &rarr;
+          </button>
+        </div>
+
+        <!-- 2. Layar Pertanyaan Kuis (Wizard 1 per 1) -->
+        <div id="quiz-question-screen" class="hidden max-w-2xl mx-auto space-y-5">
+          <div class="flex items-center justify-between text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300">
+            <span id="quiz-progress-text">Soal 1 dari 10</span>
+            <span id="quiz-live-score" class="px-2.5 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300">Benar: 0</span>
+          </div>
+          <!-- Progress Bar -->
+          <div class="w-full h-2.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+            <div id="quiz-progress-bar" class="h-full bg-gradient-to-r from-indigo-500 to-teal-500 transition-all duration-300" style="width: 10%"></div>
+          </div>
+
+          <div class="space-y-2 pt-2">
+            <span id="quiz-category-badge" class="inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-indigo-100 dark:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300">Volume</span>
+            <h3 id="quiz-question-text" class="text-base sm:text-lg font-bold text-slate-800 dark:text-white leading-snug"></h3>
+          </div>
+
+          <div id="quiz-options" class="grid grid-cols-1 gap-2.5">
+            <!-- Diisi oleh JS -->
+          </div>
+
+          <div id="quiz-feedback" class="hidden rounded-2xl p-4 text-xs sm:text-sm font-medium leading-relaxed"></div>
+
+          <div class="flex justify-end pt-2">
+            <button id="quiz-next-btn" type="button" onclick="nextQuizQuestion()" class="hidden px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-sm transition active:scale-95 cursor-pointer">
+              Soal Berikutnya &rarr;
+            </button>
+          </div>
+        </div>
+
+        <!-- 3. Layar Hasil / Kartu Raport Standar B -->
+        <div id="quiz-result-screen" class="hidden max-w-xl mx-auto animate-pop-in space-y-5">
+          <div id="raport-standar-b" class="relative rounded-3xl p-6 sm:p-8 text-center bg-gradient-to-br from-indigo-50 via-white to-teal-50 dark:from-slate-800 dark:via-slate-900 dark:to-teal-950 border-2 border-indigo-200 dark:border-indigo-700 shadow-lg space-y-4">
+            <div class="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-widest text-indigo-600 dark:text-indigo-300 bg-white/80 dark:bg-slate-800/80 px-3.5 py-1 rounded-full border border-indigo-200 dark:border-indigo-700">
+              Raport Pencapaian Praktikum
+            </div>
+            <p class="text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300">
+              Modul: <span id="cert-module-name" class="text-indigo-700 dark:text-indigo-300">Lab BRSD #3: Volume Bangun Ruang Sisi Datar</span>
+            </p>
+            <div id="rank-icon" class="text-5xl">🏅</div>
+            <div>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Diberikan kepada:</p>
+              <h3 id="cert-student-name" class="text-2xl font-extrabold text-slate-800 dark:text-white mt-0.5">Siswa Hebat</h3>
+              <p id="cert-student-meta" class="text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300 mt-1">Kelas 8A &bull; Absen 1</p>
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-4 pt-1">
+              <div class="bg-white dark:bg-slate-800 rounded-2xl px-5 py-3 border border-slate-200 dark:border-slate-700 shadow-sm min-w-[120px]">
+                <p class="text-[11px] font-bold uppercase text-slate-500 dark:text-slate-400">Skor Akhir</p>
+                <p id="cert-score" class="text-3xl font-extrabold text-indigo-600 dark:text-indigo-400">100%</p>
+                <p id="cert-correct-detail" class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 mt-0.5">10 / 10 Benar</p>
+              </div>
+              <div class="bg-white dark:bg-slate-800 rounded-2xl px-5 py-3 border border-slate-200 dark:border-slate-700 shadow-sm min-w-[160px]">
+                <p class="text-[11px] font-bold uppercase text-slate-500 dark:text-slate-400">Predikat (Rank)</p>
+                <p id="cert-rank-badge" class="text-xl font-extrabold text-amber-600 dark:text-amber-400 mt-1">Mythical Immortal</p>
+              </div>
+            </div>
+            <p id="cert-message" class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed pt-1"></p>
+          </div>
+          <p class="text-center text-xs font-medium text-slate-500 dark:text-slate-400 no-print">
+            Silakan <strong>screenshot</strong> atau cetak kartu raport di atas sebagai bukti penyelesaian modul.
+          </p>
+          <div class="flex flex-wrap justify-center gap-3 no-print">
+            <button type="button" onclick="window.print()" class="px-5 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm transition active:scale-95 cursor-pointer">
+              Cetak / Simpan PDF
+            </button>
+            <button type="button" onclick="resetQuiz()" class="px-6 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-sm transition active:scale-95 cursor-pointer">
+              Ulangi Kuis Evaluasi
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="max-w-6xl w-full mx-auto px-4 py-6 text-center text-xs text-slate-500 dark:text-slate-400 no-print">
+    Lab BRSD #3 &bull; BAB 8 Bangun Ruang Sisi Datar (Kelas 8 SMP) &bull; Volume Interaktif
+  </footer>
+
+  <script>
+    // =========================================================
+    // 1. UTILITAS GLOBAL, TEMA, COLLAPSIBLE & NAVIGASI TAB
+    // =========================================================
+    let t1Timer = null;
+    function stopT1Anim() {
+      if (t1Timer) { clearInterval(t1Timer); t1Timer = null; }
+    }
+
+    const htmlEl = document.documentElement;
+    document.getElementById('theme-toggle').addEventListener('click', () => {
+      htmlEl.classList.toggle('dark');
+      const isDark = htmlEl.classList.contains('dark');
+      document.getElementById('icon-sun').classList.toggle('hidden', !isDark);
+      document.getElementById('icon-moon').classList.toggle('hidden', isDark);
+      document.getElementById('theme-label').textContent = isDark ? 'Light' : 'Dark';
+      renderTab1();
+      renderTab2();
+      renderTab3();
+    });
+
+    // Panel Prasyarat Collapsible (berkedip hingga dibuka pertama kali)
+    const prereqToggle = document.getElementById('prereq-toggle');
+    prereqToggle.addEventListener('click', () => {
+      prereqToggle.classList.remove('bekal-blink');
+      const hidden = document.getElementById('prereq-body').classList.toggle('hidden');
+      document.getElementById('prereq-arrow').classList.toggle('rotate-180', !hidden);
+    });
+
+    // Panel Bekal Tambahan (berkedip hingga dibuka pertama kali)
+    const toppingToggle = document.getElementById('topping-toggle');
+    toppingToggle.addEventListener('click', () => {
+      toppingToggle.classList.remove('bekal-blink');
+      const hidden = document.getElementById('topping-body').classList.toggle('hidden');
+      document.getElementById('topping-arrow').classList.toggle('rotate-180', !hidden);
+      document.getElementById('topping-label').textContent = hidden ? 'Tampilkan' : 'Sembunyikan';
+    });
+
+    // Navigasi 4 Tab
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const tabContents = document.querySelectorAll('.tab-content');
+    tabBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        stopT1Anim();
+        const target = btn.dataset.tab;
+        tabBtns.forEach(b => {
+          const active = b === btn;
+          b.className = active
+            ? 'tab-btn p-3 rounded-xl text-left border transition shadow-sm bg-indigo-600 text-white border-indigo-600 cursor-pointer'
+            : 'tab-btn p-3 rounded-xl text-left border transition bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-800 hover:border-indigo-400 cursor-pointer';
+          b.querySelector('span').className = active
+            ? 'block text-[11px] font-semibold opacity-85 uppercase tracking-wider'
+            : 'block text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider';
+        });
+        tabContents.forEach(sec => sec.classList.toggle('hidden', sec.id !== target));
+      });
+    });
+
+    // Helper Proyeksi 3D Isometrik/Oblik
+    function project3D(x, y, z, yawDeg, cx, cy, scale = 1, pitchDeg = 22) {
+      const yaw = (yawDeg * Math.PI) / 180;
+      const pitch = (pitchDeg * Math.PI) / 180;
+      const x1 = x * Math.cos(yaw) + z * Math.sin(yaw);
+      const z1 = -x * Math.sin(yaw) + z * Math.cos(yaw);
+      const y2 = y * Math.cos(pitch) - z1 * Math.sin(pitch);
+      const z2 = y * Math.sin(pitch) + z1 * Math.cos(pitch);
+      return { x: cx + x1 * scale, y: cy - y2 * scale, z: z2 };
+    }
+    const polyStr = arr => arr.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+
+    // =========================================================
+    // 2. TAB 1: KUBUS & BALOK (TUMPUKAN KUBUS SATUAN)
+    // =========================================================
+    let t1Shape = 'kubus';
+
+    function isoPt(x, y, z, ox, oy, unit = 32) {
+      return {
+        x: ox + (x - y) * unit * 0.866,
+        y: oy + (x + y) * unit * 0.45 - z * unit * 0.92
+      };
+    }
+
+    function drawUnitCube(x, y, z, ox, oy, unit, stroke, layerIdx) {
+      const colors = ['#38bdf8', '#818cf8', '#a78bfa', '#2dd4bf'];
+      const topC = colors[layerIdx % colors.length];
+      const p010 = isoPt(x, y + 1, z, ox, oy, unit);
+      const p110 = isoPt(x + 1, y + 1, z, ox, oy, unit);
+      const p100 = isoPt(x + 1, y, z, ox, oy, unit);
+      const p001 = isoPt(x, y, z + 1, ox, oy, unit);
+      const p101 = isoPt(x + 1, y, z + 1, ox, oy, unit);
+      const p111 = isoPt(x + 1, y + 1, z + 1, ox, oy, unit);
+      const p011 = isoPt(x, y + 1, z + 1, ox, oy, unit);
+
+      return `
+        <polygon points="${polyStr([p010, p110, p111, p011])}" fill="${topC}" fill-opacity="0.65" stroke="${stroke}" stroke-width="1" stroke-linejoin="round" />
+        <polygon points="${polyStr([p100, p110, p111, p101])}" fill="${topC}" fill-opacity="0.48" stroke="${stroke}" stroke-width="1" stroke-linejoin="round" />
+        <polygon points="${polyStr([p001, p101, p111, p011])}" fill="${topC}" fill-opacity="0.88" stroke="${stroke}" stroke-width="1" stroke-linejoin="round" />
+      `;
+    }
+
+    function renderTab1() {
+      const isDark = htmlEl.classList.contains('dark');
+      const wire = isDark ? '#e2e8f0' : '#0f172a';
+      const ghostFill = isDark ? 'rgba(148,163,184,0.10)' : 'rgba(148,163,184,0.16)';
+
+      let p, l, t;
+      if (t1Shape === 'kubus') {
+        const s = Number(document.getElementById('t1-s').value);
+        document.getElementById('t1-s-val').textContent = `${s} satuan`;
+        p = l = t = s;
+      } else {
+        p = Number(document.getElementById('t1-p').value);
+        l = Number(document.getElementById('t1-l').value);
+        t = Number(document.getElementById('t1-t').value);
+        document.getElementById('t1-p-val').textContent = p;
+        document.getElementById('t1-l-val').textContent = l;
+        document.getElementById('t1-t-val').textContent = t;
+      }
+
+      const layerSlider = document.getElementById('t1-layer');
+      layerSlider.max = t;
+      if (Number(layerSlider.value) > t) layerSlider.value = t;
+      const curLayer = Number(layerSlider.value);
+
+      const baseCount = p * l;
+      const total = p * l * t;
+      const filled = baseCount * curLayer;
+
+      document.getElementById('t1-layer-val').textContent = `${curLayer} dari ${t} lapisan`;
+      document.getElementById('t1-vol-badge').innerHTML = `V = ${total} satuan&sup3;`;
+      document.getElementById('t1-live-formula').innerHTML = `V = ${p} &times; ${l} &times; ${t} = ${total} satuan&sup3;`;
+      document.getElementById('t1-filled-info').textContent = `Terisi: ${filled} kubus satuan`;
+      document.getElementById('t1-stat-base').textContent = baseCount;
+      document.getElementById('t1-stat-base-expr').innerHTML = `${p} &times; ${l}`;
+      document.getElementById('t1-stat-layers').textContent = t;
+      document.getElementById('t1-stat-total').textContent = total;
+      document.getElementById('t1-stat-total-expr').innerHTML = t1Shape === 'kubus' ? 's&sup3;' : 'p&times;l&times;t';
+
+      const unit = 32;
+      const ox = 220 - (p - l) * unit * 0.43;
+      const oy = 185 - (p + l) * unit * 0.22 + t * unit * 0.35;
+
+      const c000 = isoPt(0, 0, 0, ox, oy, unit);
+      const cP00 = isoPt(p, 0, 0, ox, oy, unit);
+      const cPL0 = isoPt(p, l, 0, ox, oy, unit);
+      const c0L0 = isoPt(0, l, 0, ox, oy, unit);
+      const c00T = isoPt(0, 0, t, ox, oy, unit);
+      const cP0T = isoPt(p, 0, t, ox, oy, unit);
+      const cPLT = isoPt(p, l, t, ox, oy, unit);
+      const c0LT = isoPt(0, l, t, ox, oy, unit);
+
+      let svg = `
+        <polygon points="${polyStr([c000, cP00, cPL0, c0L0])}" fill="${ghostFill}" stroke="${wire}" stroke-width="1.2" stroke-dasharray="4 3" />
+        <polygon points="${polyStr([c000, cP00, cP0T, c00T])}" fill="${ghostFill}" stroke="${wire}" stroke-width="1.2" stroke-opacity="0.45" />
+        <polygon points="${polyStr([c000, c0L0, c0LT, c00T])}" fill="${ghostFill}" stroke="${wire}" stroke-width="1.2" stroke-opacity="0.45" />
+      `;
+      for (let z = 0; z < curLayer; z++) {
+        for (let x = 0; x < p; x++) {
+          for (let y = 0; y < l; y++) {
+            svg += drawUnitCube(x, y, z, ox, oy, unit, wire, z);
+          }
+        }
+      }
+      svg += `
+        <polygon points="${polyStr([c0L0, cPL0, cPLT, c0LT])}" fill="none" stroke="${wire}" stroke-width="1.8" stroke-linejoin="round" />
+        <polygon points="${polyStr([cP00, cPL0, cPLT, cP0T])}" fill="none" stroke="${wire}" stroke-width="1.8" stroke-linejoin="round" />
+        <polygon points="${polyStr([c00T, cP0T, cPLT, c0LT])}" fill="none" stroke="${wire}" stroke-width="1.8" stroke-linejoin="round" />
+      `;
+      document.getElementById('t1-svg').innerHTML = svg;
+    }
+
+    document.querySelectorAll('.t1-shape-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        stopT1Anim();
+        t1Shape = btn.dataset.shape;
+        document.querySelectorAll('.t1-shape-btn').forEach(b => {
+          const active = b === btn;
+          b.className = active
+            ? 't1-shape-btn flex-1 py-2 px-3 rounded-xl text-xs font-bold border bg-indigo-600 text-white border-indigo-600 transition cursor-pointer'
+            : 't1-shape-btn flex-1 py-2 px-3 rounded-xl text-xs font-bold border bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-indigo-400 transition cursor-pointer';
+        });
+        document.getElementById('t1-kubus-ctrl').classList.toggle('hidden', t1Shape !== 'kubus');
+        document.getElementById('t1-balok-ctrl').classList.toggle('hidden', t1Shape !== 'balok');
+        renderTab1();
+      });
+    });
+
+    ['t1-s', 't1-p', 't1-l', 't1-t', 't1-layer'].forEach(id => {
+      document.getElementById(id).addEventListener('input', () => {
+        if (id !== 't1-layer') stopT1Anim();
+        renderTab1();
+      });
+    });
+
+    document.getElementById('t1-play-btn').addEventListener('click', () => {
+      stopT1Anim();
+      const slider = document.getElementById('t1-layer');
+      const max = Number(slider.max);
+      slider.value = 0;
+      renderTab1();
+      t1Timer = setInterval(() => {
+        const next = Number(slider.value) + 1;
+        if (next > max) { stopT1Anim(); return; }
+        slider.value = next;
+        renderTab1();
+      }, 750);
+    });
+
+    document.getElementById('t1-reset-btn').addEventListener('click', () => {
+      stopT1Anim();
+      document.getElementById('t1-layer').value = 0;
+      renderTab1();
+    });
+
+    // =========================================================
+    // 3. TAB 2: PRISMA 3D (EKSTRUSI + RUSUK PUTUS-PUTUS)
+    // =========================================================
+    let t2Base = 'segitiga';
+    let t2ShowAlas = true;
+    let t2ShowTinggi = true;
+
+    const prismaBases3D = {
+      segitiga: { name: 'Prisma Segitiga', areaExpr: '½ × 6 × 4', area: 12, xz: [[-72, 48], [72, 48], [0, -68]] },
+      segiempat: { name: 'Prisma Segiempat / Balok', areaExpr: '8 × 5', area: 40, xz: [[-76, 52], [76, 52], [76, -52], [-76, -52]] },
+      segilima: {
+        name: 'Prisma Segilima', areaExpr: 'L_alas segilima', area: 35,
+        xz: Array.from({ length: 5 }, (_, i) => {
+          const a = (i * 2 * Math.PI) / 5 + Math.PI / 10;
+          return [Math.cos(a) * 76, Math.sin(a) * 76];
+        })
+      }
+    };
+
+    function renderTab2() {
+      const isDark = htmlEl.classList.contains('dark');
+      const wire = isDark ? '#e2e8f0' : '#0f172a';
+      const pct = Number(document.getElementById('t2-t-slider').value);
+      const tVal = +(pct / 10).toFixed(1);
+      const base = prismaBases3D[t2Base];
+      const vol = +(base.area * tVal).toFixed(1);
+
+      document.getElementById('t2-t-val').textContent = `${pct}% (${tVal} cm dari 10 cm)`;
+      document.getElementById('t2-vol-badge').innerHTML = `V = ${vol} cm&sup3;`;
+
+      const yBot = -52;
+      const yTop = yBot + (pct / 100) * 124;
+      const yaw = 28, pitch = 24, cx = 220, cy = 178;
+
+      const bot3 = base.xz.map(([x, z]) => project3D(x, yBot, z, yaw, cx, cy, 1.0, pitch));
+      const top3 = base.xz.map(([x, z]) => project3D(x, yTop, z, yaw, cx, cy, 1.0, pitch));
+      const n = base.xz.length;
+
+      const sideFaces = [];
+      for (let i = 0; i < n; i++) {
+        const next = (i + 1) % n;
+        sideFaces.push({
+          pts: [bot3[i], bot3[next], top3[next], top3[i]],
+          avgZ: (bot3[i].z + bot3[next].z) / 2
+        });
+      }
+      sideFaces.sort((a, b) => a.avgZ - b.avgZ);
+
+      let svg = '';
+      sideFaces.slice(0, Math.floor(n / 2)).forEach(f => {
+        if (yTop - yBot > 2) {
+          svg += `<polygon points="${polyStr(f.pts)}" fill="${isDark ? 'rgba(51,65,85,0.42)' : 'rgba(100,116,139,0.22)'}" stroke="${wire}" stroke-width="1" stroke-opacity="0.35" stroke-linejoin="round" />`;
+        }
+      });
+
+      svg += `<polygon points="${polyStr(bot3)}" fill="${t2ShowAlas ? 'rgba(6,182,212,0.52)' : (isDark ? 'rgba(71,85,105,0.4)' : 'rgba(148,163,184,0.35)')}" stroke="${t2ShowAlas ? '#0891b2' : wire}" stroke-width="2" stroke-linejoin="round" />`;
+
+      // Rusuk belakang putus-putus
+      const backIdx = bot3.reduce((minI, p, i, arr) => p.z < arr[minI].z ? i : minI, 0);
+      const bPrev = (backIdx - 1 + n) % n, bNext = (backIdx + 1) % n;
+      svg += `<line x1="${bot3[backIdx].x.toFixed(1)}" y1="${bot3[backIdx].y.toFixed(1)}" x2="${bot3[bPrev].x.toFixed(1)}" y2="${bot3[bPrev].y.toFixed(1)}" stroke="${wire}" stroke-width="1.6" stroke-dasharray="5 4" stroke-opacity="0.7" />`;
+      svg += `<line x1="${bot3[backIdx].x.toFixed(1)}" y1="${bot3[backIdx].y.toFixed(1)}" x2="${bot3[bNext].x.toFixed(1)}" y2="${bot3[bNext].y.toFixed(1)}" stroke="${wire}" stroke-width="1.6" stroke-dasharray="5 4" stroke-opacity="0.7" />`;
+      if (yTop - yBot > 2) {
+        svg += `<line x1="${bot3[backIdx].x.toFixed(1)}" y1="${bot3[backIdx].y.toFixed(1)}" x2="${top3[backIdx].x.toFixed(1)}" y2="${top3[backIdx].y.toFixed(1)}" stroke="${wire}" stroke-width="1.6" stroke-dasharray="5 4" stroke-opacity="0.7" />`;
+      }
+
+      // Sisi depan dengan shading
+      sideFaces.slice(Math.floor(n / 2)).forEach((f, idx) => {
+        if (yTop - yBot > 2) {
+          const fill = idx % 2 === 0
+            ? (isDark ? 'rgba(99,102,241,0.34)' : 'rgba(99,102,241,0.22)')
+            : (isDark ? 'rgba(79,70,229,0.50)' : 'rgba(79,70,229,0.36)');
+          svg += `<polygon points="${polyStr(f.pts)}" fill="${fill}" stroke="${wire}" stroke-width="2" stroke-linejoin="round" />`;
+        }
+      });
+
+      if (yTop - yBot > 2) {
+        svg += `<polygon points="${polyStr(top3)}" fill="${t2ShowAlas ? 'rgba(6,182,212,0.68)' : (isDark ? 'rgba(148,163,184,0.45)' : 'rgba(203,213,225,0.65)')}" stroke="${t2ShowAlas ? '#0e7490' : wire}" stroke-width="2.2" stroke-linejoin="round" />`;
+      }
+
+      if (t2ShowTinggi && yTop - yBot > 4) {
+        const rightIdx = bot3.reduce((maxI, p, i, arr) => p.x > arr[maxI].x ? i : maxI, 0);
+        svg += `<line x1="${bot3[rightIdx].x.toFixed(1)}" y1="${bot3[rightIdx].y.toFixed(1)}" x2="${top3[rightIdx].x.toFixed(1)}" y2="${top3[rightIdx].y.toFixed(1)}" stroke="#f59e0b" stroke-width="5" stroke-linecap="round" />`;
+        svg += `<text x="${(bot3[rightIdx].x + 12).toFixed(1)}" y="${((bot3[rightIdx].y + top3[rightIdx].y) / 2 + 4).toFixed(1)}" font-size="13" font-weight="800" fill="#d97706">t = ${tVal} cm</text>`;
+      }
+
+      document.getElementById('t2-svg').innerHTML = svg;
+      document.getElementById('t2-calc-box').innerHTML = `
+        <div>Alas: <strong>${base.name}</strong> &rarr; L<sub>alas</sub> = ${base.areaExpr} = <strong class="text-cyan-600 dark:text-cyan-400">${base.area} cm&sup2;</strong></div>
+        <div>Tinggi Ekstrusi (t): <strong class="text-amber-600 dark:text-amber-400">${tVal} cm</strong></div>
+        <div class="pt-1 border-t border-slate-300 dark:border-slate-700 font-bold text-indigo-600 dark:text-indigo-400">
+          V = L<sub>alas</sub> &times; t = ${base.area} &times; ${tVal} = ${vol} cm&sup3;
+        </div>
+      `;
+    }
+
+    document.querySelectorAll('.t2-base-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        t2Base = btn.dataset.base;
+        document.querySelectorAll('.t2-base-btn').forEach(b => {
+          const active = b === btn;
+          b.className = active
+            ? 't2-base-btn py-2 px-2 rounded-xl text-xs font-bold border bg-indigo-600 text-white border-indigo-600 transition cursor-pointer'
+            : 't2-base-btn py-2 px-2 rounded-xl text-xs font-bold border bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-indigo-400 transition cursor-pointer';
+        });
+        renderTab2();
+      });
+    });
+
+    document.getElementById('t2-t-slider').addEventListener('input', renderTab2);
+    document.getElementById('t2-hl-alas').addEventListener('click', function () {
+      t2ShowAlas = !t2ShowAlas;
+      this.className = t2ShowAlas
+        ? 'px-3.5 py-2 rounded-xl text-xs font-bold border bg-cyan-50 dark:bg-cyan-950/40 text-cyan-700 dark:text-cyan-300 border-cyan-500 transition cursor-pointer'
+        : 'px-3.5 py-2 rounded-xl text-xs font-bold border bg-slate-50 dark:bg-slate-800 text-cyan-700 dark:text-cyan-400 border-slate-200 dark:border-slate-700 hover:border-cyan-400 transition cursor-pointer';
+      renderTab2();
+    });
+    document.getElementById('t2-hl-tinggi').addEventListener('click', function () {
+      t2ShowTinggi = !t2ShowTinggi;
+      this.className = t2ShowTinggi
+        ? 'px-3.5 py-2 rounded-xl text-xs font-bold border bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border-amber-500 transition cursor-pointer'
+        : 'px-3.5 py-2 rounded-xl text-xs font-bold border bg-slate-50 dark:bg-slate-800 text-amber-700 dark:text-amber-400 border-slate-200 dark:border-slate-700 hover:border-amber-400 transition cursor-pointer';
+      renderTab2();
+    });
+
+    // =========================================================
+    // 4. TAB 3: LIMAS (EKSPERIMEN GUNDUKAN PASIR -> BALOK)
+    // =========================================================
+    let limasFull = false;
+    let pourCount = 0;
+
+    function renderTab3() {
+      const isDark = htmlEl.classList.contains('dark');
+      const wire = isDark ? '#e2e8f0' : '#0f172a';
+      const sandMain = '#f59e0b', sandLight = '#fbbf24', sandDark = '#d97706';
+
+      const balokFillLevel = Math.min(pourCount, 3);
+      const pct = Math.round((balokFillLevel / 3) * 100);
+      document.getElementById('t3-frac-badge').textContent = `Balok Terisi: ${balokFillLevel}/3 (${pct}%)`;
+      document.getElementById('t3-pour-balok').disabled = !limasFull && pourCount < 3;
+
+      const statusBox = document.getElementById('t3-status-box');
+      if (pourCount >= 4) {
+        statusBox.className = 'p-3.5 rounded-xl border border-rose-400 dark:border-rose-700 bg-rose-50 dark:bg-rose-950/40 text-xs sm:text-sm font-bold text-rose-700 dark:text-rose-300';
+        statusBox.innerHTML = '&#9888;&#65039; Sudah penuh! Pasir tidak bisa ditambah lagi.';
+      } else if (pourCount === 3) {
+        statusBox.className = 'p-3.5 rounded-xl border border-emerald-400 dark:border-emerald-700 bg-emerald-50 dark:bg-emerald-950/40 text-xs sm:text-sm font-bold text-emerald-700 dark:text-emerald-300';
+        statusBox.innerHTML = '&#9989; Tepat penuh! Terbukti Volume Balok = 3 &times; Volume Limas.';
+      } else if (pourCount === 1 || pourCount === 2) {
+        statusBox.className = 'p-3.5 rounded-xl border border-amber-400 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/40 text-xs sm:text-sm font-semibold text-amber-800 dark:text-amber-200';
+        statusBox.innerHTML = `Belum penuh! Baru terisi <strong>${pourCount}/3</strong> bagian &mdash; ulangi lagi dari gundukan pasir.`;
+      } else if (limasFull) {
+        statusBox.className = 'p-3.5 rounded-xl border border-indigo-300 dark:border-indigo-700 bg-indigo-50 dark:bg-indigo-950/40 text-xs sm:text-sm font-semibold text-indigo-800 dark:text-indigo-200';
+        statusBox.innerHTML = 'Limas sudah penuh pasir! Sekarang klik <strong>"2. Tuang ke Balok"</strong>.';
+      } else {
+        statusBox.className = 'p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200';
+        statusBox.innerHTML = 'Langkah awal: Klik tombol <strong>"1. Isi Pasir ke Limas"</strong> untuk mengambil pasir dari gundukan.';
+      }
+
+      const pileScale = Math.max(0.55, 1 - balokFillLevel * 0.14);
+      const pileTopY = 200 - 95 * pileScale;
+
+      let svg = `
+        <g>
+          <ellipse cx="95" cy="204" rx="70" ry="14" fill="${sandDark}" fill-opacity="0.38" />
+          <path d="M 25 204 Q 65 ${pileTopY} 95 ${pileTopY - 8} Q 125 ${pileTopY} 165 204 Z" fill="${sandMain}" stroke="${sandDark}" stroke-width="1.5" />
+          <path d="M 95 ${pileTopY - 8} Q 112 ${pileTopY + 12} 135 206 L 165 204 Q 125 ${pileTopY} 95 ${pileTopY - 8} Z" fill="${sandDark}" fill-opacity="0.45" />
+          <text x="95" y="242" text-anchor="middle" font-size="12" font-weight="700" fill="${wire}">Gundukan Pasir</text>
+        </g>
+        <text x="192" y="142" font-size="24" font-weight="800" fill="${sandMain}">&rarr;</text>
+      `;
+
+      // Limas Terbalik (Alas di Atas)
+      const L_tl = { x: 248, y: 80 }, L_tr = { x: 356, y: 80 }, L_br = { x: 334, y: 108 }, L_bl = { x: 226, y: 108 };
+      const L_apex = { x: 291, y: 204 };
+      svg += `<g>`;
+      svg += `<polygon points="${polyStr([L_tl, L_tr, L_apex])}" fill="${isDark ? 'rgba(148,163,184,0.12)' : 'rgba(148,163,184,0.18)'}" stroke="${wire}" stroke-width="1.4" stroke-dasharray="4 3" />`;
+      if (limasFull) {
+        svg += `<polygon points="${polyStr([L_bl, L_br, L_apex])}" fill="${sandMain}" fill-opacity="0.88" stroke="${sandDark}" stroke-width="1.2" />`;
+        svg += `<polygon points="${polyStr([L_br, L_tr, L_apex])}" fill="${sandDark}" fill-opacity="0.82" stroke="${sandDark}" stroke-width="1.2" />`;
+        svg += `<polygon points="${polyStr([L_tl, L_tr, L_br, L_bl])}" fill="${sandLight}" stroke="${sandDark}" stroke-width="1.6" />`;
+      }
+      svg += `<polygon points="${polyStr([L_bl, L_br, L_apex])}" fill="none" stroke="${wire}" stroke-width="2" stroke-linejoin="round" />`;
+      svg += `<polygon points="${polyStr([L_br, L_tr, L_apex])}" fill="none" stroke="${wire}" stroke-width="2" stroke-linejoin="round" />`;
+      svg += `<polygon points="${polyStr([L_tl, L_bl, L_apex])}" fill="none" stroke="${wire}" stroke-width="2" stroke-linejoin="round" />`;
+      svg += `<polygon points="${polyStr([L_tl, L_tr, L_br, L_bl])}" fill="none" stroke="${wire}" stroke-width="2.2" stroke-linejoin="round" />`;
+      svg += `<text x="291" y="238" text-anchor="middle" font-size="12" font-weight="700" fill="${wire}">Limas Terbalik</text>`;
+      svg += `<text x="291" y="253" text-anchor="middle" font-size="10" font-weight="600" fill="#64748b">(Alas di Atas)</text></g>`;
+
+      svg += `<text x="384" y="142" font-size="24" font-weight="800" fill="#6366f1">&rarr;</text>`;
+
+      // Balok Transparan
+      const bx = 432, bw = 104, dx = 22, dy = -26, byBot = 204, bh = 114, layerH = bh / 3;
+      const b00 = { x: bx, y: byBot }, b10 = { x: bx + bw, y: byBot }, b11 = { x: bx + bw + dx, y: byBot + dy }, b01 = { x: bx + dx, y: byBot + dy };
+      const t00 = { x: bx, y: byBot - bh }, t10 = { x: bx + bw, y: byBot - bh }, t11 = { x: bx + bw + dx, y: byBot - bh + dy }, t01 = { x: bx + dx, y: byBot - bh + dy };
+
+      svg += `<g>`;
+      svg += `<line x1="${b01.x}" y1="${b01.y}" x2="${t01.x}" y2="${t01.y}" stroke="${wire}" stroke-width="1.3" stroke-dasharray="4 3" stroke-opacity="0.55" />`;
+      svg += `<line x1="${b01.x}" y1="${b01.y}" x2="${b00.x}" y2="${b00.y}" stroke="${wire}" stroke-width="1.3" stroke-dasharray="4 3" stroke-opacity="0.55" />`;
+      svg += `<line x1="${b01.x}" y1="${b01.y}" x2="${b11.x}" y2="${b11.y}" stroke="${wire}" stroke-width="1.3" stroke-dasharray="4 3" stroke-opacity="0.55" />`;
+
+      if (balokFillLevel > 0) {
+        const fh = balokFillLevel * layerH, fyTop = byBot - fh;
+        svg += `<rect x="${bx}" y="${fyTop}" width="${bw}" height="${fh}" fill="${sandMain}" fill-opacity="0.88" stroke="${sandDark}" stroke-width="1.2" />`;
+        svg += `<polygon points="${bx + bw},${byBot} ${bx + bw + dx},${byBot + dy} ${bx + bw + dx},${fyTop + dy} ${bx + bw},${fyTop}" fill="${sandDark}" fill-opacity="0.88" stroke="${sandDark}" stroke-width="1.2" />`;
+        svg += `<polygon points="${bx},${fyTop} ${bx + bw},${fyTop} ${bx + bw + dx},${fyTop + dy} ${bx + dx},${fyTop + dy}" fill="${sandLight}" stroke="${sandDark}" stroke-width="1.2" />`;
+      }
+
+      svg += `<line x1="${bx - 5}" y1="${byBot - layerH}" x2="${bx + bw}" y2="${byBot - layerH}" stroke="#64748b" stroke-width="1" stroke-dasharray="4 3" />`;
+      svg += `<line x1="${bx - 5}" y1="${byBot - 2 * layerH}" x2="${bx + bw}" y2="${byBot - 2 * layerH}" stroke="#64748b" stroke-width="1" stroke-dasharray="4 3" />`;
+      svg += `<text x="${bx + bw + dx + 6}" y="${byBot - layerH + dy + 16}" font-size="10" font-weight="700" fill="#64748b">1/3</text>`;
+      svg += `<text x="${bx + bw + dx + 6}" y="${byBot - 2 * layerH + dy + 16}" font-size="10" font-weight="700" fill="#64748b">2/3</text>`;
+      svg += `<text x="${bx + bw + dx + 6}" y="${byBot - bh + dy + 12}" font-size="10" font-weight="700" fill="#10b981">3/3</text>`;
+
+      svg += `<polygon points="${polyStr([b00, b10, t10, t00])}" fill="none" stroke="${wire}" stroke-width="2" stroke-linejoin="round" />`;
+      svg += `<polygon points="${polyStr([b10, b11, t11, t10])}" fill="none" stroke="${wire}" stroke-width="2" stroke-linejoin="round" />`;
+      svg += `<polygon points="${polyStr([t00, t10, t11, t01])}" fill="none" stroke="${wire}" stroke-width="2" stroke-linejoin="round" />`;
+      svg += `<text x="${bx + bw / 2 + 8}" y="238" text-anchor="middle" font-size="12" font-weight="700" fill="${wire}">Balok Transparan</text>`;
+      svg += `<text x="${bx + bw / 2 + 8}" y="253" text-anchor="middle" font-size="10" font-weight="600" fill="#64748b">(Alas &amp; t sama)</text></g>`;
+
+      document.getElementById('t3-svg').innerHTML = svg;
+    }
+
+    document.getElementById('t3-fill-limas').addEventListener('click', () => {
+      if (pourCount >= 3) { pourCount++; renderTab3(); return; }
+      limasFull = true;
+      renderTab3();
+    });
+    document.getElementById('t3-pour-balok').addEventListener('click', () => {
+      if (pourCount >= 3) { pourCount++; limasFull = false; renderTab3(); return; }
+      if (!limasFull) return;
+      limasFull = false;
+      pourCount++;
+      renderTab3();
+    });
+    document.getElementById('t3-reset').addEventListener('click', () => {
+      limasFull = false;
+      pourCount = 0;
+      renderTab3();
+    });
+
+    function updateLimasCalc() {
+      const p = Number(document.getElementById('t3-p').value);
+      const l = Number(document.getElementById('t3-l').value);
+      const h = Number(document.getElementById('t3-h').value);
+      document.getElementById('t3-p-val').textContent = `${p} cm`;
+      document.getElementById('t3-l-val').textContent = `${l} cm`;
+      document.getElementById('t3-h-val').textContent = `${h} cm`;
+      const lAlas = p * l, vBalok = lAlas * h, vLimas = vBalok / 3;
+      document.getElementById('t3-calc-out').innerHTML = `
+        <div>L<sub>alas</sub> = ${p} &times; ${l} = <strong>${lAlas} cm&sup2;</strong></div>
+        <div>V<sub>balok</sub> = ${lAlas} &times; ${h} = <strong>${vBalok} cm&sup3;</strong></div>
+        <div class="pt-1 border-t border-slate-200 dark:border-slate-700 font-bold text-emerald-600 dark:text-emerald-400">
+          V<sub>limas</sub> = &frac13; &times; ${vBalok} = ${vLimas.toFixed(1).replace(/\.0$/, '')} cm&sup3;
+        </div>
+      `;
+    }
+    ['t3-p', 't3-l', 't3-h'].forEach(id => document.getElementById(id).addEventListener('input', updateLimasCalc));
+
+    // =========================================================
+    // 5. TAB 4: KUIS EVALUASI & RAPORT STANDAR B
+    // =========================================================
+    const quizQuestions = [
+      { cat: 'Kubus', q: 'Volume sebuah kubus dengan panjang rusuk 6 cm adalah...', options: ['36 cm³', '144 cm³', '216 cm³', '256 cm³'], ans: 2, exp: 'V = s³ = 6 × 6 × 6 = 216 cm³.' },
+      { cat: 'Balok', q: 'Sebuah balok memiliki panjang 10 cm, lebar 4 cm, dan tinggi 5 cm. Volumenya adalah...', options: ['100 cm³', '180 cm³', '200 cm³', '220 cm³'], ans: 2, exp: 'V = p × l × t = 10 × 4 × 5 = 200 cm³.' },
+      { cat: 'Kubus', q: 'Volume sebuah kubus adalah 343 cm³. Panjang rusuk kubus tersebut adalah...', options: ['6 cm', '7 cm', '8 cm', '9 cm'], ans: 1, exp: 's = ∛343 = 7 cm.' },
+      { cat: 'Konversi Liter', q: 'Sebuah bak mandi berbentuk balok berukuran 10 dm × 6 dm × 8 dm. Kapasitas maksimal airnya adalah...', options: ['48 liter', '240 liter', '480 liter', '4.800 liter'], ans: 2, exp: 'V = 10 × 6 × 8 = 480 dm³ = 480 liter (1 dm³ = 1 liter).' },
+      { cat: 'Prisma', q: 'Prisma segitiga siku-siku memiliki alas 4 cm, tinggi segitiga 6 cm, dan tinggi prisma 10 cm. Volumenya adalah...', options: ['100 cm³', '120 cm³', '180 cm³', '240 cm³'], ans: 1, exp: 'L_alas = ½ × 4 × 6 = 12 cm². V = 12 × 10 = 120 cm³.' },
+      { cat: 'Prisma', q: 'Volume sebuah prisma adalah 300 cm³ dan luas alasnya 25 cm². Tinggi prisma tersebut adalah...', options: ['10 cm', '12 cm', '15 cm', '20 cm'], ans: 1, exp: 't = V ÷ L_alas = 300 ÷ 25 = 12 cm.' },
+      { cat: 'Konsep Limas', q: 'Pada eksperimen gundukan pasir, berapa kali pasir dari limas harus dituangkan agar balok (se-alas & se-tinggi) tepat penuh?', options: ['2 kali', '3 kali', '4 kali', '5 kali'], ans: 1, exp: 'Dibutuhkan tepat 3 kali tuang sehingga V_limas = ⅓ × L_alas × t.' },
+      { cat: 'Limas', q: 'Sebuah limas segiempat beraturan memiliki sisi alas 9 cm dan tinggi 10 cm. Volumenya adalah...', options: ['180 cm³', '270 cm³', '300 cm³', '810 cm³'], ans: 1, exp: 'V = ⅓ × (9×9) × 10 = ⅓ × 81 × 10 = 270 cm³.' },
+      { cat: 'Limas', q: 'Volume sebuah limas persegi adalah 128 cm³ dan tingginya 6 cm. Panjang sisi alas limas tersebut adalah...', options: ['6 cm', '8 cm', '10 cm', '12 cm'], ans: 1, exp: '128 = ⅓ × s² × 6 → 128 = 2s² → s² = 64 → s = 8 cm.' },
+      { cat: 'Kontekstual', q: 'Sebuah akuarium balok berukuran 50 cm × 40 cm × 30 cm diisi air hingga penuh. Berapa liter air di dalamnya?', options: ['6 liter', '12 liter', '60 liter', '600 liter'], ans: 2, exp: 'V = 50 × 40 × 30 = 60.000 cm³ = 60 dm³ = 60 liter.' }
+    ];
+
+    const MODULE_TITLE = 'Lab BRSD #3: Volume Bangun Ruang Sisi Datar';
+    let currentQIdx = 0;
+    let correctCount = 0;
+    let answeredCurrent = false;
+    let studentName = 'Siswa Hebat';
+    let studentClass = '8A';
+    let studentAbsent = '1';
+
+    function initAbsentDropdown() {
+      const absentSelect = document.getElementById('student-absent-input');
+      if (!absentSelect) return;
+      absentSelect.innerHTML = '';
+      for (let i = 1; i <= 40; i++) {
+        const opt = document.createElement('option');
+        opt.value = i;
+        opt.textContent = i;
+        absentSelect.appendChild(opt);
+      }
+    }
+
+    function startQuiz() {
+      const input = document.getElementById('student-name-input').value.trim();
+      studentName = input || 'Siswa Hebat';
+      studentClass = document.getElementById('student-class-input').value || '8A';
+      studentAbsent = document.getElementById('student-absent-input').value || '1';
+      currentQIdx = 0;
+      correctCount = 0;
+      document.getElementById('quiz-start-screen').classList.add('hidden');
+      document.getElementById('quiz-result-screen').classList.add('hidden');
+      document.getElementById('quiz-question-screen').classList.remove('hidden');
+      renderQuizQuestion();
+    }
+
+    function renderQuizQuestion() {
+      answeredCurrent = false;
+      const q = quizQuestions[currentQIdx];
+      const total = quizQuestions.length;
+      document.getElementById('quiz-progress-text').textContent = `Soal ${currentQIdx + 1} dari ${total}`;
+      document.getElementById('quiz-live-score').textContent = `Benar: ${correctCount}`;
+      document.getElementById('quiz-progress-bar').style.width = `${((currentQIdx + 1) / total) * 100}%`;
+      document.getElementById('quiz-category-badge').textContent = q.cat;
+      document.getElementById('quiz-question-text').textContent = q.q;
+      document.getElementById('quiz-feedback').classList.add('hidden');
+      document.getElementById('quiz-next-btn').classList.add('hidden');
+
+      const optContainer = document.getElementById('quiz-options');
+      optContainer.innerHTML = '';
+      const letters = ['A', 'B', 'C', 'D'];
+      q.options.forEach((opt, i) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.id = `q-opt-${i}`;
+        btn.className = 'text-left px-4 py-3 rounded-2xl bg-slate-50 dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 hover:border-indigo-400 dark:hover:border-indigo-500 text-sm font-semibold text-slate-700 dark:text-slate-200 transition flex items-center gap-3 cursor-pointer';
+        btn.innerHTML = `<span class="w-7 h-7 shrink-0 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-xs font-extrabold text-indigo-600 dark:text-indigo-400">${letters[i]}</span><span>${opt}</span>`;
+        btn.onclick = () => selectQuizOption(i);
+        optContainer.appendChild(btn);
+      });
+    }
+
+    function selectQuizOption(selectedIdx) {
+      if (answeredCurrent) return;
+      answeredCurrent = true;
+      const q = quizQuestions[currentQIdx];
+      const fb = document.getElementById('quiz-feedback');
+      fb.classList.remove('hidden');
+
+      for (let i = 0; i < q.options.length; i++) {
+        const btn = document.getElementById(`q-opt-${i}`);
+        btn.classList.add('pointer-events-none');
+        if (i === q.ans) {
+          btn.className = 'text-left px-4 py-3 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 border-2 border-emerald-500 text-sm font-bold text-emerald-800 dark:text-emerald-200 flex items-center gap-3';
+        } else if (i === selectedIdx) {
+          btn.className = 'text-left px-4 py-3 rounded-2xl bg-rose-50 dark:bg-rose-950/60 border-2 border-rose-500 text-sm font-semibold text-rose-800 dark:text-rose-200 flex items-center gap-3';
+        }
+      }
+
+      if (selectedIdx === q.ans) {
+        correctCount++;
+        document.getElementById('quiz-live-score').textContent = `Benar: ${correctCount}`;
+        fb.className = 'rounded-2xl p-4 text-xs sm:text-sm font-medium leading-relaxed bg-emerald-50 dark:bg-emerald-950/50 text-emerald-900 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800';
+        fb.innerHTML = `✅ <strong>Benar!</strong> ${q.exp}`;
+      } else {
+        fb.className = 'rounded-2xl p-4 text-xs sm:text-sm font-medium leading-relaxed bg-rose-50 dark:bg-rose-950/50 text-rose-900 dark:text-rose-200 border border-rose-200 dark:border-rose-800';
+        fb.innerHTML = `❌ <strong>Belum tepat.</strong> ${q.exp}`;
+      }
+
+      const nextBtn = document.getElementById('quiz-next-btn');
+      nextBtn.textContent = currentQIdx === quizQuestions.length - 1 ? 'Lihat Raport & Peringkat 🏆' : 'Soal Berikutnya →';
+      nextBtn.classList.remove('hidden');
+    }
+
+    function nextQuizQuestion() {
+      if (currentQIdx < quizQuestions.length - 1) {
+        currentQIdx++;
+        renderQuizQuestion();
+      } else {
+        showQuizResult();
+      }
+    }
+
+    /* Raport Standar B: Skala Persentase (0-100) */
+    function getRankInfo(score) {
+      if (score === 100) return { name: 'Mythical Immortal', icon: '👑', color: 'text-rose-600 dark:text-rose-400', msg: 'Sempurna! Penguasaan volume kubus, balok, prisma, limas, dan liter sangat akurat!' };
+      if (score >= 90) return { name: 'Mythical Glory', icon: '🌟', color: 'text-fuchsia-600 dark:text-fuchsia-400', msg: 'Luar biasa tinggi! Hanya sedikit lagi menuju kesempurnaan mutlak.' };
+      if (score >= 80) return { name: 'Mythic', icon: '🏆', color: 'text-amber-600 dark:text-amber-400', msg: 'Selamat! Kamu sudah menembus peringkat Mythic dalam memahami Lab BRSD #3!' };
+      if (score >= 70) return { name: 'Legend', icon: '⚡', color: 'text-violet-600 dark:text-violet-400', msg: 'Keren sekali! Pemahamanmu sudah sangat solid. Coba sedikit lagi untuk meraih Mythic!' };
+      if (score >= 50) return { name: 'Epic', icon: '🛡️', color: 'text-teal-600 dark:text-teal-400', msg: 'Bagus! Kamu menguasai sebagian besar rumus. Tinjau ulang konsep sepertiga volume limas & konversi liter.' };
+      if (score >= 20) return { name: 'Elite', icon: '⚔️', color: 'text-indigo-600 dark:text-indigo-400', msg: 'Terus semangat berlatih! Pelajari kembali eksperimen di Tab 1–3 untuk naik peringkat.' };
+      return { name: 'Warrior', icon: '🔰', color: 'text-slate-600 dark:text-slate-300', msg: 'Jangan menyerah! Pelajari kembali simulasi di Tab 1–3 lalu coba ulangi kuisnya.' };
+    }
+
+    function showQuizResult() {
+      const total = quizQuestions.length;
+      const score = Math.round((correctCount / total) * 100);
+      const rank = getRankInfo(score);
+
+      document.getElementById('quiz-question-screen').classList.add('hidden');
+      document.getElementById('quiz-result-screen').classList.remove('hidden');
+
+      document.getElementById('cert-module-name').textContent = MODULE_TITLE;
+      document.getElementById('cert-student-name').textContent = studentName;
+      document.getElementById('cert-student-meta').textContent = `Kelas ${studentClass} • Absen ${studentAbsent}`;
+      document.getElementById('cert-score').textContent = `${score}%`;
+      document.getElementById('cert-correct-detail').textContent = `${correctCount} / ${total} Benar`;
+      document.getElementById('rank-icon').textContent = rank.icon;
+
+      const rankBadge = document.getElementById('cert-rank-badge');
+      rankBadge.textContent = rank.name;
+      rankBadge.className = `text-xl font-extrabold mt-1 ${rank.color}`;
+      document.getElementById('cert-message').textContent = rank.msg;
+
+      if (score >= 80) {
+        launchConfetti();
+      }
+    }
+
+    function resetQuiz() {
+      document.getElementById('quiz-result-screen').classList.add('hidden');
+      document.getElementById('quiz-start-screen').classList.remove('hidden');
+    }
+
+    function launchConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ['#6366f1', '#8b5cf6', '#14b8a6', '#f59e0b', '#f43f5e', '#38bdf8'];
+      const pieces = Array.from({ length: 120 }, () => ({
+        x: Math.random() * canvas.width, y: -20 - Math.random() * canvas.height * 0.4,
+        w: 6 + Math.random() * 6, h: 8 + Math.random() * 8,
+        vy: 2.5 + Math.random() * 3.5, vx: -1.5 + Math.random() * 3,
+        rot: Math.random() * Math.PI * 2, vr: -0.1 + Math.random() * 0.2,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      }));
+      let frames = 0;
+      function tick() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach(p => {
+          p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+          ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+          ctx.fillStyle = p.color; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        });
+        if (++frames < 220) requestAnimationFrame(tick);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      requestAnimationFrame(tick);
+    }
+
+    // Inisialisasi Awal
+    renderTab1();
+    renderTab2();
+    renderTab3();
+    updateLimasCalc();
+    initAbsentDropdown();
+  </script>
+</body>
+</html>

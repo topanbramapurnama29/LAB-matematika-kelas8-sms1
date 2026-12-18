@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="id" class="">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pengayaan: Panjang Sabuk Lilitan Dua Lingkaran Berbeda Ukuran</title>
+    <!-- Tailwind CSS CDN dengan darkMode: 'class' -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Font Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        @keyframes popIn {
+            0% { transform: scale(0.95); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop-in { animation: popIn 0.28s ease-out forwards; }
+        svg g, svg line, svg circle, svg path, svg polygon { will-change: transform; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
+
+    <!-- Canvas Konfeti untuk perayaan peringkat Mythic ke atas -->
+    <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50 w-full h-full hidden"></canvas>
+
+    <!-- Header Sticky -->
+    <header class="bg-gradient-to-r from-indigo-600 via-blue-600 to-emerald-600 dark:from-slate-900 dark:via-indigo-950 dark:to-slate-900 text-white shadow-md sticky top-0 z-30 border-b border-transparent dark:border-slate-800">
+        <div class="max-w-6xl mx-auto px-4 py-3.5 sm:py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-white/20 dark:bg-indigo-500/20 flex items-center justify-center shrink-0">
+                    <!-- Ikon Sabuk Lilitan Dua Lingkaran Berbeda Ukuran -->
+                    <svg class="w-6 h-6 sm:w-7 sm:h-7 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="7.5" cy="12" r="4.8"></circle>
+                        <circle cx="17.5" cy="12" r="2.5"></circle>
+                        <line x1="8.8" y1="7.3" x2="17.8" y2="9.5" stroke="#fde68a" stroke-width="2.1" stroke-linecap="round"></line>
+                        <line x1="8.8" y1="16.7" x2="17.8" y2="14.5" stroke="#fde68a" stroke-width="2.1" stroke-linecap="round"></line>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-xl font-extrabold tracking-tight leading-tight">Pengayaan: Panjang Sabuk Lilitan Dua Lingkaran Berbeda Ukuran</h1>
+                    <p class="text-xs text-blue-100 dark:text-indigo-200 font-medium">Kasus Spesifik &amp; Penemuan Bertahap • Matematika Kelas 8 SMP</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 self-start sm:self-auto">
+                <div class="hidden md:flex items-center gap-2 bg-white/15 dark:bg-slate-800/80 px-3 py-1.5 rounded-full text-xs font-semibold">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                    <span>R = 10 cm, r = 4 cm, d = 26 cm</span>
+                </div>
+                <button id="theme-toggle" onclick="toggleTheme()" aria-label="Ganti Tema Warna" class="flex items-center gap-2 px-3.5 py-2 rounded-full bg-white/20 hover:bg-white/30 dark:bg-slate-800 dark:hover:bg-slate-700 text-white text-xs font-bold transition active:scale-95">
+                    <span id="theme-icon" class="text-sm">🌙</span>
+                    <span id="theme-label">Dark Mode</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Navigasi 4 Tab Utama -->
+        <nav class="max-w-6xl mx-auto px-4 flex gap-1 sm:gap-2 overflow-x-auto pb-2" role="tablist">
+            <button onclick="switchTab(1)" id="tab-btn-1" class="tab-btn flex-1 min-w-[175px] py-2.5 px-3 sm:px-4 rounded-t-xl text-xs sm:text-sm font-bold transition-colors bg-slate-50 dark:bg-slate-950 text-indigo-700 dark:text-indigo-300 shadow-sm whitespace-nowrap">
+                1. Tahap 1: Bagian Lurus
+            </button>
+            <button onclick="switchTab(2)" id="tab-btn-2" class="tab-btn flex-1 min-w-[180px] py-2.5 px-3 sm:px-4 rounded-t-xl text-xs sm:text-sm font-bold transition-colors bg-indigo-500/40 dark:bg-slate-800/70 text-white/90 hover:bg-indigo-500/60 dark:hover:bg-slate-700 whitespace-nowrap">
+                2. Tahap 2: Bagian Lengkung
+            </button>
+            <button onclick="switchTab(3)" id="tab-btn-3" class="tab-btn flex-1 min-w-[190px] py-2.5 px-3 sm:px-4 rounded-t-xl text-xs sm:text-sm font-bold transition-colors bg-indigo-500/40 dark:bg-slate-800/70 text-white/90 hover:bg-indigo-500/60 dark:hover:bg-slate-700 whitespace-nowrap">
+                3. Tahap 3: Gabungkan &amp; Latihan
+            </button>
+            <button onclick="switchTab(4)" id="tab-btn-4" class="tab-btn flex-1 min-w-[180px] py-2.5 px-3 sm:px-4 rounded-t-xl text-xs sm:text-sm font-bold transition-colors bg-indigo-500/40 dark:bg-slate-800/70 text-white/90 hover:bg-indigo-500/60 dark:hover:bg-slate-700 whitespace-nowrap">
+                4. Kesimpulan &amp; Uji Peringkat
+            </button>
+        </nav>
+    </header>
+
+    <!-- Konten Utama -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-5 space-y-5">
+
+        <!-- Panel Lipat (Collapsible): Bekal Materi Sebelumnya -->
+        <section class="bg-white dark:bg-slate-900 rounded-3xl shadow-sm border border-indigo-100 dark:border-slate-800 overflow-hidden">
+            <button onclick="toggleBekal()" class="w-full px-5 py-3.5 flex items-center justify-between text-left hover:bg-slate-50 dark:hover:bg-slate-800/60 transition">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-8 h-8 rounded-xl bg-indigo-100 dark:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 flex items-center justify-center text-sm font-extrabold">📌</span>
+                    <div>
+                        <h2 class="text-sm sm:text-base font-extrabold text-slate-800 dark:text-white">Bekal Materi Sebelumnya</h2>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400">Klik untuk membuka atau menyembunyikan ringkasan materi prasyarat</p>
+                    </div>
+                </div>
+                <span id="bekal-chevron" class="text-xs font-bold px-3 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950/70 text-indigo-600 dark:text-indigo-300">Tutup ▲</span>
+            </button>
+            <div id="bekal-body" class="px-5 pb-4 pt-1 border-t border-slate-100 dark:border-slate-800">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs pt-2">
+                    <div class="rounded-2xl p-3 bg-rose-50/70 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/70 space-y-1">
+                        <p class="font-bold text-rose-800 dark:text-rose-300">1. Garis Singgung</p>
+                        <p class="font-extrabold text-slate-800 dark:text-white">Tegak Lurus 90°</p>
+                        <p class="text-[11px] text-slate-600 dark:text-slate-300">Garis singgung selalu membentuk sudut 90° dengan jari-jari di titik singgung.</p>
+                    </div>
+                    <div class="rounded-2xl p-3 bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-900/70 space-y-1">
+                        <p class="font-bold text-indigo-800 dark:text-indigo-300">2. Rumus GSPL</p>
+                        <p class="font-extrabold text-slate-800 dark:text-white">√(d² − (R − r)²)</p>
+                        <p class="text-[11px] text-slate-600 dark:text-slate-300">Jarak pusat <em>d</em> sebagai sisi miring, selisih jari-jari <em>R − r</em> sebagai sisi tegak.</p>
+                    </div>
+                    <div class="rounded-2xl p-3 bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900/70 space-y-1">
+                        <p class="font-bold text-emerald-800 dark:text-emerald-300">3. Keliling Lingkaran</p>
+                        <p class="font-extrabold text-slate-800 dark:text-white">K = 2πr</p>
+                        <p class="text-[11px] text-slate-600 dark:text-slate-300">Panjang busur penuh 360° pada suatu lingkaran.</p>
+                    </div>
+                    <div class="rounded-2xl p-3 bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/70 space-y-1">
+                        <p class="font-bold text-amber-800 dark:text-amber-300">4. Sabuk Sama Besar</p>
+                        <p class="font-extrabold text-slate-800 dark:text-white">L = 2d + 2πr</p>
+                        <p class="text-[11px] text-slate-600 dark:text-slate-300">Pada 2 lingkaran sama besar yang menempel: 2 ruas lurus + 1 keliling.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- TAB 1: TAHAP 1 — BAGIAN LURUS SABUK                    -->
+        <!-- ======================================================= -->
+        <section id="tab-1" class="tab-content space-y-5">
+            <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 shadow-sm border border-indigo-100 dark:border-slate-800 flex flex-col md:flex-row gap-4 items-start">
+                <div class="w-12 h-12 shrink-0 rounded-2xl bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 flex items-center justify-center text-2xl">
+                    📏
+                </div>
+                <div class="space-y-1">
+                    <div class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/70 px-3 py-1 rounded-full">
+                        Kasus Spesifik • R = 10 cm, r = 4 cm, d = 26 cm
+                    </div>
+                    <h2 class="text-lg sm:text-xl font-bold text-slate-800 dark:text-white">Tahap 1: Bagian Lurus Sabuk</h2>
+                    <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                        Bayangkan sabuk ketat melilit dua lingkaran berbeda ukuran yang terpisah: jari-jari besar <strong>R = 10 cm</strong>, jari-jari kecil <strong>r = 4 cm</strong>, dan jarak antarpusat <strong>d = 26 cm</strong>. Gunakan tombol atau slider geser sejajar untuk melihat segitiga siku-siku pembentuk <strong>bagian lurus</strong> (oranye/amber)!
+                    </p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                <!-- Visualisasi SVG Interaktif Tahap 1 -->
+                <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-3xl p-5 shadow-sm border border-slate-200 dark:border-slate-800 flex flex-col gap-4">
+                    <!-- Kontrol Slider & Tombol Animasi Geser Sejajar GSPL -->
+                    <div class="p-4 rounded-2xl bg-gradient-to-r from-indigo-50 via-rose-50 to-amber-50 dark:from-indigo-950/50 dark:via-slate-800 dark:to-amber-950/40 border border-indigo-200 dark:border-indigo-800 space-y-2.5">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <label for="t1-shift" class="text-xs sm:text-sm font-extrabold text-indigo-900 dark:text-indigo-200">
+                                Geser Sejajar GSPL &amp; Tampilkan Segitiga Siku-siku
+                            </label>
+                            <div class="flex items-center gap-2">
+                                <span id="t1-shift-val" class="px-2.5 py-0.5 rounded-lg bg-white dark:bg-slate-900 text-xs font-bold text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-700">0%</span>
+                                <button id="t1-anim-btn" onclick="toggleT1Anim()" class="px-3 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm transition active:scale-95">
+                                    ▶ Tunjukkan R − r
+                                </button>
+                            </div>
+                        </div>
+                        <input type="range" id="t1-shift" min="0" max="100" step="1" value="0" oninput="updateTab1Svg()" class="w-full accent-rose-600 cursor-pointer">
+                    </div>
+
+                    <div class="w-full bg-slate-50 dark:bg-slate-950 rounded-2xl border border-slate-200 dark:border-slate-800 p-2 flex items-center justify-center">
+                        <svg id="tab1-svg" viewBox="0 0 470 280" class="w-full max-w-[470px] h-auto select-none">
+                            <!-- Lingkaran Besar (R=10 -> 65px) & Lingkaran Kecil (r=4 -> 26px), d=26 -> 169px -->
+                            <circle cx="135" cy="140" r="65" class="fill-white dark:fill-slate-900" stroke="#6366f1" stroke-width="2.5" />
+                            <circle cx="304" cy="140" r="26" class="fill-white dark:fill-slate-900" stroke="#10b981" stroke-width="2.5" />
+
+                            <!-- Busur lengkung luar (emerald, lembut di tahap 1) -->
+                            <path d="M 150.0 76.7 A 65 65 0 1 0 150.0 203.3" fill="none" stroke="#10b981" stroke-width="3" stroke-linecap="round" opacity="0.4" />
+                            <path d="M 310.0 114.7 A 26 26 0 1 1 310.0 165.3" fill="none" stroke="#10b981" stroke-width="3" stroke-linecap="round" opacity="0.4" />
+
+                            <!-- Bagian lurus bawah (selalu tampak) -->
+                            <line x1="150.0" y1="203.3" x2="310.0" y2="165.3" stroke="#f59e0b" stroke-width="5" stroke-linecap="round" />
+
+                            <!-- Segitiga siku-siku bantuan (muncul saat digeser) -->
+                            <polygon id="t1-tri" points="135,140 144.0,102.1 304,140" fill="#f43f5e" fill-opacity="0" />
+
+                            <!-- Jarak pusat d = 26 cm (hipotenusa) -->
+                            <line x1="135" y1="140" x2="304" y2="140" stroke="#475569" stroke-width="2.4" stroke-dasharray="5,4" />
+
+                            <!-- Jari-jari M -> A (R=10 cm) -->
+                            <line x1="135" y1="140" x2="150.0" y2="76.7" stroke="#6366f1" stroke-width="2.5" stroke-dasharray="3,2" />
+                            <!-- Sisi tegak R - r = 6 cm (merah/rose) -->
+                            <line id="t1-diff-line" x1="135" y1="140" x2="144.0" y2="102.1" stroke="#f43f5e" stroke-width="4.5" stroke-linecap="round" opacity="0.2" />
+                            <!-- Jari-jari N -> B (r=4 cm) -->
+                            <line x1="304" y1="140" x2="310.0" y2="114.7" stroke="#10b981" stroke-width="3" stroke-linecap="round" />
+
+                            <!-- Bagian lurus atas asli -->
+                            <line id="t1-ab-orig" x1="150.0" y1="76.7" x2="310.0" y2="114.7" stroke="#f59e0b" stroke-width="5" stroke-linecap="round" />
+                            <!-- Bagian lurus atas yang digeser sejajar menuju PN -->
+                            <line id="t1-ab-shift" x1="150.0" y1="76.7" x2="310.0" y2="114.7" stroke="#f59e0b" stroke-width="4.5" stroke-linecap="round" />
+
+                            <!-- Tanda siku-siku di P (90°) -->
+                            <polyline id="t1-sq" points="" fill="none" stroke="#f43f5e" stroke-width="2" />
+
+                            <!-- Titik-titik -->
+                            <circle cx="150.0" cy="76.7" r="4" fill="#f59e0b" />
+                            <circle cx="310.0" cy="114.7" r="4" fill="#f59e0b" />
+                            <circle cx="150.0" cy="203.3" r="4" fill="#f59e0b" />
+                            <circle cx="310.0" cy="165.3" r="4" fill="#f59e0b" />
+                            <circle id="t1-dot-p" cx="144.0" cy="102.1" r="0" fill="#f43f5e" stroke="#ffffff" stroke-width="1.5" />
+                            <circle cx="135" cy="140" r="4.5" class="fill-slate-800 dark:fill-slate-100" />
+                            <circle cx="304" cy="140" r="4.5" class="fill-slate-800 dark:fill-slate-100" />
+
+                            <!-- Label -->
+                            <text x="148" y="67" font-size="11" font-weight="800" fill="#f59e0b">A</text>
+                            <text x="315" y="112" font-size="11" font-weight="800" fill="#f59e0b">B</text>
+                            <text id="t1-lbl-p" x="128" y="102" font-size="11" font-weight="800" fill="#f43f5e" opacity="0">P</text>
+                            <text id="t1-lbl-rr" x="78" y="122" font-size="10.5" font-weight="800" fill="#f43f5e" opacity="0">R − r = 6 cm</text>
+                            <text x="122" y="156" font-size="11" font-weight="800" class="fill-slate-800 dark:fill-slate-100">M</text>
+                            <text x="309" y="156" font-size="11" font-weight="800" class="fill-slate-800 dark:fill-slate-100">N</text>
+                            <text x="220" y="155" text-anchor="middle" font-size="11" font-weight="800" class="fill-slate-700 dark:fill-slate-200">d = 26 cm (miring)</text>
+                            <text x="230" y="204" text-anchor="middle" font-size="10.5" font-weight="800" fill="#f59e0b">Ruas Lurus Bawah</text>
+                            <text x="135" y="224" text-anchor="middle" font-size="11" font-weight="700" fill="#6366f1">R = 10 cm</text>
+                            <text x="304" y="185" text-anchor="middle" font-size="11" font-weight="700" fill="#10b981">r = 4 cm</text>
+                        </svg>
+                    </div>
+
+                    <div class="flex flex-wrap justify-center gap-4 text-[11px] font-bold">
+                        <span class="flex items-center gap-1.5"><span class="w-4 h-1.5 rounded-full bg-amber-500 inline-block"></span>Bagian Lurus Sabuk (Atas &amp; Bawah)</span>
+                        <span class="flex items-center gap-1.5"><span class="w-4 h-1.5 rounded-full bg-rose-500 inline-block"></span>Sisi Tegak (R − r = 6 cm)</span>
+                        <span class="flex items-center gap-1.5"><span class="w-4 h-1.5 rounded-full bg-emerald-500 inline-block"></span>Bagian Lengkung (Tahap 2)</span>
+                    </div>
+                </div>
+
+                <!-- Panduan Penemuan Bertahap Tahap 1 -->
+                <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-3xl p-5 shadow-sm border border-indigo-200 dark:border-indigo-900 flex flex-col gap-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-base sm:text-lg font-bold text-indigo-800 dark:text-indigo-300 flex items-center gap-2">
+                            <span>🧭</span> Panduan Penemuan
+                        </h3>
+                        <span id="t1-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-indigo-100 dark:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300">Langkah 1 / 2</span>
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-100 dark:border-indigo-900 space-y-2.5">
+                        <p class="text-xs font-bold uppercase text-indigo-600 dark:text-indigo-400">Langkah 1: Hitung Ruas Lurus Sabuk</p>
+                        <p class="text-sm font-medium text-slate-700 dark:text-slate-200">
+                            Ada berapa ruas <strong>garis lurus</strong> (warna oranye/amber) yang sama panjang pada sabuk lilitan luar tersebut?
+                        </p>
+                        <div class="grid grid-cols-3 gap-2">
+                            <button onclick="answerStage1(1, 1)" class="py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-amber-400 text-xs sm:text-sm font-bold transition">1 Ruas</button>
+                            <button onclick="answerStage1(1, 2)" class="py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-emerald-400 text-xs sm:text-sm font-bold transition">2 Ruas</button>
+                            <button onclick="answerStage1(1, 4)" class="py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-amber-400 text-xs sm:text-sm font-bold transition">4 Ruas</button>
+                        </div>
+                        <div id="t1-fb-1" class="hidden text-xs p-2.5 rounded-xl font-medium"></div>
+                    </div>
+
+                    <div id="t1-step-2" class="p-4 rounded-2xl bg-slate-100 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 opacity-60 pointer-events-none space-y-2.5 transition-all">
+                        <p class="text-xs font-bold uppercase text-rose-700 dark:text-rose-400">Langkah 2: Rumus Pythagoras untuk GSPL</p>
+                        <p class="text-sm font-medium text-slate-700 dark:text-slate-200">
+                            Dengan sisi miring <strong>d = 26 cm</strong> dan sisi tegak <strong>R − r = 10 − 4 = 6 cm</strong>, rumus yang tepat untuk satu ruas lurus (GSPL) adalah...
+                        </p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <button onclick="answerStage1(2, 'wrong')" class="py-2 px-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-amber-400 text-xs font-bold transition">√(26² + 6²)</button>
+                            <button onclick="answerStage1(2, 'right')" class="py-2 px-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-emerald-400 text-xs font-bold transition">√(26² − 6²)</button>
+                        </div>
+                        <div id="t1-fb-2" class="hidden text-xs p-2.5 rounded-xl font-medium"></div>
+                    </div>
+
+                    <div id="t1-result-box" class="hidden animate-pop-in space-y-3">
+                        <div class="p-4 rounded-2xl bg-gradient-to-br from-amber-50 to-indigo-50 dark:from-amber-950/60 dark:to-indigo-950/40 border-2 border-amber-300 dark:border-amber-700 space-y-2 text-xs sm:text-sm">
+                            <p class="text-xs font-bold uppercase text-amber-700 dark:text-amber-300">🎉 Perhitungan Bagian Lurus</p>
+                            <p class="text-slate-700 dark:text-slate-200 font-medium">
+                                GSPL = √(26² − 6²) = √(676 − 36) = √640 = <strong>8√10 ≈ 25,30 cm</strong>
+                            </p>
+                            <div class="pt-2 border-t border-amber-200 dark:border-amber-800 flex justify-between text-sm sm:text-base">
+                                <span class="font-bold text-slate-800 dark:text-white">Total 2 ruas lurus</span>
+                                <span class="font-extrabold text-amber-700 dark:text-amber-300">≈ 50,60 cm</span>
+                            </div>
+                        </div>
+                        <button onclick="switchTab(2)" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-sm transition active:scale-95">
+                            Lanjut ke Tahap 2: Bagian Lengkung →
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- TAB 2: TAHAP 2 — BAGIAN LENGKUNG SABUK                  -->
+        <!-- ======================================================= -->
+        <section id="tab-2" class="tab-content hidden space-y-5">
+            <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 shadow-sm border border-emerald-100 dark:border-slate-800 flex flex-col md:flex-row gap-4 items-start">
+                <div class="w-12 h-12 shrink-0 rounded-2xl bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 flex items-center justify-center text-2xl">
+                    🌀
+                </div>
+                <div class="space-y-1">
+                    <div class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/70 px-3 py-1 rounded-full">
+                        Eksplorasi Sudut Bukaan • R = 10 cm, r = 4 cm
+                    </div>
+                    <h2 class="text-lg sm:text-xl font-bold text-slate-800 dark:text-white">Tahap 2: Bagian Lengkung Sabuk</h2>
+                    <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                        Geser slider sudut <strong>α</strong> di bawah ini untuk melihat bagaimana busur lengkung di lingkaran besar (<strong>emerald</strong>, sudut <code>180° + 2α</code>) dan lingkaran kecil (<strong>biru</strong>, sudut <code>180° − 2α</code>) berubah secara berlawanan, namun <strong>jumlahnya selalu tepat 360°</strong>!
+                    </p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-3xl p-5 shadow-sm border border-slate-200 dark:border-slate-800 flex flex-col gap-4">
+                    <!-- Slider Sudut α -->
+                    <div class="p-4 rounded-2xl bg-gradient-to-r from-emerald-50 via-blue-50 to-indigo-50 dark:from-emerald-950/40 dark:via-slate-800 dark:to-indigo-950/40 border border-emerald-200 dark:border-emerald-800 space-y-2.5">
+                        <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm font-extrabold">
+                            <label for="alpha-slider" class="text-emerald-900 dark:text-emerald-200">Geser Sudut Bukaan (α)</label>
+                            <span id="alpha-val" class="px-2.5 py-0.5 rounded-lg bg-white dark:bg-slate-900 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-700">α = 20°</span>
+                        </div>
+                        <input type="range" id="alpha-slider" min="0" max="60" step="1" value="20" oninput="updateTab2Svg()" class="w-full accent-emerald-600 cursor-pointer">
+                        <div class="grid grid-cols-3 gap-2 text-center text-[11px] sm:text-xs font-bold pt-1">
+                            <div class="rounded-xl p-2 bg-emerald-100/80 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300">
+                                Busur Besar<br><span id="lbl-ang-big" class="text-sm font-extrabold">220°</span>
+                            </div>
+                            <div class="rounded-xl p-2 bg-blue-100/80 dark:bg-blue-950/70 text-blue-800 dark:text-blue-300">
+                                Busur Kecil<br><span id="lbl-ang-small" class="text-sm font-extrabold">140°</span>
+                            </div>
+                            <div class="rounded-xl p-2 bg-indigo-100/80 dark:bg-indigo-950/70 text-indigo-800 dark:text-indigo-300">
+                                Total Sudut<br><span class="text-sm font-extrabold">360° ✓</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="w-full bg-slate-50 dark:bg-slate-950 rounded-2xl border border-slate-200 dark:border-slate-800 p-2 flex items-center justify-center">
+                        <svg id="tab2-svg" viewBox="0 0 470 280" class="w-full max-w-[470px] h-auto select-none"></svg>
+                    </div>
+
+                    <div class="flex flex-wrap justify-center gap-4 text-[11px] font-bold">
+                        <span class="flex items-center gap-1.5"><span class="w-4 h-1.5 rounded-full bg-emerald-500 inline-block"></span>Busur Lingkaran Besar (180° + 2α)</span>
+                        <span class="flex items-center gap-1.5"><span class="w-4 h-1.5 rounded-full bg-blue-500 inline-block"></span>Busur Lingkaran Kecil (180° − 2α)</span>
+                    </div>
+                </div>
+
+                <!-- Panduan Penemuan Bertahap Tahap 2 -->
+                <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-3xl p-5 shadow-sm border border-emerald-200 dark:border-emerald-900 flex flex-col gap-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-base sm:text-lg font-bold text-emerald-800 dark:text-emerald-300 flex items-center gap-2">
+                            <span>🧭</span> Panduan Penemuan
+                        </h3>
+                        <span id="t2-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 dark:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300">Langkah 1 / 2</span>
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/40 border border-emerald-100 dark:border-emerald-900 space-y-2.5">
+                        <p class="text-xs font-bold uppercase text-emerald-700 dark:text-emerald-400">Langkah 1: Total Sudut Pusat Gabungan</p>
+                        <p class="text-sm font-medium text-slate-700 dark:text-slate-200">
+                            Berapa pun nilai sudut <strong>α</strong> yang kamu geser, berapa total sudut pusat <strong>(180° + 2α) + (180° − 2α)</strong>?
+                        </p>
+                        <div class="grid grid-cols-3 gap-2">
+                            <button onclick="answerStage2(1, 180)" class="py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-amber-400 text-xs sm:text-sm font-bold transition">180°</button>
+                            <button onclick="answerStage2(1, 360)" class="py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-emerald-400 text-xs sm:text-sm font-bold transition">360°</button>
+                            <button onclick="answerStage2(1, 720)" class="py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-amber-400 text-xs sm:text-sm font-bold transition">720°</button>
+                        </div>
+                        <div id="t2-fb-1" class="hidden text-xs p-2.5 rounded-xl font-medium"></div>
+                    </div>
+
+                    <div id="t2-step-2" class="p-4 rounded-2xl bg-slate-100 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 opacity-60 pointer-events-none space-y-2.5 transition-all">
+                        <p class="text-xs font-bold uppercase text-blue-700 dark:text-blue-400">Langkah 2: Menyimpulkan Panjang Lengkung</p>
+                        <p class="text-sm font-medium text-slate-700 dark:text-slate-200">
+                            Pada kasus <strong>R = 10 cm</strong> dan <strong>r = 4 cm</strong>, karena busur besar memakai <strong>R</strong> (2πR) dan busur kecil memakai <strong>r</strong> (2πr), rumus pendekatan ramah siswa untuk pengayaan ini menggunakan keliling lingkaran besar penuh:
+                        </p>
+                        <div class="grid grid-cols-1 gap-2">
+                            <button onclick="answerStage2(2, 'R')" class="py-2 px-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-emerald-400 text-xs sm:text-sm font-bold text-left transition">2πR = 2 × π × 10 = 20π cm (≈ 62,83 cm)</button>
+                            <button onclick="answerStage2(2, 'r')" class="py-2 px-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-amber-400 text-xs sm:text-sm font-bold text-left transition">2πr = 2 × π × 4 = 8π cm (≈ 25,13 cm)</button>
+                        </div>
+                        <div id="t2-fb-2" class="hidden text-xs p-2.5 rounded-xl font-medium"></div>
+                    </div>
+
+                    <div id="t2-result-box" class="hidden animate-pop-in space-y-3">
+                        <div class="p-4 rounded-2xl bg-gradient-to-br from-emerald-50 to-blue-50 dark:from-emerald-950/60 dark:to-blue-950/40 border-2 border-emerald-300 dark:border-emerald-700 space-y-1.5 text-xs sm:text-sm">
+                            <p class="text-xs font-bold uppercase text-emerald-700 dark:text-emerald-300">🎉 Bagian Lengkung Disimpulkan!</p>
+                            <p class="text-slate-700 dark:text-slate-200">
+                                Total sudut bukaan selalu <strong>360°</strong>. Untuk kasus spesifik <strong>R = 10 cm</strong>, bagian lengkungnya:
+                            </p>
+                            <p class="text-base font-extrabold text-emerald-700 dark:text-emerald-300">2πR = 20π cm ≈ 62,83 cm</p>
+                        </div>
+                        <button onclick="switchTab(3)" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold shadow-sm transition active:scale-95">
+                            Lanjut ke Tahap 3: Gabungkan &amp; Latihan →
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- TAB 3: TAHAP 3 — GABUNGKAN & LATIHAN KASUS ANGKA BULAT -->
+        <!-- ======================================================= -->
+        <section id="tab-3" class="tab-content hidden space-y-5">
+            <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 shadow-sm border border-rose-100 dark:border-slate-800 flex flex-col md:flex-row gap-4 items-start">
+                <div class="w-12 h-12 shrink-0 rounded-2xl bg-rose-100 dark:bg-rose-900/50 text-rose-700 dark:text-rose-300 flex items-center justify-center text-2xl">
+                    🧮
+                </div>
+                <div class="space-y-1">
+                    <div class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/70 px-3 py-1 rounded-full">
+                        Langkah Akhir &amp; Latihan Mandiri
+                    </div>
+                    <h2 class="text-lg sm:text-xl font-bold text-slate-800 dark:text-white">Tahap 3: Gabungkan &amp; Latihan Kasus Angka Bulat</h2>
+                    <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                        Sekarang kita gabungkan hasil <strong>Bagian Lurus (2 × GSPL)</strong> dan <strong>Bagian Lengkung (2πR)</strong> pada kasus utama, lalu coba tebak sendiri pada <strong>Kasus Angka Bulat</strong> yang sangat mudah!
+                    </p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                <!-- Kalkulator Penggabung Kasus Utama (R=10, r=4, d=26) -->
+                <div class="lg:col-span-6 bg-white dark:bg-slate-900 rounded-3xl p-5 shadow-sm border border-indigo-200 dark:border-indigo-900 flex flex-col gap-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-base sm:text-lg font-extrabold text-indigo-800 dark:text-indigo-300">1. Kasus Utama</h3>
+                        <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-indigo-100 dark:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300">R=10, r=4, d=26</span>
+                    </div>
+
+                    <div class="space-y-2.5 text-xs sm:text-sm">
+                        <div class="p-3.5 rounded-2xl bg-amber-50/70 dark:bg-amber-950/35 border border-amber-200 dark:border-amber-900 flex justify-between items-center">
+                            <div>
+                                <p class="font-bold text-amber-800 dark:text-amber-300">Bagian Lurus (2 × GSPL)</p>
+                                <p class="text-[11px] text-slate-600 dark:text-slate-300">2 × √(26² − 6²) = 2√640 cm</p>
+                            </div>
+                            <span class="font-extrabold text-amber-700 dark:text-amber-300">≈ 50,60 cm</span>
+                        </div>
+                        <div class="p-3.5 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/35 border border-emerald-200 dark:border-emerald-900 flex justify-between items-center">
+                            <div>
+                                <p class="font-bold text-emerald-800 dark:text-emerald-300">Bagian Lengkung (2πR)</p>
+                                <p class="text-[11px] text-slate-600 dark:text-slate-300">2 × π × 10 = 20π cm</p>
+                            </div>
+                            <span class="font-extrabold text-emerald-700 dark:text-emerald-300">≈ 62,83 cm</span>
+                        </div>
+                    </div>
+
+                    <button onclick="revealMainTotal()" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold shadow-sm transition active:scale-95">
+                        Jumlahkan Keduanya →
+                    </button>
+
+                    <div id="main-total-box" class="hidden animate-pop-in p-4 rounded-2xl bg-gradient-to-br from-indigo-50 to-emerald-50 dark:from-indigo-950/60 dark:to-emerald-950/40 border-2 border-indigo-300 dark:border-indigo-700 text-center space-y-1">
+                        <p class="text-xs font-bold uppercase text-indigo-700 dark:text-indigo-300">Total Panjang Sabuk Kasus Utama</p>
+                        <p class="text-2xl font-extrabold text-emerald-700 dark:text-emerald-300">≈ 113,43 cm</p>
+                        <p class="text-[11px] text-slate-600 dark:text-slate-300">Bentuk eksak: (16√10 + 20π) cm</p>
+                    </div>
+                </div>
+
+                <!-- Latihan Kasus Angka Bulat (R=9, r=4, d=13) -->
+                <div class="lg:col-span-6 bg-white dark:bg-slate-900 rounded-3xl p-5 shadow-sm border border-rose-200 dark:border-rose-900 flex flex-col gap-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-base sm:text-lg font-extrabold text-rose-800 dark:text-rose-300">2. Latihan Angka Bulat</h3>
+                        <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-rose-100 dark:bg-rose-900/60 text-rose-700 dark:text-rose-300">R=9, r=4, d=13</span>
+                    </div>
+
+                    <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                        Pada kasus ini, selisih jari-jari <strong>R − r = 9 − 4 = 5 cm</strong> dan jarak antarpusat <strong>d = 13 cm</strong>. Gunakan tripel Pythagoras <strong>5 – 12 – 13</strong>!
+                    </p>
+
+                    <div class="space-y-3">
+                        <div>
+                            <label for="prac-gspl" class="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">A. Berapa panjang 1 ruas lurus (GSPL) dalam cm?</label>
+                            <div class="flex gap-2">
+                                <input id="prac-gspl" type="number" placeholder="Contoh: 12" class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm font-bold text-slate-800 dark:text-white outline-none focus:border-rose-500">
+                                <button onclick="checkPractice('gspl')" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition active:scale-95">Cek</button>
+                            </div>
+                            <div id="prac-fb-gspl" class="hidden mt-1.5 text-xs p-2.5 rounded-xl font-medium"></div>
+                        </div>
+
+                        <div>
+                            <label for="prac-two" class="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">B. Berapa total panjang 2 ruas lurus (atas + bawah)?</label>
+                            <div class="flex gap-2">
+                                <input id="prac-two" type="number" placeholder="Contoh: 24" class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm font-bold text-slate-800 dark:text-white outline-none focus:border-rose-500">
+                                <button onclick="checkPractice('two')" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition active:scale-95">Cek</button>
+                            </div>
+                            <div id="prac-fb-two" class="hidden mt-1.5 text-xs p-2.5 rounded-xl font-medium"></div>
+                        </div>
+                    </div>
+
+                    <div id="prac-complete-box" class="hidden animate-pop-in p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-xs sm:text-sm space-y-1">
+                        <p class="font-extrabold text-emerald-800 dark:text-emerald-300">🎉 Hebat! Semua jawaban tepat!</p>
+                        <p class="text-slate-700 dark:text-slate-200">
+                            Ditambah bagian lengkung <strong>2πR = 2π(9) = 18π ≈ 56,55 cm</strong>, maka total sabuknya adalah <strong>24 + 18π ≈ 80,55 cm</strong>.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- TAB 4: KESIMPULAN & UJI PERINGKAT                       -->
+        <!-- ======================================================= -->
+        <section id="tab-4" class="tab-content hidden space-y-5">
+            <!-- Kartu Ringkasan 3 Langkah -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 shadow-sm border border-amber-200 dark:border-amber-900 space-y-2">
+                    <span class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/60 text-amber-700 dark:text-amber-300">Langkah 1</span>
+                    <h3 class="font-bold text-slate-800 dark:text-white text-sm sm:text-base">Hitung 2 × GSPL</h3>
+                    <div class="bg-amber-50 dark:bg-amber-950/60 rounded-xl p-2.5 text-center font-extrabold text-amber-700 dark:text-amber-300 text-xs sm:text-sm">
+                        2 × √(d² − (R − r)²)
+                    </div>
+                    <p class="text-[11px] text-slate-600 dark:text-slate-300">Menghitung panjang kedua ruas lurus sabuk di bagian atas dan bawah.</p>
+                </div>
+
+                <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 shadow-sm border border-emerald-200 dark:border-emerald-900 space-y-2">
+                    <span class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300">Langkah 2</span>
+                    <h3 class="font-bold text-slate-800 dark:text-white text-sm sm:text-base">Hitung Bagian Lengkung</h3>
+                    <div class="bg-emerald-50 dark:bg-emerald-950/60 rounded-xl p-2.5 text-center font-extrabold text-emerald-700 dark:text-emerald-300 text-xs sm:text-sm">
+                        Total Sudut = 360° (2πR)
+                    </div>
+                    <p class="text-[11px] text-slate-600 dark:text-slate-300">Busur besar (180° + 2α) + busur kecil (180° − 2α) selalu menyatu menjadi 1 putaran penuh.</p>
+                </div>
+
+                <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 shadow-sm border border-indigo-200 dark:border-indigo-900 space-y-2">
+                    <span class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300">Langkah 3</span>
+                    <h3 class="font-bold text-slate-800 dark:text-white text-sm sm:text-base">Jumlahkan Keduanya</h3>
+                    <div class="bg-indigo-50 dark:bg-indigo-950/60 rounded-xl p-2.5 text-center font-extrabold text-indigo-700 dark:text-indigo-300 text-xs sm:text-sm">
+                        L = (2 × GSPL) + 2πR
+                    </div>
+                    <p class="text-[11px] text-slate-600 dark:text-slate-300">Pada kasus R=10, r=4, d=26: 50,60 + 62,83 ≈ <strong>113,43 cm</strong>.</p>
+                </div>
+            </div>
+
+            <!-- Kuis Evaluasi Interaktif 10 Soal -->
+            <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-8 shadow-sm border border-slate-200 dark:border-slate-800">
+                <div id="quiz-start-screen" class="max-w-xl mx-auto text-center space-y-5 py-3">
+                    <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-indigo-500 to-emerald-500 text-white flex items-center justify-center text-3xl shadow-md">
+                        🏆
+                    </div>
+                    <div class="space-y-1.5">
+                        <h2 class="text-xl sm:text-2xl font-extrabold text-slate-800 dark:text-white">Uji Peringkat Pengayaan Sabuk Lilitan</h2>
+                        <p class="text-sm text-slate-600 dark:text-slate-300">
+                            Jawab <strong>10 soal pilihan ganda</strong> untuk meraih lencana peringkat &amp; sertifikat mini pencapaianmu!
+                        </p>
+                    </div>
+                    <div class="text-left space-y-3">
+                        <div class="space-y-1.5">
+                            <label for="student-name-input" class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">Nama Lengkap Siswa</label>
+                            <input id="student-name-input" type="text" placeholder="Contoh: Raka Pratama" class="w-full px-4 py-3 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 focus:border-indigo-500 outline-none text-sm font-semibold text-slate-800 dark:text-white">
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div class="space-y-1.5">
+                                <label for="student-class-input" class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">Kelas</label>
+                                <select id="student-class-input" class="w-full px-4 py-3 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 focus:border-indigo-500 outline-none text-sm font-semibold text-slate-800 dark:text-white">
+                                    <option value="8A">8A</option>
+                                    <option value="8B">8B</option>
+                                    <option value="8C">8C</option>
+                                    <option value="8D">8D</option>
+                                    <option value="8E">8E</option>
+                                    <option value="8F">8F</option>
+                                    <option value="8G">8G</option>
+                                    <option value="8H">8H</option>
+                                    <option value="8I">8I</option>
+                                    <option value="8J">8J</option>
+                                </select>
+                            </div>
+                            <div class="space-y-1.5">
+                                <label for="student-absen-input" class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">No. Absen</label>
+                                <input id="student-absen-input" type="number" min="1" max="40" value="1" placeholder="1–40" class="w-full px-4 py-3 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 focus:border-indigo-500 outline-none text-sm font-semibold text-slate-800 dark:text-white">
+                            </div>
+                        </div>
+                    </div>
+                    <button onclick="startQuiz()" class="w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm sm:text-base shadow-lg transition active:scale-95">
+                        Mulai Kuis Evaluasi →
+                    </button>
+                    <div class="pt-4 border-t border-slate-100 dark:border-slate-800">
+                        <p class="text-xs font-bold text-slate-500 dark:text-slate-400 mb-2">Tangga Peringkat (Rank — Raport Standar A):</p>
+                        <div class="flex flex-wrap justify-center gap-1.5 text-[11px] font-bold">
+                            <span class="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">0–19 Warrior</span>
+                            <span class="px-2 py-0.5 rounded-full bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300">20–49 Elite</span>
+                            <span class="px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300">50–69 Epic</span>
+                            <span class="px-2 py-0.5 rounded-full bg-purple-100 dark:bg-purple-900/50 text-purple-700 dark:text-purple-300">70–79 Legend</span>
+                            <span class="px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/50 text-amber-700 dark:text-amber-300">80–89 Mythic</span>
+                            <span class="px-2 py-0.5 rounded-full bg-rose-100 dark:bg-rose-900/50 text-rose-700 dark:text-rose-300">90–99 Mythical Glory</span>
+                            <span class="px-2 py-0.5 rounded-full bg-gradient-to-r from-amber-400 to-rose-500 text-white">100 Mythical Immortal</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="quiz-question-screen" class="hidden max-w-2xl mx-auto space-y-5">
+                    <div class="flex items-center justify-between text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300">
+                        <span id="quiz-progress-text">Soal 1 dari 10</span>
+                        <span id="quiz-live-score" class="px-2.5 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300">Benar: 0</span>
+                    </div>
+                    <div class="w-full h-2.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                        <div id="quiz-progress-bar" class="h-full bg-gradient-to-r from-indigo-500 to-emerald-500 transition-all duration-300" style="width: 10%"></div>
+                    </div>
+                    <div class="space-y-2 pt-2">
+                        <span id="quiz-category-badge" class="inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-indigo-100 dark:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300">Konsep</span>
+                        <h3 id="quiz-question-text" class="text-base sm:text-lg font-bold text-slate-800 dark:text-white leading-snug"></h3>
+                    </div>
+                    <div id="quiz-options" class="grid grid-cols-1 gap-2.5"></div>
+                    <div id="quiz-feedback" class="hidden rounded-2xl p-4 text-xs sm:text-sm font-medium leading-relaxed"></div>
+                    <div class="flex justify-end pt-2">
+                        <button id="quiz-next-btn" onclick="nextQuizQuestion()" class="hidden px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-sm transition active:scale-95">
+                            Soal Berikutnya →
+                        </button>
+                    </div>
+                </div>
+
+                <div id="quiz-result-screen" class="hidden max-w-xl mx-auto animate-pop-in space-y-5">
+                    <div class="relative rounded-3xl p-6 sm:p-8 text-center bg-gradient-to-br from-indigo-50 via-white to-amber-50 dark:from-slate-800 dark:via-slate-900 dark:to-indigo-950 border-2 border-indigo-200 dark:border-indigo-700 shadow-lg space-y-4">
+                        <div class="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-widest text-indigo-600 dark:text-indigo-300 bg-white/80 dark:bg-slate-800/80 px-3 py-1 rounded-full border border-indigo-200 dark:border-indigo-700">
+                            Sertifikat Mini Pencapaian
+                        </div>
+                        <p class="text-xs font-bold text-slate-600 dark:text-slate-300">
+                            Pengayaan: Panjang Sabuk Lilitan Dua Lingkaran Berbeda Ukuran
+                        </p>
+                        <div id="rank-icon" class="text-5xl">🏅</div>
+                        <div>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">Diberikan kepada:</p>
+                            <h3 id="cert-student-name" class="text-2xl font-extrabold text-slate-800 dark:text-white mt-0.5">Siswa Hebat</h3>
+                            <p id="cert-student-meta" class="text-xs font-bold text-indigo-600 dark:text-indigo-300 mt-1">Kelas 8A • No. Absen 1</p>
+                        </div>
+                        <div class="flex flex-wrap items-center justify-center gap-4 pt-1">
+                            <div class="bg-white dark:bg-slate-800 rounded-2xl px-5 py-3 border border-slate-200 dark:border-slate-700 shadow-sm">
+                                <p class="text-[11px] font-bold uppercase text-slate-500 dark:text-slate-400">Skor Akhir</p>
+                                <p id="cert-score" class="text-3xl font-extrabold text-indigo-600 dark:text-indigo-400">100</p>
+                            </div>
+                            <div class="bg-white dark:bg-slate-800 rounded-2xl px-5 py-3 border border-slate-200 dark:border-slate-700 shadow-sm">
+                                <p class="text-[11px] font-bold uppercase text-slate-500 dark:text-slate-400">Peringkat (Rank)</p>
+                                <p id="cert-rank-badge" class="text-xl font-extrabold text-amber-600 dark:text-amber-400">Mythical Immortal</p>
+                            </div>
+                        </div>
+                        <p id="cert-message" class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed pt-1"></p>
+                    </div>
+                    <div class="flex justify-center">
+                        <button onclick="resetQuiz()" class="px-6 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-sm transition active:scale-95">
+                            Ulangi Kuis Evaluasi
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 py-4 text-center text-xs text-slate-500 dark:text-slate-400">
+        Pengayaan: Panjang Sabuk Lilitan Dua Lingkaran Berbeda Ukuran • Matematika Kelas 8 SMP
+    </footer>
+
+    <script>
+        /* =========================================================
+         * TEMA, BEKAL COLLAPSIBLE & NAVIGASI TAB
+         * ========================================================= */
+        function toggleTheme() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            document.getElementById('theme-icon').textContent = isDark ? '☀️' : '🌙';
+            document.getElementById('theme-label').textContent = isDark ? 'Light Mode' : 'Dark Mode';
+            updateTab2Svg();
+        }
+
+        function toggleBekal() {
+            const body = document.getElementById('bekal-body');
+            const chev = document.getElementById('bekal-chevron');
+            const hidden = body.classList.toggle('hidden');
+            chev.textContent = hidden ? 'Buka ▼' : 'Tutup ▲';
+        }
+
+        function switchTab(tabNum) {
+            for (let i = 1; i <= 4; i++) {
+                const section = document.getElementById(`tab-${i}`);
+                const btn = document.getElementById(`tab-btn-${i}`);
+                if (i === tabNum) {
+                    section.classList.remove('hidden');
+                    btn.className = 'tab-btn flex-1 min-w-[175px] py-2.5 px-3 sm:px-4 rounded-t-xl text-xs sm:text-sm font-bold transition-colors bg-slate-50 dark:bg-slate-950 text-indigo-700 dark:text-indigo-300 shadow-sm whitespace-nowrap';
+                } else {
+                    section.classList.add('hidden');
+                    btn.className = 'tab-btn flex-1 min-w-[175px] py-2.5 px-3 sm:px-4 rounded-t-xl text-xs sm:text-sm font-bold transition-colors bg-indigo-500/40 dark:bg-slate-800/70 text-white/90 hover:bg-indigo-500/60 dark:hover:bg-slate-700 whitespace-nowrap';
+                }
+            }
+            if (tabNum === 2) updateTab2Svg();
+        }
+
+        /* =========================================================
+         * TAB 1: ANIMASI GESER SEJAJAR GSPL & PENEMUAN BERTAHAP
+         * ========================================================= */
+        let t1AnimId = null, t1S1 = false, t1S2 = false;
+
+        function toggleT1Anim() {
+            const slider = document.getElementById('t1-shift');
+            const btn = document.getElementById('t1-anim-btn');
+            if (t1AnimId) {
+                cancelAnimationFrame(t1AnimId);
+                t1AnimId = null;
+                btn.textContent = '▶ Tunjukkan R − r';
+                return;
+            }
+            const target = parseInt(slider.value, 10) >= 95 ? 0 : 100;
+            btn.textContent = '⏸ Berhenti';
+            function step() {
+                let cur = parseInt(slider.value, 10);
+                if (target === 100 && cur < 100) {
+                    slider.value = Math.min(100, cur + 2);
+                    updateTab1Svg();
+                    t1AnimId = requestAnimationFrame(step);
+                } else if (target === 0 && cur > 0) {
+                    slider.value = Math.max(0, cur - 2);
+                    updateTab1Svg();
+                    t1AnimId = requestAnimationFrame(step);
+                } else {
+                    t1AnimId = null;
+                    btn.textContent = target === 100 ? '↺ Kembalikan ke AB' : '▶ Tunjukkan R − r';
+                }
+            }
+            t1AnimId = requestAnimationFrame(step);
+        }
+
+        function updateTab1Svg() {
+            const pct = parseInt(document.getElementById('t1-shift').value, 10);
+            const t = pct / 100;
+            document.getElementById('t1-shift-val').textContent = `${pct}%`;
+
+            // Koordinat: A(150, 76.7), B(310, 114.7), P(144, 102.1), N(304, 140)
+            const sx1 = 150.0 + (144.0 - 150.0) * t;
+            const sy1 = 76.7 + (102.1 - 76.7) * t;
+            const sx2 = 310.0 + (304.0 - 310.0) * t;
+            const sy2 = 114.7 + (140.0 - 114.7) * t;
+
+            const shiftLine = document.getElementById('t1-ab-shift');
+            shiftLine.setAttribute('x1', sx1);
+            shiftLine.setAttribute('y1', sy1);
+            shiftLine.setAttribute('x2', sx2);
+            shiftLine.setAttribute('y2', sy2);
+
+            const origLine = document.getElementById('t1-ab-orig');
+            origLine.setAttribute('stroke-dasharray', t > 0.05 ? '5,4' : 'none');
+            origLine.setAttribute('opacity', t > 0.05 ? '0.45' : '1');
+
+            document.getElementById('t1-tri').setAttribute('fill-opacity', (0.16 * t).toFixed(2));
+            document.getElementById('t1-diff-line').setAttribute('opacity', (0.2 + 0.8 * t).toFixed(2));
+            document.getElementById('t1-dot-p').setAttribute('r', t > 0.2 ? '4.5' : '0');
+            document.getElementById('t1-lbl-p').setAttribute('opacity', t > 0.3 ? '1' : '0');
+            document.getElementById('t1-lbl-rr').setAttribute('opacity', t > 0.35 ? '1' : '0');
+            document.getElementById('t1-sq').setAttribute('points', t > 0.7 ? '142.2,109.9 150.0,111.7 151.8,103.9' : '');
+        }
+
+        function answerStage1(step, choice) {
+            const fb = document.getElementById(`t1-fb-${step}`);
+            fb.classList.remove('hidden');
+            if (step === 1) {
+                if (choice === 2) {
+                    t1S1 = true;
+                    fb.className = 'text-xs p-2.5 rounded-xl font-medium bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-200';
+                    fb.textContent = 'Benar! Sabuk lilitan luar memiliki 2 ruas garis lurus yang sama panjang (di sisi atas dan bawah).';
+                    const s2 = document.getElementById('t1-step-2');
+                    s2.classList.remove('opacity-60', 'pointer-events-none', 'bg-slate-100', 'dark:bg-slate-800/50');
+                    s2.classList.add('bg-rose-50/70', 'dark:bg-rose-950/40', 'border-rose-200', 'dark:border-rose-800');
+                    document.getElementById('t1-badge').textContent = 'Langkah 2 / 2';
+                } else {
+                    fb.className = 'text-xs p-2.5 rounded-xl font-medium bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-200';
+                    fb.textContent = 'Petunjuk: Hitung garis lurus berwarna oranye/amber di bagian atas dan bagian bawah!';
+                }
+            } else {
+                if (choice === 'right') {
+                    t1S2 = true;
+                    fb.className = 'text-xs p-2.5 rounded-xl font-medium bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-200';
+                    fb.textContent = 'Tepat! Karena d = 26 cm adalah sisi miring, kita memakai pengurangan kuadrat: √(26² − 6²).';
+                    document.getElementById('t1-badge').textContent = 'Selesai!';
+                    document.getElementById('t1-result-box').classList.remove('hidden');
+                } else {
+                    fb.className = 'text-xs p-2.5 rounded-xl font-medium bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-200';
+                    fb.textContent = 'Petunjuk: Sisi miring (d = 26 cm) selalu dikurangi sisi tegak lainnya (R − r = 6 cm) dalam akar kuadrat.';
+                }
+            }
+        }
+
+        /* =========================================================
+         * TAB 2: SLIDER SUDUT α & VISUALISASI BUSUR LENGKUNG
+         * ========================================================= */
+        function updateTab2Svg() {
+            const alphaDeg = parseInt(document.getElementById('alpha-slider').value, 10);
+            const bigDeg = 180 + 2 * alphaDeg;
+            const smallDeg = 180 - 2 * alphaDeg;
+            document.getElementById('alpha-val').textContent = `α = ${alphaDeg}°`;
+            document.getElementById('lbl-ang-big').textContent = `${bigDeg}°`;
+            document.getElementById('lbl-ang-small').textContent = `${smallDeg}°`;
+
+            const isDark = document.documentElement.classList.contains('dark');
+            const fillCol = isDark ? '#0f172a' : '#ffffff';
+
+            const alphaRad = (alphaDeg * Math.PI) / 180;
+            const cx1 = 135, cy = 140, r1 = 65;
+            const cx2 = 340, r2 = 36;
+
+            // Titik ujung busur besar (angle dari +x: -90+alpha s.d. +90-alpha melewati sisi kiri)
+            const a1x = cx1 + r1 * Math.sin(alphaRad);
+            const a1y = cy - r1 * Math.cos(alphaRad);
+            const a2x = cx1 + r1 * Math.sin(alphaRad);
+            const a2y = cy + r1 * Math.cos(alphaRad);
+
+            // Titik ujung busur kecil (angle melewati sisi kanan)
+            const b1x = cx2 + r2 * Math.sin(alphaRad);
+            const b1y = cy - r2 * Math.cos(alphaRad);
+            const b2x = cx2 + r2 * Math.sin(alphaRad);
+            const b2y = cy + r2 * Math.cos(alphaRad);
+
+            const largeArcBig = bigDeg > 180 ? 1 : 0;
+            const largeArcSmall = smallDeg > 180 ? 1 : 0;
+
+            document.getElementById('tab2-svg').innerHTML = `
+                <circle cx="${cx1}" cy="${cy}" r="${r1}" fill="${fillCol}" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="4,3"/>
+                <circle cx="${cx2}" cy="${cy}" r="${r2}" fill="${fillCol}" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="4,3"/>
+                <line x1="${cx1}" y1="${cy}" x2="${cx2}" y2="${cy}" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="4,4"/>
+
+                <line x1="${cx1}" y1="${cy}" x2="${a1x}" y2="${a1y}" stroke="#10b981" stroke-width="2"/>
+                <line x1="${cx1}" y1="${cy}" x2="${a2x}" y2="${a2y}" stroke="#10b981" stroke-width="2"/>
+                <line x1="${cx2}" y1="${cy}" x2="${b1x}" y2="${b1y}" stroke="#3b82f6" stroke-width="2"/>
+                <line x1="${cx2}" y1="${cy}" x2="${b2x}" y2="${b2y}" stroke="#3b82f6" stroke-width="2"/>
+
+                <!-- Busur Besar (emerald) -->
+                <path d="M ${a1x} ${a1y} A ${r1} ${r1} 0 ${largeArcBig} 0 ${a2x} ${a2y}" fill="none" stroke="#10b981" stroke-width="6" stroke-linecap="round"/>
+                <!-- Busur Kecil (biru) -->
+                <path d="M ${b1x} ${b1y} A ${r2} ${r2} 0 ${largeArcSmall} 1 ${b2x} ${b2y}" fill="none" stroke="#3b82f6" stroke-width="6" stroke-linecap="round"/>
+
+                <circle cx="${cx1}" cy="${cy}" r="4" fill="#64748b"/>
+                <circle cx="${cx2}" cy="${cy}" r="4" fill="#64748b"/>
+
+                <text x="${cx1}" y="${cy + r1 + 24}" text-anchor="middle" font-size="11.5" font-weight="800" fill="#10b981">Busur Besar: ${bigDeg}° (R = 10 cm)</text>
+                <text x="${cx2}" y="${cy + r2 + 24}" text-anchor="middle" font-size="11.5" font-weight="800" fill="#3b82f6">Busur Kecil: ${smallDeg}° (r = 4 cm)</text>
+            `;
+        }
+
+        function answerStage2(step, choice) {
+            const fb = document.getElementById(`t2-fb-${step}`);
+            fb.classList.remove('hidden');
+            if (step === 1) {
+                if (choice === 360) {
+                    fb.className = 'text-xs p-2.5 rounded-xl font-medium bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-200';
+                    fb.textContent = 'Benar! (180° + 2α) + (180° − 2α) = 360°, selalu tepat 1 putaran penuh!';
+                    const s2 = document.getElementById('t2-step-2');
+                    s2.classList.remove('opacity-60', 'pointer-events-none', 'bg-slate-100', 'dark:bg-slate-800/50');
+                    s2.classList.add('bg-blue-50/70', 'dark:bg-blue-950/40', 'border-blue-200', 'dark:border-blue-800');
+                    document.getElementById('t2-badge').textContent = 'Langkah 2 / 2';
+                } else {
+                    fb.className = 'text-xs p-2.5 rounded-xl font-medium bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-200';
+                    fb.textContent = 'Petunjuk: Coba jumlahkan angka Busur Besar + Busur Kecil di atas grafik!';
+                }
+            } else {
+                if (choice === 'R') {
+                    fb.className = 'text-xs p-2.5 rounded-xl font-medium bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-200';
+                    fb.textContent = 'Tepat sekali! Bagian lengkung menggunakan keliling lingkaran besar: 2πR = 20π cm ≈ 62,83 cm.';
+                    document.getElementById('t2-badge').textContent = 'Selesai!';
+                    document.getElementById('t2-result-box').classList.remove('hidden');
+                } else {
+                    fb.className = 'text-xs p-2.5 rounded-xl font-medium bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-200';
+                    fb.textContent = 'Petunjuk: Jari-jari kecil r = 4 cm digunakan untuk selisih bagian lurus, sedangkan busur utama ditentukan oleh R = 10 cm.';
+                }
+            }
+        }
+
+        /* =========================================================
+         * TAB 3: PENGGABUNG & LATIHAN KASUS ANGKA BULAT
+         * ========================================================= */
+        let pracGsplOk = false, pracTwoOk = false;
+
+        function revealMainTotal() {
+            document.getElementById('main-total-box').classList.remove('hidden');
+        }
+
+        function checkPractice(kind) {
+            if (kind === 'gspl') {
+                const val = parseFloat(document.getElementById('prac-gspl').value);
+                const fb = document.getElementById('prac-fb-gspl');
+                fb.classList.remove('hidden');
+                if (val === 12) {
+                    pracGsplOk = true;
+                    fb.className = 'mt-1.5 text-xs p-2.5 rounded-xl font-medium bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-200';
+                    fb.textContent = '✅ Benar! √(13² − 5²) = √(169 − 25) = √144 = 12 cm.';
+                } else {
+                    fb.className = 'mt-1.5 text-xs p-2.5 rounded-xl font-medium bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-200';
+                    fb.textContent = 'Belum tepat. Ingat tripel Pythagoras 5 – 12 – 13 (d = 13, R − r = 5).';
+                }
+            } else {
+                const val = parseFloat(document.getElementById('prac-two').value);
+                const fb = document.getElementById('prac-fb-two');
+                fb.classList.remove('hidden');
+                if (val === 24) {
+                    pracTwoOk = true;
+                    fb.className = 'mt-1.5 text-xs p-2.5 rounded-xl font-medium bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-200';
+                    fb.textContent = '✅ Benar! 2 ruas lurus = 2 × 12 cm = 24 cm.';
+                } else {
+                    fb.className = 'mt-1.5 text-xs p-2.5 rounded-xl font-medium bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-200';
+                    fb.textContent = 'Belum tepat. Kalikan panjang 1 ruas lurus (12 cm) dengan 2.';
+                }
+            }
+            if (pracGsplOk && pracTwoOk) {
+                document.getElementById('prac-complete-box').classList.remove('hidden');
+            }
+        }
+
+        /* =========================================================
+         * TAB 4: KUIS EVALUASI 10 SOAL & SISTEM 8 PERINGKAT
+         * ========================================================= */
+        const quizQuestions = [
+            { cat: 'Konsep GSPL', q: 'Rumus yang benar untuk menghitung panjang Garis Singgung Persekutuan Luar (GSPL) adalah...', options: ['√(d² − (R − r)²)', '√(d² − (R + r)²)', '√(d² + (R − r)²)', 'd − (R − r)'], ans: 0, exp: 'GSPL memakai selisih jari-jari (R − r) di dalam Pythagoras: √(d² − (R − r)²).' },
+            { cat: 'Bagian Lurus', q: 'Pada sabuk lilitan luar dua lingkaran berbeda ukuran yang terpisah, ada berapa ruas garis lurus yang sama panjang?', options: ['1 ruas', '2 ruas', '3 ruas', '4 ruas'], ans: 1, exp: 'Terdapat 2 ruas garis lurus (di sisi atas dan bawah).' },
+            { cat: 'Bagian Lurus', q: 'Pada kasus R = 10 cm, r = 4 cm, dan d = 26 cm, nilai selisih jari-jari (R − r) adalah...', options: ['4 cm', '6 cm', '14 cm', '26 cm'], ans: 1, exp: 'R − r = 10 − 4 = 6 cm.' },
+            { cat: 'Bagian Lurus', q: 'Panjang 1 ruas lurus (GSPL) pada kasus R = 10 cm, r = 4 cm, d = 26 cm adalah...', options: ['√640 ≈ 25,30 cm', '20 cm', '√712 ≈ 26,68 cm', '14 cm'], ans: 0, exp: 'GSPL = √(26² − 6²) = √(676 − 36) = √640 = 8√10 ≈ 25,30 cm.' },
+            { cat: 'Bagian Lurus', q: 'Total panjang 2 ruas lurus pada kasus R = 10 cm, r = 4 cm, d = 26 cm adalah...', options: ['≈ 25,30 cm', '≈ 50,60 cm', '≈ 62,83 cm', '≈ 113,43 cm'], ans: 1, exp: '2 × 25,30 cm ≈ 50,60 cm.' },
+            { cat: 'Bagian Lengkung', q: 'Jika sudut busur besar adalah (180° + 2α) dan busur kecil (180° − 2α), jumlah keduanya selalu...', options: ['180°', '270°', '360°', '720°'], ans: 2, exp: '(180° + 2α) + (180° − 2α) = 360° (1 putaran penuh).' },
+            { cat: 'Bagian Lengkung', q: 'Pada kasus R = 10 cm, panjang bagian lengkung 2πR adalah...', options: ['8π ≈ 25,13 cm', '10π ≈ 31,42 cm', '20π ≈ 62,83 cm', '26π ≈ 81,68 cm'], ans: 2, exp: '2 × π × 10 = 20π cm ≈ 62,83 cm.' },
+            { cat: 'Total Sabuk', q: 'Total panjang sabuk lilitan pada kasus utama R = 10 cm, r = 4 cm, d = 26 cm adalah...', options: ['≈ 80,55 cm', '≈ 95,40 cm', '≈ 113,43 cm', '≈ 128,00 cm'], ans: 2, exp: '50,60 cm + 62,83 cm ≈ 113,43 cm.' },
+            { cat: 'Kasus Angka Bulat', q: 'Pada latihan R = 9 cm, r = 4 cm, d = 13 cm, berapakah panjang 1 ruas lurus (GSPL)?', options: ['5 cm', '12 cm', '13 cm', '24 cm'], ans: 1, exp: 'R − r = 5 cm, d = 13 cm → √(13² − 5²) = √144 = 12 cm.' },
+            { cat: 'Kasus Angka Bulat', q: 'Pada latihan R = 9 cm, r = 4 cm, d = 13 cm, total panjang 2 ruas lurus sabuk adalah...', options: ['12 cm', '18 cm', '24 cm', '26 cm'], ans: 2, exp: '2 × 12 cm = 24 cm.' }
+        ];
+
+        let currentQIdx = 0, correctCount = 0, answeredCurrent = false;
+        let studentName = 'Siswa Hebat', studentClass = '8A', studentAbsen = '1';
+
+        function startQuiz() {
+            studentName = document.getElementById('student-name-input').value.trim() || 'Siswa Hebat';
+            studentClass = document.getElementById('student-class-input').value || '8A';
+            const absenRaw = parseInt(document.getElementById('student-absen-input').value, 10);
+            studentAbsen = (!isNaN(absenRaw) && absenRaw >= 1 && absenRaw <= 40) ? String(absenRaw) : '1';
+            currentQIdx = 0; correctCount = 0;
+            document.getElementById('quiz-start-screen').classList.add('hidden');
+            document.getElementById('quiz-result-screen').classList.add('hidden');
+            document.getElementById('quiz-question-screen').classList.remove('hidden');
+            renderQuizQuestion();
+        }
+
+        function renderQuizQuestion() {
+            answeredCurrent = false;
+            const q = quizQuestions[currentQIdx];
+            const total = quizQuestions.length;
+            document.getElementById('quiz-progress-text').textContent = `Soal ${currentQIdx + 1} dari ${total}`;
+            document.getElementById('quiz-live-score').textContent = `Benar: ${correctCount}`;
+            document.getElementById('quiz-progress-bar').style.width = `${((currentQIdx + 1) / total) * 100}%`;
+            document.getElementById('quiz-category-badge').textContent = q.cat;
+            document.getElementById('quiz-question-text').textContent = q.q;
+            document.getElementById('quiz-feedback').classList.add('hidden');
+            document.getElementById('quiz-next-btn').classList.add('hidden');
+
+            const optContainer = document.getElementById('quiz-options');
+            optContainer.innerHTML = '';
+            const letters = ['A', 'B', 'C', 'D'];
+            q.options.forEach((opt, i) => {
+                const btn = document.createElement('button');
+                btn.id = `q-opt-${i}`;
+                btn.className = 'text-left px-4 py-3 rounded-2xl bg-slate-50 dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 hover:border-indigo-400 dark:hover:border-indigo-500 text-sm font-semibold text-slate-700 dark:text-slate-200 transition flex items-center gap-3';
+                btn.innerHTML = `<span class="w-7 h-7 shrink-0 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-xs font-extrabold text-indigo-600 dark:text-indigo-400">${letters[i]}</span><span>${opt}</span>`;
+                btn.onclick = () => selectQuizOption(i);
+                optContainer.appendChild(btn);
+            });
+        }
+
+        function selectQuizOption(selectedIdx) {
+            if (answeredCurrent) return;
+            answeredCurrent = true;
+            const q = quizQuestions[currentQIdx];
+            const fb = document.getElementById('quiz-feedback');
+            fb.classList.remove('hidden');
+
+            for (let i = 0; i < q.options.length; i++) {
+                const btn = document.getElementById(`q-opt-${i}`);
+                btn.classList.add('pointer-events-none');
+                if (i === q.ans) {
+                    btn.className = 'text-left px-4 py-3 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 border-2 border-emerald-500 text-sm font-bold text-emerald-800 dark:text-emerald-200 flex items-center gap-3';
+                } else if (i === selectedIdx) {
+                    btn.className = 'text-left px-4 py-3 rounded-2xl bg-rose-50 dark:bg-rose-950/60 border-2 border-rose-500 text-sm font-semibold text-rose-800 dark:text-rose-200 flex items-center gap-3';
+                }
+            }
+
+            if (selectedIdx === q.ans) {
+                correctCount++;
+                document.getElementById('quiz-live-score').textContent = `Benar: ${correctCount}`;
+                fb.className = 'rounded-2xl p-4 text-xs sm:text-sm font-medium leading-relaxed bg-emerald-50 dark:bg-emerald-950/50 text-emerald-900 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800';
+                fb.innerHTML = `✅ <strong>Benar!</strong> ${q.exp}`;
+            } else {
+                fb.className = 'rounded-2xl p-4 text-xs sm:text-sm font-medium leading-relaxed bg-rose-50 dark:bg-rose-950/50 text-rose-900 dark:text-rose-200 border border-rose-200 dark:border-rose-800';
+                fb.innerHTML = `❌ <strong>Belum tepat.</strong> ${q.exp}`;
+            }
+
+            const nextBtn = document.getElementById('quiz-next-btn');
+            nextBtn.textContent = currentQIdx === quizQuestions.length - 1 ? 'Lihat Peringkat & Sertifikat 🏆' : 'Soal Berikutnya →';
+            nextBtn.classList.remove('hidden');
+        }
+
+        function nextQuizQuestion() {
+            if (currentQIdx < quizQuestions.length - 1) {
+                currentQIdx++;
+                renderQuizQuestion();
+            } else {
+                showQuizResult();
+            }
+        }
+
+        function getRankInfo(score) {
+            if (score === 100) return { name: 'Mythical Immortal', icon: '👑', color: 'text-rose-600 dark:text-rose-400', msg: 'Sempurna! Kamu menaklukkan pengayaan sabuk lilitan dua lingkaran berbeda ukuran tanpa cela!' };
+            if (score >= 90) return { name: 'Mythical Glory', icon: '🌟', color: 'text-fuchsia-600 dark:text-fuchsia-400', msg: 'Luar biasa tinggi! Hampir sempurna di materi pengayaan ini.' };
+            if (score >= 80) return { name: 'Mythic', icon: '🏆', color: 'text-amber-600 dark:text-amber-400', msg: 'Selamat! Kamu berhasil meraih peringkat Mythic!' };
+            if (score >= 70) return { name: 'Legend', icon: '⚡', color: 'text-purple-600 dark:text-purple-400', msg: 'Keren sekali! Sedikit lagi menuju peringkat Mythic.' };
+            if (score >= 50) return { name: 'Epic', icon: '🎯', color: 'text-emerald-600 dark:text-emerald-400', msg: 'Cukup baik! Tinjau kembali Tahap 1–3 agar makin mantap.' };
+            if (score >= 20) return { name: 'Elite', icon: '⚔️', color: 'text-blue-600 dark:text-blue-400', msg: 'Terus berlatih! Gunakan kasus spesifik R=10, r=4, d=26 sebagai pegangan.' };
+            return { name: 'Warrior', icon: '🔰', color: 'text-slate-600 dark:text-slate-300', msg: 'Jangan menyerah! Pelajari langkah demi langkah di Tahap 1–3 lalu coba lagi.' };
+        }
+
+        function showQuizResult() {
+            const score = Math.round((correctCount / quizQuestions.length) * 100);
+            const rank = getRankInfo(score);
+            document.getElementById('quiz-question-screen').classList.add('hidden');
+            document.getElementById('quiz-result-screen').classList.remove('hidden');
+            document.getElementById('cert-student-name').textContent = studentName;
+            document.getElementById('cert-student-meta').textContent = `Kelas ${studentClass} • No. Absen ${studentAbsen}`;
+            document.getElementById('cert-score').textContent = score;
+            document.getElementById('rank-icon').textContent = rank.icon;
+            const rankBadge = document.getElementById('cert-rank-badge');
+            rankBadge.textContent = rank.name;
+            rankBadge.className = `text-xl font-extrabold ${rank.color}`;
+            document.getElementById('cert-message').textContent = rank.msg;
+            if (score >= 80) launchConfetti();
+        }
+
+        function resetQuiz() {
+            document.getElementById('quiz-result-screen').classList.add('hidden');
+            document.getElementById('quiz-start-screen').classList.remove('hidden');
+        }
+
+        function launchConfetti() {
+            const canvas = document.getElementById('confetti-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            canvas.classList.remove('hidden');
+
+            const colors = ['#6366f1', '#10b981', '#f59e0b', '#ec4899', '#06b6d4', '#a855f7'];
+            const pieces = Array.from({ length: 95 }, () => ({
+                x: Math.random() * canvas.width,
+                y: Math.random() * -canvas.height,
+                w: Math.random() * 8 + 5,
+                h: Math.random() * 10 + 5,
+                color: colors[Math.floor(Math.random() * colors.length)],
+                vy: Math.random() * 3 + 2.5,
+                vx: Math.random() * 2 - 1,
+                rot: Math.random() * Math.PI * 2,
+                vr: Math.random() * 0.1 - 0.05
+            }));
+
+            let frame = 0;
+            function draw() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                pieces.forEach(p => {
+                    p.y += p.vy; p.x += p.vx; p.rot += p.vr;
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate(p.rot);
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                    ctx.restore();
+                });
+                if (++frame < 185) requestAnimationFrame(draw);
+                else { canvas.classList.add('hidden'); ctx.clearRect(0, 0, canvas.width, canvas.height); }
+            }
+            requestAnimationFrame(draw);
+        }
+
+        window.onload = function () {
+            updateTab1Svg();
+            updateTab2Svg();
+        };
+    </script>
+</body>
+</html>

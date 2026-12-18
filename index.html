@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="id" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal Lab Matematika Kelas 8</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+    .card-hover {
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .card-hover:hover {
+      transform: translateY(-2px);
+    }
+    .shine-badge {
+      background: linear-gradient(120deg, rgba(255,255,255,0) 30%, rgba(255,255,255,0.22) 50%, rgba(255,255,255,0) 70%);
+      background-size: 200% 100%;
+      animation: shine 4.5s ease-in-out infinite;
+    }
+    @keyframes shine {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
+
+  <!-- Navbar / Header -->
+  <header class="sticky top-0 z-30 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-blue-500 flex items-center justify-center text-white font-bold shadow-sm shrink-0">
+          ∑
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-bold tracking-tight truncate">Portal Lab Matematika Kelas 8</h1>
+          <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 truncate">4 Episode Seru • Semester Genap</p>
+        </div>
+      </div>
+
+      <button
+        id="themeToggle"
+        type="button"
+        aria-label="Ubah tema"
+        class="inline-flex items-center gap-2 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition shrink-0"
+      >
+        <svg class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+        </svg>
+        <svg class="w-4 h-4 block dark:hidden text-indigo-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path>
+        </svg>
+        <span class="hidden sm:inline" id="themeLabel">Dark Mode</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 flex-1 space-y-6">
+
+    <!-- Banner Megah Predikat & Pengingat Raport -->
+    <section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 p-5 sm:p-7 text-white shadow-xl border border-amber-400/30">
+      <div class="absolute -top-16 -right-16 w-56 h-56 rounded-full bg-amber-400/15 blur-3xl pointer-events-none"></div>
+      <div class="absolute -bottom-20 -left-12 w-56 h-56 rounded-full bg-indigo-500/25 blur-3xl pointer-events-none"></div>
+
+      <div class="relative z-10 space-y-5">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="space-y-2 max-w-2xl">
+            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/15 border border-amber-300/30 text-amber-200 text-xs font-bold tracking-wide">
+              <span>🏆</span> HALL OF FAME • RANK &amp; PREDIKAT
+            </div>
+            <h2 class="text-xl sm:text-2xl font-black tracking-tight leading-snug">
+              Kejar Rank Tertinggi &amp; Jadilah
+              <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-yellow-200 to-amber-400">
+                Mythical Immortal
+              </span>
+              !
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              Setiap bagian yang kamu selesaikan otomatis tercatat di <strong>Tab Raport</strong>. Jangan lupa isi <strong>Nama Lengkap</strong>, <strong>Kelas (8A–8J)</strong>, dan <strong>Nomor Absen (1–40)</strong> agar predikatmu tampil resmi dan membanggakan!
+            </p>
+          </div>
+
+          <div class="shrink-0 flex md:flex-col items-center md:items-end gap-2">
+            <div class="px-4 py-2.5 rounded-2xl bg-white/10 backdrop-blur-sm border border-white/15 text-center min-w-[120px]">
+              <div class="text-2xl font-black text-amber-300 leading-none">4 Episode</div>
+              <div class="text-[10px] uppercase tracking-widest text-slate-300 mt-1">Peta Belajar</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tier Predikat Megah -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2 pt-2">
+          <div class="rounded-xl bg-white/5 border border-slate-400/20 px-2.5 py-2 text-center">
+            <div class="text-base leading-none">🛡️</div>
+            <div class="text-[10px] font-bold text-slate-200 mt-1 truncate">Warrior</div>
+          </div>
+          <div class="rounded-xl bg-white/5 border border-emerald-400/25 px-2.5 py-2 text-center">
+            <div class="text-base leading-none">⚔️</div>
+            <div class="text-[10px] font-bold text-emerald-200 mt-1 truncate">Elite</div>
+          </div>
+          <div class="rounded-xl bg-white/5 border border-sky-400/25 px-2.5 py-2 text-center">
+            <div class="text-base leading-none">🎖️</div>
+            <div class="text-[10px] font-bold text-sky-200 mt-1 truncate">Master</div>
+          </div>
+          <div class="rounded-xl bg-white/5 border border-indigo-400/30 px-2.5 py-2 text-center">
+            <div class="text-base leading-none">🏅</div>
+            <div class="text-[10px] font-bold text-indigo-200 mt-1 truncate">Grandmaster</div>
+          </div>
+          <div class="rounded-xl bg-white/5 border border-violet-400/35 px-2.5 py-2 text-center">
+            <div class="text-base leading-none">💜</div>
+            <div class="text-[10px] font-bold text-violet-200 mt-1 truncate">Epic</div>
+          </div>
+          <div class="rounded-xl bg-amber-500/10 border border-amber-400/35 px-2.5 py-2 text-center">
+            <div class="text-base leading-none">🔥</div>
+            <div class="text-[10px] font-bold text-amber-200 mt-1 truncate">Legend</div>
+          </div>
+          <div class="rounded-xl bg-rose-500/15 border border-rose-400/40 px-2.5 py-2 text-center">
+            <div class="text-base leading-none">💎</div>
+            <div class="text-[10px] font-bold text-rose-200 mt-1 truncate">Mythic</div>
+          </div>
+          <div class="relative overflow-hidden rounded-xl bg-gradient-to-br from-amber-400/30 via-yellow-300/25 to-orange-500/30 border border-amber-300/60 px-2.5 py-2 text-center shadow-md shadow-amber-500/15">
+            <div class="shine-badge absolute inset-0 pointer-events-none"></div>
+            <div class="text-base leading-none">👑</div>
+            <div class="text-[10px] font-extrabold text-amber-200 mt-1 leading-tight">Immortal</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Navigasi 6 Tab Grid Bernomor (2x3 Mobile, 1x6 Desktop) + Konten Aktif -->
+    <section class="rounded-3xl bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 p-4 sm:p-6 shadow-sm space-y-5">
+      <!-- 6 Tab Grid Bernomor -->
+      <div id="portalTabs" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-2.5"></div>
+
+      <!-- Konten Tab Aktif -->
+      <div id="activeTabContent" class="space-y-4"></div>
+    </section>
+
+  </main>
+
+  <!-- Preview Modal -->
+  <div id="previewModal" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-sm p-3 sm:p-6 flex items-center justify-center">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-5xl h-[88vh] rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 flex flex-col overflow-hidden">
+      <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <h3 id="modalTitle" class="text-sm font-bold truncate">Preview</h3>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <a id="modalOpenNew" href="#" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700 transition">
+            Tab Baru
+          </a>
+          <button id="closeModal" type="button" class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+            Tutup
+          </button>
+        </div>
+      </div>
+      <iframe id="previewFrame" src="about:blank" class="w-full flex-1 bg-white"></iframe>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-200 dark:border-slate-800 py-6 mt-8">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 text-center text-xs text-slate-500 dark:text-slate-400 space-y-1">
+      <p><span class="font-semibold text-slate-700 dark:text-slate-300">Penyusun :</span> Topan Bramapurnama, S.Pd., Gr.</p>
+      <p><span class="font-semibold text-slate-700 dark:text-slate-300">Instansi :</span> SMPN 61 BANDUNG</p>
+      <p><span class="font-semibold text-slate-700 dark:text-slate-300">Powered by :</span> Gemini AI</p>
+    </div>
+  </footer>
+
+  <script>
+    const tabsData = [
+      {
+        id: 'pendahuluan',
+        step: 1,
+        label: 'Pendahuluan',
+        icon: '🎮',
+        title: 'Pendahuluan — Tahap Awal',
+        subtitle: 'Wajib dikerjakan di awal — santai saja, bagian ini masih banyak maklumnya sehingga untuk bagian lainnya lebih berhati-hati yah karena dikurangi maklumnya, semangat ...',
+        badgeText: 'Tahap Awal',
+        accent: {
+          activeTab: 'bg-emerald-600 text-white border-emerald-600 shadow-md shadow-emerald-500/20',
+          inactiveTab: 'bg-slate-50 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-emerald-400 hover:bg-emerald-50/60 dark:hover:bg-slate-800',
+          stepActive: 'bg-white/25 text-white',
+          stepInactive: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/60 dark:text-emerald-300',
+          bar: 'from-emerald-500 to-teal-500',
+          badge: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300',
+          btn: 'bg-emerald-600 hover:bg-emerald-700',
+          ring: 'hover:border-emerald-400 dark:hover:border-emerald-500',
+          boxBorder: 'border-emerald-200 dark:border-emerald-900/60',
+          boxBg: 'bg-emerald-50/60 dark:bg-emerald-950/20'
+        },
+        items: [
+          { num: 1, topic: 'LINGKARAN', file: '1 Lingkaran.html', tag: 'Pendahuluan' },
+          { num: 2, topic: 'LINGKARAN', file: '2 Lingkaran.html', tag: 'Pendahuluan' }
+        ]
+      },
+      {
+        id: 'ep1',
+        step: 2,
+        label: 'Episode 1',
+        icon: '⭕',
+        title: 'Episode 1: LINGKARAN',
+        subtitle: 'Materi inti lingkaran — lanjutkan pelan-pelan setelah selesai dari Pendahuluan.',
+        badgeText: 'Inti • Lingkaran',
+        accent: {
+          activeTab: 'bg-indigo-600 text-white border-indigo-600 shadow-md shadow-indigo-500/20',
+          inactiveTab: 'bg-slate-50 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-indigo-400 hover:bg-indigo-50/60 dark:hover:bg-slate-800',
+          stepActive: 'bg-white/25 text-white',
+          stepInactive: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/60 dark:text-indigo-300',
+          bar: 'from-indigo-600 to-blue-500',
+          badge: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/50 dark:text-indigo-300',
+          btn: 'bg-indigo-600 hover:bg-indigo-700',
+          ring: 'hover:border-indigo-400 dark:hover:border-indigo-500',
+          boxBorder: 'border-slate-200 dark:border-slate-800',
+          boxBg: 'bg-slate-50/60 dark:bg-slate-900/40'
+        },
+        items: [
+          { num: 3, topic: 'LINGKARAN', file: '3 Lingkaran.html', tag: 'Inti' },
+          { num: 4, topic: 'LINGKARAN', file: '4 Lingkaran.html', tag: 'Inti' },
+          { num: 5, topic: 'LINGKARAN', file: '5 Lingkaran.html', tag: 'Inti' }
+        ]
+      },
+      {
+        id: 'ep2',
+        step: 3,
+        label: 'Episode 2',
+        icon: '📦',
+        title: 'Episode 2: BRSD',
+        subtitle: 'Bangun Ruang Sisi Datar — jaring-jaring, luas permukaan, dan volume.',
+        badgeText: 'Inti • BRSD',
+        accent: {
+          activeTab: 'bg-violet-600 text-white border-violet-600 shadow-md shadow-violet-500/20',
+          inactiveTab: 'bg-slate-50 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-violet-400 hover:bg-violet-50/60 dark:hover:bg-slate-800',
+          stepActive: 'bg-white/25 text-white',
+          stepInactive: 'bg-violet-100 text-violet-700 dark:bg-violet-900/60 dark:text-violet-300',
+          bar: 'from-indigo-600 via-violet-600 to-blue-500',
+          badge: 'bg-violet-100 text-violet-700 dark:bg-violet-900/50 dark:text-violet-300',
+          btn: 'bg-violet-600 hover:bg-violet-700',
+          ring: 'hover:border-violet-400 dark:hover:border-violet-500',
+          boxBorder: 'border-slate-200 dark:border-slate-800',
+          boxBg: 'bg-slate-50/60 dark:bg-slate-900/40'
+        },
+        items: [
+          { num: 1, topic: 'BRSD', file: '1 BRSD.html', tag: 'Inti' },
+          { num: 2, topic: 'BRSD', file: '2 BRSD.html', tag: 'Inti' },
+          { num: 3, topic: 'BRSD', file: '3 BRSD.html', tag: 'Inti' }
+        ]
+      },
+      {
+        id: 'ep3',
+        step: 4,
+        label: 'Episode 3',
+        icon: '🎲',
+        title: 'Episode 3: PELUANG',
+        subtitle: 'Uji keberuntungan dan logika matematis lewat ruang sampel serta eksperimen.',
+        badgeText: 'Inti • Peluang',
+        accent: {
+          activeTab: 'bg-teal-600 text-white border-teal-600 shadow-md shadow-teal-500/20',
+          inactiveTab: 'bg-slate-50 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-teal-400 hover:bg-teal-50/60 dark:hover:bg-slate-800',
+          stepActive: 'bg-white/25 text-white',
+          stepInactive: 'bg-teal-100 text-teal-700 dark:bg-teal-900/60 dark:text-teal-300',
+          bar: 'from-indigo-600 via-purple-600 to-teal-500',
+          badge: 'bg-teal-100 text-teal-700 dark:bg-teal-900/50 dark:text-teal-300',
+          btn: 'bg-teal-600 hover:bg-teal-700',
+          ring: 'hover:border-teal-400 dark:hover:border-teal-500',
+          boxBorder: 'border-slate-200 dark:border-slate-800',
+          boxBg: 'bg-slate-50/60 dark:bg-slate-900/40'
+        },
+        items: [
+          { num: 1, topic: 'PELUANG', file: '1 Peluang.html', tag: 'Inti' },
+          { num: 2, topic: 'PELUANG', file: '2 Peluang.html', tag: 'Inti' },
+          { num: 3, topic: 'PELUANG', file: '3 Peluang.html', tag: 'Inti' }
+        ]
+      },
+      {
+        id: 'ep4',
+        step: 5,
+        label: 'Episode 4',
+        icon: '📊',
+        title: 'Episode 4: STATISTIKA',
+        subtitle: 'Olah data nyata, pahami grafik, dan tarik kesimpulan dengan tepat.',
+        badgeText: 'Inti • Statistika',
+        accent: {
+          activeTab: 'bg-blue-600 text-white border-blue-600 shadow-md shadow-blue-500/20',
+          inactiveTab: 'bg-slate-50 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-blue-400 hover:bg-blue-50/60 dark:hover:bg-slate-800',
+          stepActive: 'bg-white/25 text-white',
+          stepInactive: 'bg-blue-100 text-blue-700 dark:bg-blue-900/60 dark:text-blue-300',
+          bar: 'from-blue-600 to-indigo-600',
+          badge: 'bg-blue-100 text-blue-700 dark:bg-blue-900/50 dark:text-blue-300',
+          btn: 'bg-blue-600 hover:bg-blue-700',
+          ring: 'hover:border-blue-400 dark:hover:border-blue-500',
+          boxBorder: 'border-slate-200 dark:border-slate-800',
+          boxBg: 'bg-slate-50/60 dark:bg-slate-900/40'
+        },
+        items: [
+          { num: 1, topic: 'STATISTIKA', file: '1 Statistika.html', tag: 'Inti' },
+          { num: 2, topic: 'STATISTIKA', file: '2 Statistika.html', tag: 'Inti' },
+          { num: 3, topic: 'STATISTIKA', file: '3 Statistika.html', tag: 'Inti' }
+        ]
+      },
+      {
+        id: 'pushrank',
+        step: 6,
+        label: 'Push Rank',
+        icon: '🔥',
+        title: 'Push Rank — Kejar Mythical Immortal',
+        subtitle: 'Tantangan ekstra buat naik ke tier tertinggi & Mythical Immortal!',
+        badgeText: 'Pengayaan • Push Rank',
+        accent: {
+          activeTab: 'bg-amber-500 text-white border-amber-500 shadow-md shadow-amber-500/25',
+          inactiveTab: 'bg-slate-50 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-amber-400 hover:bg-amber-50/60 dark:hover:bg-slate-800',
+          stepActive: 'bg-white/25 text-white',
+          stepInactive: 'bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-300',
+          bar: 'from-amber-500 to-orange-500',
+          badge: 'bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300',
+          btn: 'bg-amber-500 hover:bg-amber-600',
+          ring: 'hover:border-amber-400 dark:hover:border-amber-500',
+          boxBorder: 'border-amber-200 dark:border-amber-900/60',
+          boxBg: 'bg-amber-50/60 dark:bg-amber-950/20'
+        },
+        items: [
+          { num: 6, topic: 'LINGKARAN', file: '6 Lingkaran.html', tag: 'Push Rank' },
+          { num: 4, topic: 'BRSD', file: '4 BRSD.html', tag: 'Push Rank' }
+        ]
+      }
+    ];
+
+    let activeTabId = 'pendahuluan';
+
+    const portalTabsEl = document.getElementById('portalTabs');
+    const activeTabContentEl = document.getElementById('activeTabContent');
+
+    function renderPortalTabs() {
+      portalTabsEl.innerHTML = '';
+      tabsData.forEach(tab => {
+        const isActive = tab.id === activeTabId;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `w-full flex items-center gap-2 px-3 py-2.5 rounded-2xl border text-left transition-all duration-200 ${
+          isActive ? tab.accent.activeTab : tab.accent.inactiveTab
+        }`;
+        btn.innerHTML = `
+          <span class="w-5 h-5 rounded-full text-[10px] font-extrabold flex items-center justify-center shrink-0 ${
+            isActive ? tab.accent.stepActive : tab.accent.stepInactive
+          }">${tab.step}</span>
+          <span class="text-xs sm:text-sm font-bold truncate flex-1">${tab.label}</span>
+          <span class="text-sm shrink-0 leading-none">${tab.icon}</span>
+        `;
+        btn.addEventListener('click', () => {
+          activeTabId = tab.id;
+          renderPortalTabs();
+          renderActiveTabContent();
+        });
+        portalTabsEl.appendChild(btn);
+      });
+    }
+
+    function renderActiveTabContent() {
+      const tab = tabsData.find(t => t.id === activeTabId);
+      if (!tab) return;
+
+      const cardsHtml = tab.items.map(item => {
+        const encodedHref = encodeURI(item.file);
+        return `
+          <article class="card-hover bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 ${tab.accent.ring} p-4 flex flex-col justify-between gap-4 shadow-sm">
+            <div class="space-y-2">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="inline-block px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider ${tab.accent.badge}">
+                  Bagian ${item.num}
+                </span>
+                <span class="inline-block px-2 py-1 rounded-lg text-[10px] font-bold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                  ${item.tag}
+                </span>
+              </div>
+              <h4 class="text-sm sm:text-base font-bold text-slate-800 dark:text-slate-100 leading-snug">
+                Bagian ${item.num} — ${item.topic}
+              </h4>
+            </div>
+
+            <div class="flex items-center gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+              <a
+                href="${encodedHref}"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="flex-1 text-center px-3 py-2 rounded-xl text-xs font-semibold text-white ${tab.accent.btn} transition shadow-sm"
+              >
+                Buka
+              </a>
+              <button
+                type="button"
+                onclick="openPreview('${encodedHref}', 'Bagian ${item.num} — ${item.topic}')"
+                class="px-3 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+              >
+                Preview
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      activeTabContentEl.innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 pb-4 border-b border-slate-200 dark:border-slate-800">
+          <div class="flex items-center gap-3">
+            <span class="w-1.5 h-8 rounded-full bg-gradient-to-b ${tab.accent.bar}"></span>
+            <div>
+              <h3 class="text-base sm:text-lg font-extrabold tracking-tight">${tab.title}</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">${tab.subtitle}</p>
+            </div>
+          </div>
+          <span class="self-start sm:self-auto px-3 py-1 rounded-full text-xs font-bold shrink-0 ${tab.accent.badge}">
+            ${tab.icon} ${tab.badgeText}
+          </span>
+        </div>
+
+        <div class="rounded-2xl border ${tab.accent.boxBorder} ${tab.accent.boxBg} p-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            ${cardsHtml}
+          </div>
+        </div>
+      `;
+    }
+
+    // Preview Modal
+    const modal = document.getElementById('previewModal');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalOpenNew = document.getElementById('modalOpenNew');
+    const previewFrame = document.getElementById('previewFrame');
+
+    window.openPreview = function(url, title) {
+      modalTitle.textContent = title;
+      modalOpenNew.href = url;
+      previewFrame.src = url;
+      modal.classList.remove('hidden');
+      document.body.classList.add('overflow-hidden');
+    };
+
+    function closePreview() {
+      modal.classList.add('hidden');
+      previewFrame.src = 'about:blank';
+      document.body.classList.remove('overflow-hidden');
+    }
+
+    document.getElementById('closeModal').addEventListener('click', closePreview);
+    modal.addEventListener('click', e => {
+      if (e.target === modal) closePreview();
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && !modal.classList.contains('hidden')) closePreview();
+    });
+
+    // Dark Mode Toggle
+    const htmlEl = document.documentElement;
+    const themeToggle = document.getElementById('themeToggle');
+    const themeLabel = document.getElementById('themeLabel');
+
+    function applyTheme(dark) {
+      htmlEl.classList.toggle('dark', dark);
+      htmlEl.classList.toggle('light', !dark);
+      themeLabel.textContent = dark ? 'Light Mode' : 'Dark Mode';
+      localStorage.setItem('portal_theme', dark ? 'dark' : 'light');
+    }
+
+    const savedTheme = localStorage.getItem('portal_theme');
+    if (savedTheme) {
+      applyTheme(savedTheme === 'dark');
+    }
+
+    themeToggle.addEventListener('click', () => {
+      applyTheme(!htmlEl.classList.contains('dark'));
+    });
+
+    // Initial Render
+    renderPortalTabs();
+    renderActiveTabContent();
+  </script>
+</body>
+</html>

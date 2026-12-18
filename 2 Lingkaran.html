@@ -1,0 +1,1275 @@
+<!DOCTYPE html>
+<html lang="id" class="">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laboratorium Juring, Busur &amp; Tembereng Kelas 8</title>
+    <!-- Tailwind CSS dengan darkMode: 'class' -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Font Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .tab-content {
+            transition: opacity 0.25s ease, transform 0.25s ease;
+        }
+        @keyframes popIn {
+            0% { transform: scale(0.92); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop-in {
+            animation: popIn 0.35s ease-out forwards;
+        }
+        @keyframes pulseGlow {
+            0%, 100% { filter: drop-shadow(0 0 3px rgba(245, 158, 11, 0.55)); }
+            50% { filter: drop-shadow(0 0 11px rgba(245, 158, 11, 0.95)); }
+        }
+        .arc-glow {
+            animation: pulseGlow 1.8s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-300">
+
+    <!-- Canvas Konfeti untuk Peringkat Mythic ke atas -->
+    <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50 w-full h-full hidden"></canvas>
+
+    <!-- Header Utama -->
+    <header class="bg-gradient-to-r from-indigo-600 via-blue-600 to-indigo-700 dark:from-slate-900 dark:via-indigo-950 dark:to-slate-900 text-white shadow-lg sticky top-0 z-30 border-b border-transparent dark:border-slate-800">
+        <div class="max-w-6xl mx-auto px-4 py-4 sm:py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-white/20 dark:bg-indigo-500/20 backdrop-blur flex items-center justify-center shadow-inner shrink-0">
+                    <!-- Ikon Juring & Busur SVG -->
+                    <svg class="w-7 h-7 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <circle cx="12" cy="12" r="9" opacity="0.45"></circle>
+                        <path d="M12 12 L21 12 A9 9 0 0 0 12 3 Z" fill="currentColor" fill-opacity="0.35" stroke="currentColor"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight leading-tight">Juring, Busur &amp; Tembereng</h1>
+                    <p class="text-xs sm:text-sm text-blue-100 dark:text-indigo-200 font-medium">Pembelajaran Matematika Interaktif Kelas 8</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 self-start sm:self-auto">
+                <div class="hidden md:flex items-center gap-2 bg-white/15 dark:bg-slate-800/80 px-3 py-1.5 rounded-full text-xs font-semibold">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span>Mode Penemuan Bertahap</span>
+                </div>
+                <!-- Toggle Dark Mode / Light Mode -->
+                <button id="theme-toggle" onclick="toggleTheme()" aria-label="Ganti Tema Warna" class="flex items-center gap-2 px-3.5 py-2 rounded-full bg-white/20 hover:bg-white/30 dark:bg-slate-800 dark:hover:bg-slate-700 text-white text-xs font-bold shadow-sm transition active:scale-95">
+                    <span id="theme-icon" class="text-sm">🌙</span>
+                    <span id="theme-label">Dark Mode</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Navigasi 4 Tab Utama -->
+        <nav class="max-w-6xl mx-auto px-4 flex gap-1 sm:gap-2 overflow-x-auto pb-2" role="tablist">
+            <button onclick="switchTab(1)" id="tab-btn-1" class="tab-btn flex-1 min-w-[130px] py-2.5 px-3 sm:px-4 rounded-t-xl text-xs sm:text-sm font-bold transition-all bg-slate-50 dark:bg-slate-950 text-indigo-700 dark:text-indigo-300 shadow-sm whitespace-nowrap">
+                1. Juring
+            </button>
+            <button onclick="switchTab(2)" id="tab-btn-2" class="tab-btn flex-1 min-w-[140px] py-2.5 px-3 sm:px-4 rounded-t-xl text-xs sm:text-sm font-bold transition-all bg-indigo-500/40 dark:bg-slate-800/70 text-white/90 hover:bg-indigo-500/60 dark:hover:bg-slate-700 whitespace-nowrap">
+                2. Busur Lingkaran
+            </button>
+            <button onclick="switchTab(3)" id="tab-btn-3" class="tab-btn flex-1 min-w-[135px] py-2.5 px-3 sm:px-4 rounded-t-xl text-xs sm:text-sm font-bold transition-all bg-indigo-500/40 dark:bg-slate-800/70 text-white/90 hover:bg-indigo-500/60 dark:hover:bg-slate-700 whitespace-nowrap">
+                3. Tembereng
+            </button>
+            <button onclick="switchTab(4)" id="tab-btn-4" class="tab-btn flex-1 min-w-[165px] py-2.5 px-3 sm:px-4 rounded-t-xl text-xs sm:text-sm font-bold transition-all bg-indigo-500/40 dark:bg-slate-800/70 text-white/90 hover:bg-indigo-500/60 dark:hover:bg-slate-700 whitespace-nowrap">
+                4. Kesimpulan &amp; Uji Peringkat
+            </button>
+        </nav>
+    </header>
+
+    <!-- Konten Utama -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 space-y-6">
+
+        <!-- ======================================================= -->
+        <!-- BEKAL PRASYARAT DARI PERTEMUAN SEBELUMNYA               -->
+        <!-- ======================================================= -->
+        <section class="bg-white dark:bg-slate-900 rounded-3xl p-4 sm:p-5 shadow-sm border border-indigo-100 dark:border-slate-800 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                    <span class="w-8 h-8 rounded-xl bg-indigo-100 dark:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 flex items-center justify-center text-sm font-extrabold">📌</span>
+                    <h2 class="text-sm sm:text-base font-extrabold text-slate-800 dark:text-white">Bekal dari Pertemuan Sebelumnya</h2>
+                </div>
+                <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950/70 text-indigo-600 dark:text-indigo-300">Kunci untuk Tab 1–3</span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs sm:text-sm">
+                <!-- Keliling -->
+                <div class="rounded-2xl p-3 bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/70">
+                    <p class="font-bold text-amber-800 dark:text-amber-300">📏 Keliling Lingkaran <span class="text-[11px] font-semibold opacity-80">(Panjang, cm)</span></p>
+                    <p class="font-extrabold text-slate-800 dark:text-white mt-0.5">K = π × d = 2πr</p>
+                    <p class="text-[11px] text-slate-600 dark:text-slate-300 mt-0.5">Modal utama untuk mencari <strong>Panjang Busur</strong> di Tab 2.</p>
+                </div>
+                <!-- Luas -->
+                <div class="rounded-2xl p-3 bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-900/70">
+                    <p class="font-bold text-indigo-800 dark:text-indigo-300">🟩 Luas Lingkaran <span class="text-[11px] font-semibold opacity-80">(Luas, cm²)</span></p>
+                    <p class="font-extrabold text-slate-800 dark:text-white mt-0.5">L = πr²</p>
+                    <p class="text-[11px] text-slate-600 dark:text-slate-300 mt-0.5">Modal utama untuk mencari <strong>Luas Juring</strong> di Tab 1.</p>
+                </div>
+                <!-- Unsur Lingkaran -->
+                <div class="rounded-2xl p-3 bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900/70">
+                    <p class="font-bold text-emerald-800 dark:text-emerald-300">🧩 Peta Unsur Lingkaran</p>
+                    <p class="text-[11px] text-slate-700 dark:text-slate-200 mt-0.5 leading-snug">
+                        <strong>Panjang:</strong> jari-jari, diameter, tali busur, busur, apotema.<br>
+                        <strong>Luas:</strong> juring, tembereng. &nbsp;<strong>Sudut (°):</strong> sudut pusat.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- TAB 1: MENGENAI JURING                                  -->
+        <!-- ======================================================= -->
+        <section id="tab-1" class="tab-content space-y-6">
+            <!-- Narasi Pemantik -->
+            <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 shadow-sm border border-indigo-100 dark:border-slate-800 flex flex-col md:flex-row gap-4 items-start">
+                <div class="w-12 h-12 shrink-0 rounded-2xl bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 flex items-center justify-center text-2xl">
+                    🍕
+                </div>
+                <div class="space-y-1.5">
+                    <div class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/70 px-3 py-1 rounded-full">
+                        Pertanyaan Pemantik
+                    </div>
+                    <h2 class="text-lg sm:text-xl font-bold text-slate-800 dark:text-white">Juring Lingkaran: Seberapa Besar Potongan Pizzamu?</h2>
+                    <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+                        Satu pizza utuh berbentuk lingkaran memiliki sudut pusat penuh <strong>360°</strong>. Untuk menemukan <strong>Luas Juring</strong>, kita memakai bekal <strong>Luas Lingkaran (L = πr²)</strong> dan <strong>Sudut Pusat (θ)</strong>. Geser slider di bawah dan ikuti panduan penemuannya!
+                    </p>
+                </div>
+            </div>
+
+            <!-- Grid Simulasi & Panduan -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Panel Simulasi SVG -->
+                <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200 dark:border-slate-800 flex flex-col gap-5">
+                    <!-- Slider Kontrol -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="p-3.5 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-100 dark:border-indigo-900 space-y-2">
+                            <div class="flex items-center justify-between text-xs sm:text-sm font-bold">
+                                <label for="juring-angle" class="text-indigo-800 dark:text-indigo-300">Sudut Pusat (θ)</label>
+                                <span id="juring-angle-val" class="px-2.5 py-0.5 rounded-lg bg-white dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-700">90°</span>
+                            </div>
+                            <input type="range" id="juring-angle" min="30" max="360" step="15" value="90" oninput="updateJuringSim()" class="w-full accent-indigo-600 cursor-pointer">
+                            <div class="flex justify-between text-[10px] font-semibold text-slate-500 dark:text-slate-400">
+                                <span>30°</span><span>90°</span><span>180°</span><span>270°</span><span>360°</span>
+                            </div>
+                        </div>
+
+                        <div class="p-3.5 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/40 border border-emerald-100 dark:border-emerald-900 space-y-2">
+                            <div class="flex items-center justify-between text-xs sm:text-sm font-bold">
+                                <label for="juring-radius" class="text-emerald-800 dark:text-emerald-300">Jari-jari (r)</label>
+                                <span id="juring-radius-val" class="px-2.5 py-0.5 rounded-lg bg-white dark:bg-slate-800 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-700">14 cm</span>
+                            </div>
+                            <input type="range" id="juring-radius" min="7" max="28" step="1" value="14" oninput="updateJuringSim()" class="w-full accent-emerald-600 cursor-pointer">
+                            <div class="flex justify-between text-[10px] font-semibold text-slate-500 dark:text-slate-400">
+                                <span>7 cm</span><span>14 cm</span><span>21 cm</span><span>28 cm</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Canvas SVG Juring -->
+                    <div class="w-full bg-slate-50 dark:bg-slate-950 rounded-2xl border border-slate-200 dark:border-slate-800 p-3 flex items-center justify-center">
+                        <svg id="juring-svg" viewBox="0 0 360 300" class="w-full max-w-[360px] h-auto"></svg>
+                    </div>
+
+                    <!-- Ringkasan Nilai Dinamis -->
+                    <div class="grid grid-cols-2 gap-3 text-center">
+                        <div class="rounded-2xl p-3 bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+                            <p class="text-[11px] font-bold uppercase text-slate-500 dark:text-slate-400">Luas Lingkaran Penuh</p>
+                            <p id="juring-full-area" class="text-lg font-extrabold text-slate-800 dark:text-white mt-0.5">616,0 cm²</p>
+                        </div>
+                        <div class="rounded-2xl p-3 bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200 dark:border-indigo-800">
+                            <p class="text-[11px] font-bold uppercase text-indigo-600 dark:text-indigo-400">Luas Juring (θ)</p>
+                            <p id="juring-result-area" class="text-sm sm:text-base font-extrabold text-indigo-700 dark:text-indigo-300 mt-1">🔒 Selesaikan panduan →</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Panduan Langkah Demi Langkah -->
+                <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 shadow-sm border border-indigo-200 dark:border-indigo-900 flex flex-col gap-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-base sm:text-lg font-bold text-indigo-800 dark:text-indigo-300 flex items-center gap-2">
+                            <span>🧭</span> Panduan Langkah Demi Langkah
+                        </h3>
+                        <span id="juring-step-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-indigo-100 dark:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300">Langkah 1 / 3</span>
+                    </div>
+
+                    <!-- Langkah 1 -->
+                    <div id="juring-step-1" class="p-4 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-100 dark:border-indigo-900 space-y-2.5">
+                        <p class="text-xs font-bold uppercase text-indigo-600 dark:text-indigo-400">Langkah 1</p>
+                        <p class="text-sm font-medium text-slate-700 dark:text-slate-200">Jika sudut pusatnya <strong>180°</strong>, juring itu adalah ... bagian dari lingkaran penuh.</p>
+                        <div class="grid grid-cols-3 gap-2">
+                            <button onclick="answerJuring(1, 'half')" class="py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-indigo-400 text-sm font-bold transition">½</button>
+                            <button onclick="answerJuring(1, 'quarter')" class="py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-indigo-400 text-sm font-bold transition">¼</button>
+                            <button onclick="answerJuring(1, 'third')" class="py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-indigo-400 text-sm font-bold transition">⅓</button>
+                        </div>
+                        <div id="juring-fb-1" class="hidden text-xs p-2.5 rounded-xl font-medium"></div>
+                    </div>
+
+                    <!-- Langkah 2 -->
+                    <div id="juring-step-2" class="p-4 rounded-2xl bg-slate-100 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 opacity-60 pointer-events-none space-y-2.5 transition-all">
+                        <p class="text-xs font-bold uppercase text-slate-600 dark:text-slate-400">Langkah 2</p>
+                        <p class="text-sm font-medium text-slate-700 dark:text-slate-200">Jika sudut pusatnya <strong>90°</strong>, juring itu adalah ... bagian dari lingkaran penuh.</p>
+                        <div class="grid grid-cols-3 gap-2">
+                            <button onclick="answerJuring(2, 'half')" class="py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-emerald-400 text-sm font-bold transition">½</button>
+                            <button onclick="answerJuring(2, 'quarter')" class="py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-emerald-400 text-sm font-bold transition">¼</button>
+                            <button onclick="answerJuring(2, 'eighth')" class="py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-emerald-400 text-sm font-bold transition">⅛</button>
+                        </div>
+                        <div id="juring-fb-2" class="hidden text-xs p-2.5 rounded-xl font-medium"></div>
+                    </div>
+
+                    <!-- Langkah 3 -->
+                    <div id="juring-step-3" class="p-4 rounded-2xl bg-slate-100 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 opacity-60 pointer-events-none space-y-2.5 transition-all">
+                        <p class="text-xs font-bold uppercase text-slate-600 dark:text-slate-400">Langkah 3</p>
+                        <p class="text-sm font-medium text-slate-700 dark:text-slate-200">Maka untuk sudut pusat sembarang <strong>(θ)</strong>, perbandingannya terhadap satu putaran penuh adalah...</p>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="answerJuring(3, 'wrong')" class="py-2 px-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-amber-400 text-xs sm:text-sm font-bold transition">θ / 180°</button>
+                            <button onclick="answerJuring(3, 'right')" class="py-2 px-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-emerald-400 text-xs sm:text-sm font-bold transition">θ / 360°</button>
+                        </div>
+                        <div id="juring-fb-3" class="hidden text-xs p-2.5 rounded-xl font-medium"></div>
+                    </div>
+
+                    <!-- Kesimpulan Rumus Juring -->
+                    <div id="juring-unlocked" class="hidden animate-pop-in p-4 rounded-2xl bg-gradient-to-br from-emerald-50 to-teal-50 dark:from-emerald-950/60 dark:to-teal-950/40 border-2 border-emerald-300 dark:border-emerald-700 text-center space-y-1.5">
+                        <p class="text-xs font-bold uppercase text-emerald-700 dark:text-emerald-300">🎉 Rumus Luas Juring Ditemukan!</p>
+                        <div class="bg-white dark:bg-slate-900 rounded-xl py-2.5 px-3 border border-emerald-200 dark:border-emerald-800">
+                            <p class="text-base sm:text-lg font-extrabold text-emerald-700 dark:text-emerald-400">Luas Juring = (θ / 360°) × πr²</p>
+                        </div>
+                        <p class="text-xs text-slate-600 dark:text-slate-300">Sekarang geser slider di samping untuk melihat hasil hitungnya secara otomatis!</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- TAB 2: MENGENAI BUSUR LINGKARAN                         -->
+        <!-- ======================================================= -->
+        <section id="tab-2" class="tab-content hidden space-y-6">
+            <!-- Narasi Pemantik -->
+            <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 shadow-sm border border-amber-100 dark:border-slate-800 flex flex-col md:flex-row gap-4 items-start">
+                <div class="w-12 h-12 shrink-0 rounded-2xl bg-amber-100 dark:bg-amber-900/50 text-amber-700 dark:text-amber-300 flex items-center justify-center text-2xl">
+                    〰️
+                </div>
+                <div class="space-y-1.5">
+                    <div class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/70 px-3 py-1 rounded-full">
+                        Pertanyaan Pemantik
+                    </div>
+                    <h2 class="text-lg sm:text-xl font-bold text-slate-800 dark:text-white">Busur Lingkaran: Panjang Tepi Lengkung</h2>
+                    <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+                        Jika juring adalah <em>daerah</em> potongan pizza, maka <strong>busur</strong> adalah <em>bagian pinggiran / kulit pizza</em> yang melengkung. Untuk menghitungnya, kita memakai bekal <strong>Keliling Lingkaran (K = 2πr)</strong> dan <strong>Sudut Pusat (θ)</strong>!
+                    </p>
+                </div>
+            </div>
+
+            <!-- Grid Simulasi & Panduan -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Panel Simulasi SVG -->
+                <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200 dark:border-slate-800 flex flex-col gap-5">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="p-3.5 rounded-2xl bg-amber-50/70 dark:bg-amber-950/40 border border-amber-100 dark:border-amber-900 space-y-2">
+                            <div class="flex items-center justify-between text-xs sm:text-sm font-bold">
+                                <label for="busur-angle" class="text-amber-800 dark:text-amber-300">Sudut Pusat (θ)</label>
+                                <span id="busur-angle-val" class="px-2.5 py-0.5 rounded-lg bg-white dark:bg-slate-800 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-700">90°</span>
+                            </div>
+                            <input type="range" id="busur-angle" min="15" max="360" step="15" value="90" oninput="updateBusurSim()" class="w-full accent-amber-500 cursor-pointer">
+                            <div class="flex justify-between text-[10px] font-semibold text-slate-500 dark:text-slate-400">
+                                <span>15°</span><span>90°</span><span>180°</span><span>270°</span><span>360°</span>
+                            </div>
+                        </div>
+
+                        <div class="p-3.5 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-100 dark:border-indigo-900 space-y-2">
+                            <div class="flex items-center justify-between text-xs sm:text-sm font-bold">
+                                <label for="busur-radius" class="text-indigo-800 dark:text-indigo-300">Jari-jari (r)</label>
+                                <span id="busur-radius-val" class="px-2.5 py-0.5 rounded-lg bg-white dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-700">14 cm</span>
+                            </div>
+                            <input type="range" id="busur-radius" min="7" max="28" step="1" value="14" oninput="updateBusurSim()" class="w-full accent-indigo-600 cursor-pointer">
+                            <div class="flex justify-between text-[10px] font-semibold text-slate-500 dark:text-slate-400">
+                                <span>7 cm</span><span>14 cm</span><span>21 cm</span><span>28 cm</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Canvas SVG Busur -->
+                    <div class="w-full bg-slate-50 dark:bg-slate-950 rounded-2xl border border-slate-200 dark:border-slate-800 p-3 flex items-center justify-center">
+                        <svg id="busur-svg" viewBox="0 0 360 300" class="w-full max-w-[360px] h-auto"></svg>
+                    </div>
+
+                    <!-- Hasil Dinamis -->
+                    <div class="grid grid-cols-2 gap-3 text-center">
+                        <div class="rounded-2xl p-3 bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+                            <p class="text-[11px] font-bold uppercase text-slate-500 dark:text-slate-400">Keliling Penuh (2πr)</p>
+                            <p id="busur-full-kel" class="text-lg font-extrabold text-slate-800 dark:text-white mt-0.5">88,0 cm</p>
+                        </div>
+                        <div class="rounded-2xl p-3 bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800">
+                            <p class="text-[11px] font-bold uppercase text-amber-700 dark:text-amber-400">Panjang Busur AB</p>
+                            <p id="busur-result-len" class="text-sm sm:text-base font-extrabold text-amber-700 dark:text-amber-300 mt-1">🔒 Selesaikan panduan →</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Panduan Langkah Demi Langkah -->
+                <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 shadow-sm border border-amber-200 dark:border-amber-900 flex flex-col gap-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-base sm:text-lg font-bold text-amber-700 dark:text-amber-300 flex items-center gap-2">
+                            <span>🧭</span> Panduan Langkah Demi Langkah
+                        </h3>
+                        <span id="busur-step-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 dark:bg-amber-900/60 text-amber-700 dark:text-amber-300">Langkah 1 / 2</span>
+                    </div>
+
+                    <!-- Langkah 1 -->
+                    <div id="busur-step-1" class="p-4 rounded-2xl bg-amber-50/70 dark:bg-amber-950/40 border border-amber-100 dark:border-amber-900 space-y-2.5">
+                        <p class="text-xs font-bold uppercase text-amber-700 dark:text-amber-400">Langkah 1: Kenali Besarannya</p>
+                        <p class="text-sm font-medium text-slate-700 dark:text-slate-200">Termasuk besaran apakah <strong>busur lingkaran</strong> (garis lengkung di tepi lingkaran)?</p>
+                        <div class="flex flex-col gap-2">
+                            <button onclick="answerBusur(1, 'panjang')" class="text-left px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-amber-400 text-xs sm:text-sm font-semibold transition">📏 Panjang (satuan cm)</button>
+                            <button onclick="answerBusur(1, 'luas')" class="text-left px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-amber-400 text-xs sm:text-sm font-semibold transition">🟩 Luas (satuan cm²)</button>
+                            <button onclick="answerBusur(1, 'sudut')" class="text-left px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-amber-400 text-xs sm:text-sm font-semibold transition">📐 Sudut (satuan °)</button>
+                        </div>
+                        <div id="busur-fb-1" class="hidden text-xs p-2.5 rounded-xl font-medium"></div>
+                    </div>
+
+                    <!-- Langkah 2 -->
+                    <div id="busur-step-2" class="p-4 rounded-2xl bg-slate-100 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 opacity-60 pointer-events-none space-y-2.5 transition-all">
+                        <p class="text-xs font-bold uppercase text-slate-600 dark:text-slate-400">Langkah 2: Pilih Rumus Pengali</p>
+                        <p class="text-sm font-medium text-slate-700 dark:text-slate-200">Karena busur adalah bagian dari tepi lingkaran, maka perbandingan <strong>(θ / 360°)</strong> harus dikalikan dengan...</p>
+                        <div class="flex flex-col gap-2">
+                            <button onclick="answerBusur(2, 'keliling')" class="text-left px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-emerald-400 text-xs sm:text-sm font-semibold transition">Keliling lingkaran (2πr)</button>
+                            <button onclick="answerBusur(2, 'luas')" class="text-left px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-emerald-400 text-xs sm:text-sm font-semibold transition">Luas lingkaran (πr²)</button>
+                        </div>
+                        <div id="busur-fb-2" class="hidden text-xs p-2.5 rounded-xl font-medium"></div>
+                    </div>
+
+                    <!-- Kesimpulan Rumus Busur -->
+                    <div id="busur-unlocked" class="hidden animate-pop-in p-4 rounded-2xl bg-gradient-to-br from-amber-50 to-orange-50 dark:from-amber-950/60 dark:to-orange-950/40 border-2 border-amber-300 dark:border-amber-700 text-center space-y-1.5">
+                        <p class="text-xs font-bold uppercase text-amber-700 dark:text-amber-300">🎉 Rumus Panjang Busur Ditemukan!</p>
+                        <div class="bg-white dark:bg-slate-900 rounded-xl py-2.5 px-3 border border-amber-200 dark:border-amber-800">
+                            <p class="text-base sm:text-lg font-extrabold text-amber-700 dark:text-amber-400">Panjang Busur = (θ / 360°) × 2πr</p>
+                        </div>
+                        <p class="text-xs text-slate-600 dark:text-slate-300">Coba geser slider sudut pusat dan jari-jari untuk mengamati perubahannya!</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- TAB 3: MENGENAI TEMBERENG                               -->
+        <!-- ======================================================= -->
+        <section id="tab-3" class="tab-content hidden space-y-6">
+            <!-- Narasi Pemantik -->
+            <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 shadow-sm border border-emerald-100 dark:border-slate-800 flex flex-col md:flex-row gap-4 items-start">
+                <div class="w-12 h-12 shrink-0 rounded-2xl bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 flex items-center justify-center text-2xl">
+                    ✂️
+                </div>
+                <div class="space-y-1.5">
+                    <div class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/70 px-3 py-1 rounded-full">
+                        Pertanyaan Pemantik
+                    </div>
+                    <h2 class="text-lg sm:text-xl font-bold text-slate-800 dark:text-white">Tembereng: Daerah di Balik Tali Busur</h2>
+                    <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+                        <strong>Tembereng</strong> adalah daerah yang dibatasi oleh satu <strong>tali busur</strong> dan satu <strong>busur</strong>. Di sini kita memakai bekal <strong>Luas Juring</strong>, <strong>Tali Busur</strong> (alas segitiga), dan <strong>Apotema</strong> (tinggi segitiga)!
+                    </p>
+                </div>
+            </div>
+
+            <!-- Grid Simulasi & Panduan -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Panel Simulasi SVG -->
+                <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200 dark:border-slate-800 flex flex-col gap-5">
+                    <!-- 3 Tombol Mode Tampilan -->
+                    <div class="grid grid-cols-3 gap-2">
+                        <button id="tmb-mode-juring" onclick="setTemberengMode('juring')" class="py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold border-2 transition bg-indigo-600 text-white border-indigo-600 shadow-sm">
+                            1. Juring Penuh
+                        </button>
+                        <button id="tmb-mode-segitiga" onclick="setTemberengMode('segitiga')" class="py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold border-2 transition bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-amber-400">
+                            2. Segitiga Dalam
+                        </button>
+                        <button id="tmb-mode-tembereng" onclick="setTemberengMode('tembereng')" class="py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold border-2 transition bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-emerald-400">
+                            3. Tembereng
+                        </button>
+                    </div>
+
+                    <!-- Slider Kontrol -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="p-3.5 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-100 dark:border-indigo-900 space-y-2">
+                            <div class="flex items-center justify-between text-xs sm:text-sm font-bold">
+                                <span class="text-indigo-800 dark:text-indigo-300">Pilih Sudut Pusat (θ)</span>
+                                <span id="tmb-angle-val" class="px-2.5 py-0.5 rounded-lg bg-white dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-700">90°</span>
+                            </div>
+                            <div class="grid grid-cols-3 gap-1.5">
+                                <button onclick="setTemberengAngle(60)" id="tmb-ang-60" class="py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 transition">60°</button>
+                                <button onclick="setTemberengAngle(90)" id="tmb-ang-90" class="py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white border border-indigo-600 transition">90°</button>
+                                <button onclick="setTemberengAngle(120)" id="tmb-ang-120" class="py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 transition">120°</button>
+                            </div>
+                        </div>
+
+                        <div class="p-3.5 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/40 border border-emerald-100 dark:border-emerald-900 space-y-2">
+                            <div class="flex items-center justify-between text-xs sm:text-sm font-bold">
+                                <label for="tmb-radius" class="text-emerald-800 dark:text-emerald-300">Jari-jari (r)</label>
+                                <span id="tmb-radius-val" class="px-2.5 py-0.5 rounded-lg bg-white dark:bg-slate-800 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-700">14 cm</span>
+                            </div>
+                            <input type="range" id="tmb-radius" min="7" max="28" step="1" value="14" oninput="updateTemberengSim()" class="w-full accent-emerald-600 cursor-pointer">
+                            <div class="flex justify-between text-[10px] font-semibold text-slate-500 dark:text-slate-400">
+                                <span>7 cm</span><span>14 cm</span><span>21 cm</span><span>28 cm</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Canvas SVG Tembereng -->
+                    <div class="w-full bg-slate-50 dark:bg-slate-950 rounded-2xl border border-slate-200 dark:border-slate-800 p-3 flex items-center justify-center">
+                        <svg id="tembereng-svg" viewBox="0 0 360 300" class="w-full max-w-[360px] h-auto"></svg>
+                    </div>
+                </div>
+
+                <!-- Panduan Langkah Demi Langkah -->
+                <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 shadow-sm border border-emerald-200 dark:border-emerald-900 flex flex-col gap-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-base sm:text-lg font-bold text-emerald-800 dark:text-emerald-300 flex items-center gap-2">
+                            <span>🧭</span> Panduan Langkah Demi Langkah
+                        </h3>
+                        <span id="tmb-step-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 dark:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300">Langkah 1 / 1</span>
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/40 border border-emerald-100 dark:border-emerald-900 space-y-3">
+                        <p class="text-sm font-medium text-slate-700 dark:text-slate-200">
+                            Setelah melihat ketiga mode gambar di samping, menurutmu bagaimana cara mencari <strong>Luas Tembereng</strong>?
+                        </p>
+                        <div class="flex flex-col gap-2">
+                            <button onclick="answerTembereng('add')" class="text-left px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-emerald-400 text-xs sm:text-sm font-semibold transition">Luas Juring + Luas Segitiga</button>
+                            <button onclick="answerTembereng('sub')" class="text-left px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-emerald-400 text-xs sm:text-sm font-semibold transition">Luas Juring − Luas Segitiga</button>
+                            <button onclick="answerTembereng('div')" class="text-left px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-emerald-400 text-xs sm:text-sm font-semibold transition">Luas Juring ÷ Luas Segitiga</button>
+                        </div>
+                        <div id="tmb-fb" class="hidden text-xs p-2.5 rounded-xl font-medium"></div>
+                    </div>
+
+                    <!-- Rincian Perhitungan Otomatis (Muncul setelah benar) -->
+                    <div id="tmb-unlocked" class="hidden animate-pop-in space-y-3">
+                        <div class="p-4 rounded-2xl bg-gradient-to-br from-emerald-50 to-teal-50 dark:from-emerald-950/60 dark:to-teal-950/40 border-2 border-emerald-300 dark:border-emerald-700 text-center space-y-1">
+                            <p class="text-xs font-bold uppercase text-emerald-700 dark:text-emerald-300">🎉 Konsep Tembereng Ditemukan!</p>
+                            <p class="text-base sm:text-lg font-extrabold text-emerald-700 dark:text-emerald-400">L. Tembereng = L. Juring − L. Segitiga</p>
+                        </div>
+
+                        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-2 text-xs sm:text-sm">
+                            <p class="font-bold text-slate-800 dark:text-white">Perhitungan Otomatis (θ = <span id="tmb-calc-ang">90°</span>, r = <span id="tmb-calc-r">14</span> cm):</p>
+                            <div class="flex justify-between">
+                                <span class="text-slate-600 dark:text-slate-300">Luas Juring</span>
+                                <span id="tmb-calc-juring" class="font-bold text-indigo-700 dark:text-indigo-300">154,0 cm²</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-slate-600 dark:text-slate-300">Luas Segitiga AOB</span>
+                                <span id="tmb-calc-tri" class="font-bold text-amber-700 dark:text-amber-300">98,0 cm²</span>
+                            </div>
+                            <div class="pt-2 border-t border-slate-200 dark:border-slate-700 flex justify-between text-sm sm:text-base">
+                                <span class="font-bold text-slate-800 dark:text-white">Luas Tembereng</span>
+                                <span id="tmb-calc-res" class="font-extrabold text-emerald-700 dark:text-emerald-400">56,0 cm²</span>
+                            </div>
+                            <p id="tmb-tip-90" class="text-[11px] text-slate-500 dark:text-slate-400 pt-1">
+                                Tip sudut 90°: Segitiga AOB berbentuk siku-siku dengan alas = r dan tinggi = r, sehingga L. Segitiga = ½ × r × r.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- TAB 4: KESIMPULAN & UJI PERINGKAT                       -->
+        <!-- ======================================================= -->
+        <section id="tab-4" class="tab-content hidden space-y-6">
+            <!-- Kartu Persamaan Perbandingan Utama -->
+            <div class="bg-gradient-to-br from-indigo-600 via-blue-600 to-indigo-700 dark:from-indigo-950 dark:via-slate-900 dark:to-indigo-950 rounded-3xl p-5 sm:p-7 text-white shadow-lg border border-indigo-400/30 dark:border-indigo-800 text-center space-y-4">
+                <div class="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider bg-white/15 px-3 py-1 rounded-full">
+                    ✨ Persamaan Perbandingan Utama
+                </div>
+                <p class="text-xs sm:text-sm text-blue-100 dark:text-indigo-200 max-w-2xl mx-auto">
+                    Ketiga besaran ini selalu memiliki perbandingan yang sama terhadap satu lingkaran penuh:
+                </p>
+                <!-- Tata letak pecahan rapi & responsif -->
+                <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-5 py-2">
+                    <div class="bg-white/15 backdrop-blur rounded-2xl px-4 py-3 border border-white/25 min-w-[130px]">
+                        <div class="text-xs sm:text-sm font-extrabold border-b-2 border-white/80 pb-1.5 mb-1.5">Sudut Pusat (θ)</div>
+                        <div class="text-xs sm:text-sm font-bold text-amber-200">360°</div>
+                    </div>
+                    <span class="text-2xl font-extrabold text-amber-300">=</span>
+                    <div class="bg-white/15 backdrop-blur rounded-2xl px-4 py-3 border border-white/25 min-w-[145px]">
+                        <div class="text-xs sm:text-sm font-extrabold border-b-2 border-white/80 pb-1.5 mb-1.5">Panjang Busur</div>
+                        <div class="text-xs sm:text-sm font-bold text-amber-200">Keliling Lingkaran</div>
+                    </div>
+                    <span class="text-2xl font-extrabold text-amber-300">=</span>
+                    <div class="bg-white/15 backdrop-blur rounded-2xl px-4 py-3 border border-white/25 min-w-[135px]">
+                        <div class="text-xs sm:text-sm font-extrabold border-b-2 border-white/80 pb-1.5 mb-1.5">Luas Juring</div>
+                        <div class="text-xs sm:text-sm font-bold text-amber-200">Luas Lingkaran</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Kartu Ringkasan Rumus Turunan -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                <!-- Kartu 1: Luas Juring -->
+                <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 shadow-sm border border-indigo-200 dark:border-indigo-900 flex flex-col gap-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-bold text-slate-800 dark:text-white text-base">🍕 Luas Juring</h3>
+                        <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300">Luas (cm²)</span>
+                    </div>
+                    <div class="bg-indigo-50 dark:bg-indigo-950/60 rounded-2xl p-3.5 text-center border border-indigo-100 dark:border-indigo-900">
+                        <p class="text-base sm:text-lg font-extrabold text-indigo-700 dark:text-indigo-300">L = (θ / 360°) × πr²</p>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                        Bagian daerah lingkaran yang dibatasi dua jari-jari dan satu busur. Memakai prasyarat <strong>Luas Lingkaran (πr²)</strong>.
+                    </p>
+                </div>
+
+                <!-- Kartu 2: Panjang Busur -->
+                <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 shadow-sm border border-amber-200 dark:border-amber-900 flex flex-col gap-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-bold text-slate-800 dark:text-white text-base">〰️ Panjang Busur</h3>
+                        <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/60 text-amber-700 dark:text-amber-300">Panjang (cm)</span>
+                    </div>
+                    <div class="bg-amber-50 dark:bg-amber-950/60 rounded-2xl p-3.5 text-center border border-amber-100 dark:border-amber-900">
+                        <p class="text-base sm:text-lg font-extrabold text-amber-700 dark:text-amber-300">P = (θ / 360°) × 2πr</p>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                        Bagian garis lengkung pada tepi lingkaran di antara dua titik. Memakai prasyarat <strong>Keliling Lingkaran (2πr)</strong>.
+                    </p>
+                </div>
+
+                <!-- Kartu 3: Luas Tembereng -->
+                <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 shadow-sm border border-emerald-200 dark:border-emerald-900 flex flex-col gap-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-bold text-slate-800 dark:text-white text-base">✂️ Luas Tembereng</h3>
+                        <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300">Luas (cm²)</span>
+                    </div>
+                    <div class="bg-emerald-50 dark:bg-emerald-950/60 rounded-2xl p-3.5 text-center border border-emerald-100 dark:border-emerald-900">
+                        <p class="text-sm sm:text-base font-extrabold text-emerald-700 dark:text-emerald-300">L = L. Juring − L. Segitiga</p>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                        Daerah di balik tali busur. Segitiganya beralas <strong>tali busur</strong> dan bertinggi <strong>apotema</strong>.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Area Kuis Evaluasi Interaktif & Uji Peringkat (Raport Standar A) -->
+            <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-8 shadow-sm border border-slate-200 dark:border-slate-800">
+                <!-- Layar Mulai Kuis -->
+                <div id="quiz-start-screen" class="max-w-xl mx-auto text-center space-y-5 py-4">
+                    <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 text-white flex items-center justify-center text-3xl shadow-md">
+                        🏆
+                    </div>
+                    <div class="space-y-1.5">
+                        <h2 class="text-xl sm:text-2xl font-extrabold text-slate-800 dark:text-white">Uji Peringkat: Juring, Busur &amp; Tembereng</h2>
+                        <p class="text-sm text-slate-600 dark:text-slate-300">
+                            Jawab <strong>10 soal campuran</strong> (konsep &amp; hitungan sederhana) untuk membuka sertifikat mini &amp; lencana peringkatmu!
+                        </p>
+                    </div>
+
+                    <!-- Identitas Siswa Standar A -->
+                    <div class="text-left space-y-3 bg-slate-50 dark:bg-slate-800/60 p-4 rounded-2xl border border-slate-200 dark:border-slate-700">
+                        <div class="space-y-1.5">
+                            <label for="student-name-input" class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">Nama Lengkap Siswa</label>
+                            <input id="student-name-input" type="text" placeholder="Contoh: Raka Pratama" class="w-full px-4 py-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 focus:border-indigo-500 outline-none text-sm font-semibold text-slate-800 dark:text-white">
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div class="space-y-1.5">
+                                <label for="student-class-input" class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">Kelas</label>
+                                <select id="student-class-input" class="w-full px-3.5 py-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 focus:border-indigo-500 outline-none text-sm font-semibold text-slate-800 dark:text-white">
+                                    <option value="8A">8A</option>
+                                    <option value="8B">8B</option>
+                                    <option value="8C">8C</option>
+                                    <option value="8D">8D</option>
+                                    <option value="8E">8E</option>
+                                    <option value="8F">8F</option>
+                                    <option value="8G">8G</option>
+                                    <option value="8H">8H</option>
+                                    <option value="8I">8I</option>
+                                    <option value="8J">8J</option>
+                                </select>
+                            </div>
+                            <div class="space-y-1.5">
+                                <label for="student-absen-input" class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">Nomor Absen</label>
+                                <select id="student-absen-input" class="w-full px-3.5 py-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 focus:border-indigo-500 outline-none text-sm font-semibold text-slate-800 dark:text-white">
+                                    <!-- Diisi otomatis 1–40 oleh JS -->
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button onclick="startQuiz()" class="w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm sm:text-base shadow-lg shadow-indigo-500/25 transition active:scale-95">
+                        Mulai Kuis Evaluasi →
+                    </button>
+                </div>
+
+                <!-- Layar Pertanyaan Kuis -->
+                <div id="quiz-question-screen" class="hidden max-w-2xl mx-auto space-y-5">
+                    <div class="flex items-center justify-between text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300">
+                        <span id="quiz-progress-text">Soal 1 dari 10</span>
+                        <span id="quiz-live-score" class="px-2.5 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300">Benar: 0</span>
+                    </div>
+                    <div class="w-full h-2.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                        <div id="quiz-progress-bar" class="h-full bg-gradient-to-r from-indigo-500 to-emerald-500 transition-all duration-300" style="width: 10%"></div>
+                    </div>
+
+                    <div class="space-y-2 pt-2">
+                        <span id="quiz-category-badge" class="inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-indigo-100 dark:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300">Juring</span>
+                        <h3 id="quiz-question-text" class="text-base sm:text-lg font-bold text-slate-800 dark:text-white leading-snug"></h3>
+                    </div>
+
+                    <div id="quiz-options" class="grid grid-cols-1 gap-2.5"></div>
+                    <div id="quiz-feedback" class="hidden rounded-2xl p-4 text-xs sm:text-sm font-medium leading-relaxed"></div>
+
+                    <div class="flex justify-end pt-2">
+                        <button id="quiz-next-btn" onclick="nextQuizQuestion()" class="hidden px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-sm transition active:scale-95">
+                            Soal Berikutnya →
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Layar Hasil / Sertifikat Mini (Raport Standar A) -->
+                <div id="quiz-result-screen" class="hidden max-w-xl mx-auto animate-pop-in space-y-5">
+                    <div class="relative rounded-3xl p-6 sm:p-8 text-center bg-gradient-to-br from-indigo-50 via-white to-amber-50 dark:from-slate-800 dark:via-slate-900 dark:to-indigo-950 border-2 border-indigo-200 dark:border-indigo-700 shadow-lg space-y-4">
+                        <div class="flex flex-col items-center gap-2">
+                            <div class="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-widest text-indigo-600 dark:text-indigo-300 bg-white/80 dark:bg-slate-800/80 px-3 py-1 rounded-full border border-indigo-200 dark:border-indigo-700">
+                                Sertifikat Mini Pencapaian
+                            </div>
+                            <span class="inline-flex items-center gap-1.5 text-xs font-bold text-teal-700 dark:text-teal-300 bg-teal-50 dark:bg-teal-950/60 px-3 py-1 rounded-full border border-teal-200 dark:border-teal-800">
+                                2 Lab Lingkaran — Juring, Busur &amp; Tembereng
+                            </span>
+                        </div>
+                        <div id="rank-icon" class="text-5xl">🏅</div>
+                        <div>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">Diberikan kepada:</p>
+                            <h3 id="cert-student-name" class="text-2xl font-extrabold text-slate-800 dark:text-white mt-0.5">Siswa Hebat</h3>
+                            <p id="cert-student-meta" class="text-sm font-bold text-indigo-600 dark:text-indigo-300 mt-1">Kelas 8A • Absen 1</p>
+                        </div>
+                        <div class="flex flex-wrap items-center justify-center gap-4 pt-1">
+                            <div class="bg-white dark:bg-slate-800 rounded-2xl px-5 py-3 border border-slate-200 dark:border-slate-700 shadow-sm">
+                                <p class="text-[11px] font-bold uppercase text-slate-500 dark:text-slate-400">Skor Akhir</p>
+                                <p id="cert-score" class="text-3xl font-extrabold text-indigo-600 dark:text-indigo-400">100</p>
+                            </div>
+                            <div class="bg-white dark:bg-slate-800 rounded-2xl px-5 py-3 border border-slate-200 dark:border-slate-700 shadow-sm">
+                                <p class="text-[11px] font-bold uppercase text-slate-500 dark:text-slate-400">Peringkat (Rank)</p>
+                                <p id="cert-rank-badge" class="text-xl font-extrabold text-amber-600 dark:text-amber-400">Mythical Immortal</p>
+                            </div>
+                        </div>
+                        <p id="cert-message" class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed pt-1"></p>
+                    </div>
+                    <div class="flex justify-center">
+                        <button onclick="resetQuiz()" class="px-6 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-sm transition active:scale-95">
+                            Ulangi Kuis Evaluasi
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 py-4 text-center text-xs text-slate-500 dark:text-slate-400">
+        Laboratorium Juring, Busur &amp; Tembereng Kelas 8 • Belajar Menemukan Konsep Secara Aktif
+    </footer>
+
+    <script>
+        /* =========================================================
+         * DARK MODE / LIGHT MODE & NAVIGASI TAB
+         * ========================================================= */
+        function toggleTheme() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            document.getElementById('theme-icon').textContent = isDark ? '☀️' : '🌙';
+            document.getElementById('theme-label').textContent = isDark ? 'Light Mode' : 'Dark Mode';
+            updateJuringSim();
+            updateBusurSim();
+            updateTemberengSim();
+        }
+
+        function switchTab(tabNum) {
+            for (let i = 1; i <= 4; i++) {
+                const section = document.getElementById(`tab-${i}`);
+                const btn = document.getElementById(`tab-btn-${i}`);
+                if (i === tabNum) {
+                    section.classList.remove('hidden');
+                    btn.className = 'tab-btn flex-1 min-w-[130px] py-2.5 px-3 sm:px-4 rounded-t-xl text-xs sm:text-sm font-bold transition-all bg-slate-50 dark:bg-slate-950 text-indigo-700 dark:text-indigo-300 shadow-sm whitespace-nowrap';
+                } else {
+                    section.classList.add('hidden');
+                    btn.className = 'tab-btn flex-1 min-w-[130px] py-2.5 px-3 sm:px-4 rounded-t-xl text-xs sm:text-sm font-bold transition-all bg-indigo-500/40 dark:bg-slate-800/70 text-white/90 hover:bg-indigo-500/60 dark:hover:bg-slate-700 whitespace-nowrap';
+                }
+            }
+            if (tabNum === 1) updateJuringSim();
+            if (tabNum === 2) updateBusurSim();
+            if (tabNum === 3) updateTemberengSim();
+        }
+
+        // Utilitas format angka Indonesia
+        function fmtID(num) {
+            return num.toFixed(1).replace('.', ',');
+        }
+
+        // Utilitas titik pada lingkaran SVG (0° di kanan, berlawanan arah jarum jam)
+        function polarToCartesian(cx, cy, r, angleDeg) {
+            const rad = (-angleDeg * Math.PI) / 180;
+            return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) };
+        }
+
+        function sectorPath(cx, cy, r, angleDeg) {
+            if (angleDeg >= 360) {
+                return `M ${cx} ${cy - r} A ${r} ${r} 0 1 0 ${cx} ${cy + r} A ${r} ${r} 0 1 0 ${cx} ${cy - r} Z`;
+            }
+            const start = polarToCartesian(cx, cy, r, 0);
+            const end = polarToCartesian(cx, cy, r, angleDeg);
+            const largeArc = angleDeg > 180 ? 1 : 0;
+            return `M ${cx} ${cy} L ${start.x} ${start.y} A ${r} ${r} 0 ${largeArc} 0 ${end.x} ${end.y} Z`;
+        }
+
+        function arcPath(cx, cy, r, angleDeg) {
+            if (angleDeg >= 360) {
+                return `M ${cx} ${cy - r} A ${r} ${r} 0 1 0 ${cx} ${cy + r} A ${r} ${r} 0 1 0 ${cx} ${cy - r}`;
+            }
+            const start = polarToCartesian(cx, cy, r, 0);
+            const end = polarToCartesian(cx, cy, r, angleDeg);
+            const largeArc = angleDeg > 180 ? 1 : 0;
+            return `M ${start.x} ${start.y} A ${r} ${r} 0 ${largeArc} 0 ${end.x} ${end.y}`;
+        }
+
+        /* =========================================================
+         * TAB 1: JURING
+         * ========================================================= */
+        let juringUnlocked = false;
+
+        function updateJuringSim() {
+            const angle = parseInt(document.getElementById('juring-angle').value, 10);
+            const r = parseInt(document.getElementById('juring-radius').value, 10);
+            document.getElementById('juring-angle-val').textContent = `${angle}°`;
+            document.getElementById('juring-radius-val').textContent = `${r} cm`;
+
+            const pi = 22 / 7;
+            const fullArea = pi * r * r;
+            const sectorArea = (angle / 360) * fullArea;
+            document.getElementById('juring-full-area').textContent = `${fmtID(fullArea)} cm²`;
+            if (juringUnlocked) {
+                document.getElementById('juring-result-area').textContent = `${fmtID(sectorArea)} cm²`;
+            }
+
+            const isDark = document.documentElement.classList.contains('dark');
+            const circleFill = isDark ? '#1e293b' : '#ffffff';
+            const strokeCol = isDark ? '#94a3b8' : '#334155';
+            const labelCol = isDark ? '#f8fafc' : '#1e293b';
+
+            const cx = 180, cy = 150, drawR = 52 + ((r - 7) / 21) * 58;
+            const mid = polarToCartesian(cx, cy, 34, angle / 2);
+            const svg = document.getElementById('juring-svg');
+            svg.innerHTML = `
+                <circle cx="${cx}" cy="${cy}" r="${drawR}" fill="${circleFill}" stroke="${strokeCol}" stroke-width="2.5" />
+                <path d="${sectorPath(cx, cy, drawR, angle)}" fill="#6366f1" fill-opacity="0.72" stroke="#4f46e5" stroke-width="2" />
+                <circle cx="${cx}" cy="${cy}" r="4.5" fill="${labelCol}" />
+                <text x="${mid.x}" y="${mid.y + 4}" text-anchor="middle" font-size="12" font-weight="800" fill="#ffffff">${angle}°</text>
+                <text x="${cx + drawR / 2}" y="${cy + 16}" text-anchor="middle" font-size="11" font-weight="700" fill="${labelCol}">r = ${r} cm</text>
+            `;
+        }
+
+        function answerJuring(step, choice) {
+            const fb = document.getElementById(`juring-fb-${step}`);
+            fb.classList.remove('hidden');
+
+            if (step === 1) {
+                if (choice === 'half') {
+                    fb.className = 'text-xs p-2.5 rounded-xl font-medium bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-200';
+                    fb.textContent = 'Benar! 180° / 360° = ½ bagian lingkaran.';
+                    const s2 = document.getElementById('juring-step-2');
+                    s2.classList.remove('opacity-60', 'pointer-events-none', 'bg-slate-100', 'dark:bg-slate-800/50');
+                    s2.classList.add('bg-emerald-50/70', 'dark:bg-emerald-950/40', 'border-emerald-200', 'dark:border-emerald-800');
+                    document.getElementById('juring-step-badge').textContent = 'Langkah 2 / 3';
+                } else {
+                    fb.className = 'text-xs p-2.5 rounded-xl font-medium bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-200';
+                    fb.textContent = 'Petunjuk: Coba geser slider sudut pusat ke 180°, lalu lihat berapa bagian pizza yang berwarna.';
+                }
+            } else if (step === 2) {
+                if (choice === 'quarter') {
+                    fb.className = 'text-xs p-2.5 rounded-xl font-medium bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-200';
+                    fb.textContent = 'Tepat! 90° / 360° = ¼ bagian lingkaran.';
+                    const s3 = document.getElementById('juring-step-3');
+                    s3.classList.remove('opacity-60', 'pointer-events-none', 'bg-slate-100', 'dark:bg-slate-800/50');
+                    s3.classList.add('bg-indigo-50/70', 'dark:bg-indigo-950/40', 'border-indigo-200', 'dark:border-indigo-800');
+                    document.getElementById('juring-step-badge').textContent = 'Langkah 3 / 3';
+                } else {
+                    fb.className = 'text-xs p-2.5 rounded-xl font-medium bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-200';
+                    fb.textContent = 'Petunjuk: 90° adalah setengah dari 180°. Berapa setengah dari ½?';
+                }
+            } else if (step === 3) {
+                if (choice === 'right') {
+                    juringUnlocked = true;
+                    fb.className = 'text-xs p-2.5 rounded-xl font-medium bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-200';
+                    fb.textContent = 'Mantap sekali! Perbandingannya selalu sudut pusat dibagi 360°.';
+                    document.getElementById('juring-unlocked').classList.remove('hidden');
+                    document.getElementById('juring-step-badge').textContent = 'Selesai!';
+                    updateJuringSim();
+                } else {
+                    fb.className = 'text-xs p-2.5 rounded-xl font-medium bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-200';
+                    fb.textContent = 'Petunjuk: Satu putaran penuh lingkaran besarnya 360°, bukan 180°.';
+                }
+            }
+        }
+
+        /* =========================================================
+         * TAB 2: BUSUR LINGKARAN
+         * ========================================================= */
+        let busurUnlocked = false;
+
+        function updateBusurSim() {
+            const angle = parseInt(document.getElementById('busur-angle').value, 10);
+            const r = parseInt(document.getElementById('busur-radius').value, 10);
+            document.getElementById('busur-angle-val').textContent = `${angle}°`;
+            document.getElementById('busur-radius-val').textContent = `${r} cm`;
+
+            const pi = 22 / 7;
+            const fullKel = 2 * pi * r;
+            const arcLen = (angle / 360) * fullKel;
+            document.getElementById('busur-full-kel').textContent = `${fmtID(fullKel)} cm`;
+            if (busurUnlocked) {
+                document.getElementById('busur-result-len').textContent = `${fmtID(arcLen)} cm`;
+            }
+
+            const isDark = document.documentElement.classList.contains('dark');
+            const circleFill = isDark ? '#1e293b' : '#ffffff';
+            const strokeCol = isDark ? '#475569' : '#cbd5e1';
+            const labelCol = isDark ? '#f8fafc' : '#1e293b';
+
+            const cx = 180, cy = 150, drawR = 52 + ((r - 7) / 21) * 58;
+            const pA = polarToCartesian(cx, cy, drawR, 0);
+            const pB = polarToCartesian(cx, cy, drawR, angle);
+            const mid = polarToCartesian(cx, cy, 32, angle / 2);
+
+            document.getElementById('busur-svg').innerHTML = `
+                <circle cx="${cx}" cy="${cy}" r="${drawR}" fill="${circleFill}" stroke="${strokeCol}" stroke-width="2.5" stroke-dasharray="6,4" />
+                <line x1="${cx}" y1="${cy}" x2="${pA.x}" y2="${pA.y}" stroke="#6366f1" stroke-width="2" />
+                <line x1="${cx}" y1="${cy}" x2="${pB.x}" y2="${pB.y}" stroke="#6366f1" stroke-width="2" />
+                <path d="${arcPath(cx, cy, drawR, angle)}" fill="none" stroke="#f59e0b" stroke-width="6.5" stroke-linecap="round" class="arc-glow" />
+                <circle cx="${cx}" cy="${cy}" r="4.5" fill="${labelCol}" />
+                <circle cx="${pA.x}" cy="${pA.y}" r="4" fill="#f59e0b" />
+                <circle cx="${pB.x}" cy="${pB.y}" r="4" fill="#f59e0b" />
+                <text x="${mid.x}" y="${mid.y + 4}" text-anchor="middle" font-size="11" font-weight="800" fill="${labelCol}">${angle}°</text>
+                <text x="${pA.x + 12}" y="${pA.y + 4}" font-size="12" font-weight="800" fill="#f59e0b">A</text>
+                <text x="${pB.x + (pB.x >= cx ? 10 : -14)}" y="${pB.y - 6}" font-size="12" font-weight="800" fill="#f59e0b">B</text>
+            `;
+        }
+
+        function answerBusur(step, choice) {
+            const fb = document.getElementById(`busur-fb-${step}`);
+            fb.classList.remove('hidden');
+
+            if (step === 1) {
+                if (choice === 'panjang') {
+                    fb.className = 'text-xs p-2.5 rounded-xl font-medium bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-200';
+                    fb.textContent = 'Benar! Meskipun melengkung, busur adalah garis tepi sehingga termasuk besaran Panjang (cm).';
+                    const s2 = document.getElementById('busur-step-2');
+                    s2.classList.remove('opacity-60', 'pointer-events-none', 'bg-slate-100', 'dark:bg-slate-800/50');
+                    s2.classList.add('bg-emerald-50/70', 'dark:bg-emerald-950/40', 'border-emerald-200', 'dark:border-emerald-800');
+                    document.getElementById('busur-step-badge').textContent = 'Langkah 2 / 2';
+                } else {
+                    fb.className = 'text-xs p-2.5 rounded-xl font-medium bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-200';
+                    fb.textContent = 'Petunjuk: Garis oranye di tepi lingkaran itu bisa diukur dengan tali/pita meteran. Satuan apa yang dipakai?';
+                }
+            } else if (step === 2) {
+                if (choice === 'keliling') {
+                    busurUnlocked = true;
+                    fb.className = 'text-xs p-2.5 rounded-xl font-medium bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-200';
+                    fb.textContent = 'Tepat sekali! Busur adalah bagian dari keliling lingkaran (2πr).';
+                    document.getElementById('busur-unlocked').classList.remove('hidden');
+                    document.getElementById('busur-step-badge').textContent = 'Selesai!';
+                    updateBusurSim();
+                } else {
+                    fb.className = 'text-xs p-2.5 rounded-xl font-medium bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-200';
+                    fb.textContent = 'Petunjuk: Luas itu untuk daerah di dalam lingkaran. Busur hanya bagian tepi lengkung luarnya!';
+                }
+            }
+        }
+
+        /* =========================================================
+         * TAB 3: TEMBERENG
+         * ========================================================= */
+        let tmbMode = 'juring';
+        let tmbAngle = 90;
+        let tmbUnlocked = false;
+
+        function setTemberengMode(mode) {
+            tmbMode = mode;
+            const modes = [
+                { id: 'juring', active: 'bg-indigo-600 text-white border-indigo-600 shadow-sm' },
+                { id: 'segitiga', active: 'bg-amber-500 text-white border-amber-500 shadow-sm' },
+                { id: 'tembereng', active: 'bg-emerald-600 text-white border-emerald-600 shadow-sm' }
+            ];
+            modes.forEach(m => {
+                const btn = document.getElementById(`tmb-mode-${m.id}`);
+                if (m.id === mode) {
+                    btn.className = `py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold border-2 transition ${m.active}`;
+                } else {
+                    btn.className = 'py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold border-2 transition bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700';
+                }
+            });
+            updateTemberengSim();
+        }
+
+        function setTemberengAngle(ang) {
+            tmbAngle = ang;
+            document.getElementById('tmb-angle-val').textContent = `${ang}°`;
+            [60, 90, 120].forEach(a => {
+                const btn = document.getElementById(`tmb-ang-${a}`);
+                if (a === ang) {
+                    btn.className = 'py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white border border-indigo-600 transition';
+                } else {
+                    btn.className = 'py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 transition';
+                }
+            });
+            updateTemberengSim();
+        }
+
+        function updateTemberengSim() {
+            const r = parseInt(document.getElementById('tmb-radius').value, 10);
+            document.getElementById('tmb-radius-val').textContent = `${r} cm`;
+
+            const pi = 22 / 7;
+            const lJuring = (tmbAngle / 360) * pi * r * r;
+            const lTri = 0.5 * r * r * Math.sin((tmbAngle * Math.PI) / 180);
+            const lTmb = lJuring - lTri;
+
+            if (tmbUnlocked) {
+                document.getElementById('tmb-calc-ang').textContent = `${tmbAngle}°`;
+                document.getElementById('tmb-calc-r').textContent = r;
+                document.getElementById('tmb-calc-juring').textContent = `${fmtID(lJuring)} cm²`;
+                document.getElementById('tmb-calc-tri').textContent = `${fmtID(lTri)} cm²`;
+                document.getElementById('tmb-calc-res').textContent = `${fmtID(lTmb)} cm²`;
+                document.getElementById('tmb-tip-90').style.display = tmbAngle === 90 ? 'block' : 'none';
+            }
+
+            const isDark = document.documentElement.classList.contains('dark');
+            const circleFill = isDark ? '#1e293b' : '#ffffff';
+            const strokeCol = isDark ? '#94a3b8' : '#334155';
+            const labelCol = isDark ? '#f8fafc' : '#1e293b';
+
+            const cx = 180, cy = 155, drawR = 62 + ((r - 7) / 21) * 48;
+            const startAng = 90 - tmbAngle / 2;
+            const endAng = 90 + tmbAngle / 2;
+            const pA = polarToCartesian(cx, cy, drawR, startAng);
+            const pB = polarToCartesian(cx, cy, drawR, endAng);
+
+            const juringD = `M ${cx} ${cy} L ${pA.x} ${pA.y} A ${drawR} ${drawR} 0 0 0 ${pB.x} ${pB.y} Z`;
+            const triD = `M ${cx} ${cy} L ${pA.x} ${pA.y} L ${pB.x} ${pB.y} Z`;
+            const segD = `M ${pA.x} ${pA.y} A ${drawR} ${drawR} 0 0 0 ${pB.x} ${pB.y} Z`;
+
+            let overlay = '';
+            if (tmbMode === 'juring') {
+                overlay = `<path d="${juringD}" fill="#6366f1" fill-opacity="0.72" stroke="#4f46e5" stroke-width="2" />`;
+            } else if (tmbMode === 'segitiga') {
+                overlay = `
+                    <path d="${juringD}" fill="#6366f1" fill-opacity="0.18" stroke="#6366f1" stroke-width="1.5" stroke-dasharray="4,3" />
+                    <path d="${triD}" fill="#f59e0b" fill-opacity="0.82" stroke="#d97706" stroke-width="2" />
+                `;
+            } else {
+                overlay = `
+                    <path d="${triD}" fill="#f59e0b" fill-opacity="0.18" stroke="#d97706" stroke-width="1.5" stroke-dasharray="4,3" />
+                    <path d="${segD}" fill="#10b981" fill-opacity="0.88" stroke="#059669" stroke-width="2.5" />
+                `;
+            }
+
+            document.getElementById('tembereng-svg').innerHTML = `
+                <circle cx="${cx}" cy="${cy}" r="${drawR}" fill="${circleFill}" stroke="${strokeCol}" stroke-width="2.5" />
+                ${overlay}
+                <line x1="${pA.x}" y1="${pA.y}" x2="${pB.x}" y2="${pB.y}" stroke="#059669" stroke-width="2.5" />
+                <circle cx="${cx}" cy="${cy}" r="4.5" fill="${labelCol}" />
+                <text x="${cx}" y="${cy + 18}" text-anchor="middle" font-size="12" font-weight="800" fill="${labelCol}">O (${tmbAngle}°)</text>
+                <text x="${pA.x + 12}" y="${pA.y - 4}" font-size="12" font-weight="800" fill="${labelCol}">A</text>
+                <text x="${pB.x - 16}" y="${pB.y - 4}" font-size="12" font-weight="800" fill="${labelCol}">B</text>
+            `;
+        }
+
+        function answerTembereng(choice) {
+            const fb = document.getElementById('tmb-fb');
+            fb.classList.remove('hidden');
+            if (choice === 'sub') {
+                tmbUnlocked = true;
+                fb.className = 'text-xs p-2.5 rounded-xl font-medium bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-200';
+                fb.textContent = 'Benar! Untuk menyisakan daerah tembereng, kita mengurangkan segitiga dari juring penuh.';
+                document.getElementById('tmb-unlocked').classList.remove('hidden');
+                document.getElementById('tmb-step-badge').textContent = 'Selesai!';
+                setTemberengMode('tembereng');
+            } else {
+                fb.className = 'text-xs p-2.5 rounded-xl font-medium bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-200';
+                fb.textContent = 'Petunjuk: Bandingkan tombol "1. Juring Penuh" dan "3. Tembereng". Bagian mana yang dibuang?';
+            }
+        }
+
+        /* =========================================================
+         * TAB 4: KUIS EVALUASI & SISTEM PERINGKAT (STANDAR A)
+         * ========================================================= */
+        const quizQuestions = [
+            {
+                cat: 'Juring',
+                q: 'Jika sudut pusat suatu juring adalah 90°, berapa bagiankah juring itu dari lingkaran penuh?',
+                options: ['½ bagian', '⅓ bagian', '¼ bagian', '⅙ bagian'],
+                ans: 2,
+                exp: '90° ÷ 360° = ¼ bagian dari lingkaran penuh.'
+            },
+            {
+                cat: 'Juring',
+                q: 'Manakah rumus yang tepat untuk menghitung Luas Juring?',
+                options: ['(θ / 360°) × 2πr', '(θ / 360°) × πr²', '(θ / 180°) × πr²', 'πr² − θ'],
+                ans: 1,
+                exp: 'Luas juring adalah perbandingan sudut pusat terhadap 360° dikalikan luas lingkaran penuh (πr²).'
+            },
+            {
+                cat: 'Juring',
+                q: 'Sebuah juring memiliki r = 7 cm (π = 22/7) dan sudut pusat 90°. Berapakah luasnya?',
+                options: ['38,5 cm²', '77 cm²', '154 cm²', '11 cm²'],
+                ans: 0,
+                exp: 'Luas lingkaran = 22/7 × 7 × 7 = 154 cm². Karena 90° = ¼ lingkaran, luas juring = ¼ × 154 = 38,5 cm².'
+            },
+            {
+                cat: 'Busur',
+                q: 'Panjang busur lingkaran termasuk ke dalam besaran...',
+                options: ['Luas (cm²)', 'Panjang (cm)', 'Sudut (°)', 'Volume (cm³)'],
+                ans: 1,
+                exp: 'Busur adalah bagian dari tepi lengkung lingkaran sehingga diukur sebagai panjang (cm).'
+            },
+            {
+                cat: 'Busur',
+                q: 'Manakah rumus yang tepat untuk menghitung Panjang Busur?',
+                options: ['(θ / 360°) × πr²', '(θ / 360°) × 2πr', '2πr − θ', '(360° / θ) × 2πr'],
+                ans: 1,
+                exp: 'Panjang busur adalah (θ / 360°) dikalikan keliling lingkaran penuh (2πr).'
+            },
+            {
+                cat: 'Busur',
+                q: 'Sebuah busur berada pada lingkaran dengan keliling penuh 88 cm dan sudut pusat 180°. Berapa panjang busur tersebut?',
+                options: ['22 cm', '44 cm', '66 cm', '88 cm'],
+                ans: 1,
+                exp: 'Karena 180° = ½ lingkaran, panjang busur = ½ × 88 = 44 cm.'
+            },
+            {
+                cat: 'Tembereng',
+                q: 'Tembereng adalah daerah di dalam lingkaran yang dibatasi oleh...',
+                options: ['Dua jari-jari dan satu busur', 'Satu tali busur dan satu busur', 'Dua tali busur dan satu apotema', 'Diameter dan titik pusat'],
+                ans: 1,
+                exp: 'Tembereng selalu dibatasi oleh satu tali busur (garis lurus) dan satu busur (garis lengkung).'
+            },
+            {
+                cat: 'Tembereng',
+                q: 'Bagaimana hubungan yang benar untuk mencari Luas Tembereng?',
+                options: ['Luas Juring + Luas Segitiga', 'Luas Juring − Luas Segitiga', 'Luas Segitiga − Luas Juring', 'Panjang Busur × Tali Busur'],
+                ans: 1,
+                exp: 'Luas tembereng diperoleh dengan mengurangkan luas segitiga di dalam juring dari luas juring penuhnya.'
+            },
+            {
+                cat: 'Tembereng',
+                q: 'Pada sudut pusat 90° dan jari-jari r = 14 cm, luas juring adalah 154 cm² dan luas segitiga siku-siku adalah 98 cm². Berapakah luas temberengnya?',
+                options: ['252 cm²', '56 cm²', '44 cm²', '154 cm²'],
+                ans: 1,
+                exp: 'Luas tembereng = 154 cm² − 98 cm² = 56 cm².'
+            },
+            {
+                cat: 'Konsep Campuran',
+                q: 'Jika sudut pusat suatu lingkaran diperbesar 2 kali lipat (dari 60° menjadi 120°) dengan jari-jari tetap, maka luas juring dan panjang busurnya akan menjadi...',
+                options: ['Tetap sama', 'Setengah kali semula', '2 kali lipat semula', '4 kali lipat semula'],
+                ans: 2,
+                exp: 'Baik luas juring maupun panjang busur berbanding lurus dengan besar sudut pusatnya (θ).'
+            }
+        ];
+
+        let currentQIdx = 0;
+        let correctCount = 0;
+        let answeredCurrent = false;
+        let studentName = 'Siswa Hebat';
+        let studentClass = '8A';
+        let studentAbsen = '1';
+
+        // Mengisi dropdown nomor absen 1–40
+        function populateAbsenOptions() {
+            const sel = document.getElementById('student-absen-input');
+            if (!sel) return;
+            sel.innerHTML = '';
+            for (let i = 1; i <= 40; i++) {
+                const opt = document.createElement('option');
+                opt.value = String(i);
+                opt.textContent = String(i);
+                sel.appendChild(opt);
+            }
+        }
+
+        function startQuiz() {
+            studentName = document.getElementById('student-name-input').value.trim() || 'Siswa Hebat';
+            studentClass = document.getElementById('student-class-input').value || '8A';
+            studentAbsen = document.getElementById('student-absen-input').value || '1';
+            currentQIdx = 0;
+            correctCount = 0;
+            document.getElementById('quiz-start-screen').classList.add('hidden');
+            document.getElementById('quiz-result-screen').classList.add('hidden');
+            document.getElementById('quiz-question-screen').classList.remove('hidden');
+            renderQuizQuestion();
+        }
+
+        function renderQuizQuestion() {
+            answeredCurrent = false;
+            const q = quizQuestions[currentQIdx];
+            const total = quizQuestions.length;
+            document.getElementById('quiz-progress-text').textContent = `Soal ${currentQIdx + 1} dari ${total}`;
+            document.getElementById('quiz-live-score').textContent = `Benar: ${correctCount}`;
+            document.getElementById('quiz-progress-bar').style.width = `${((currentQIdx + 1) / total) * 100}%`;
+            document.getElementById('quiz-category-badge').textContent = q.cat;
+            document.getElementById('quiz-question-text').textContent = q.q;
+            document.getElementById('quiz-feedback').classList.add('hidden');
+            document.getElementById('quiz-next-btn').classList.add('hidden');
+
+            const optContainer = document.getElementById('quiz-options');
+            optContainer.innerHTML = '';
+            const letters = ['A', 'B', 'C', 'D'];
+            q.options.forEach((opt, i) => {
+                const btn = document.createElement('button');
+                btn.id = `q-opt-${i}`;
+                btn.className = 'text-left px-4 py-3 rounded-2xl bg-slate-50 dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 hover:border-indigo-400 dark:hover:border-indigo-500 text-sm font-semibold text-slate-700 dark:text-slate-200 transition flex items-center gap-3';
+                btn.innerHTML = `<span class="w-7 h-7 shrink-0 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-xs font-extrabold text-indigo-600 dark:text-indigo-400">${letters[i]}</span><span>${opt}</span>`;
+                btn.onclick = () => selectQuizOption(i);
+                optContainer.appendChild(btn);
+            });
+        }
+
+        function selectQuizOption(selectedIdx) {
+            if (answeredCurrent) return;
+            answeredCurrent = true;
+            const q = quizQuestions[currentQIdx];
+            const fb = document.getElementById('quiz-feedback');
+            fb.classList.remove('hidden');
+
+            for (let i = 0; i < q.options.length; i++) {
+                const btn = document.getElementById(`q-opt-${i}`);
+                btn.classList.add('pointer-events-none');
+                if (i === q.ans) {
+                    btn.className = 'text-left px-4 py-3 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 border-2 border-emerald-500 text-sm font-bold text-emerald-800 dark:text-emerald-200 flex items-center gap-3';
+                } else if (i === selectedIdx) {
+                    btn.className = 'text-left px-4 py-3 rounded-2xl bg-rose-50 dark:bg-rose-950/60 border-2 border-rose-500 text-sm font-semibold text-rose-800 dark:text-rose-200 flex items-center gap-3';
+                }
+            }
+
+            if (selectedIdx === q.ans) {
+                correctCount++;
+                document.getElementById('quiz-live-score').textContent = `Benar: ${correctCount}`;
+                fb.className = 'rounded-2xl p-4 text-xs sm:text-sm font-medium leading-relaxed bg-emerald-50 dark:bg-emerald-950/50 text-emerald-900 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800';
+                fb.innerHTML = `✅ <strong>Benar!</strong> ${q.exp}`;
+            } else {
+                fb.className = 'rounded-2xl p-4 text-xs sm:text-sm font-medium leading-relaxed bg-rose-50 dark:bg-rose-950/50 text-rose-900 dark:text-rose-200 border border-rose-200 dark:border-rose-800';
+                fb.innerHTML = `❌ <strong>Belum tepat.</strong> ${q.exp}`;
+            }
+
+            const nextBtn = document.getElementById('quiz-next-btn');
+            nextBtn.textContent = currentQIdx === quizQuestions.length - 1 ? 'Lihat Peringkat & Sertifikat 🏆' : 'Soal Berikutnya →';
+            nextBtn.classList.remove('hidden');
+        }
+
+        function nextQuizQuestion() {
+            if (currentQIdx < quizQuestions.length - 1) {
+                currentQIdx++;
+                renderQuizQuestion();
+            } else {
+                showQuizResult();
+            }
+        }
+
+        // Tangga Peringkat Standar A (persentase 0–100)
+        function getRankInfo(score) {
+            if (score === 100) return { name: 'Mythical Immortal', icon: '👑', color: 'text-rose-600 dark:text-rose-400', msg: 'Sempurna! Penguasaanmu tentang Juring, Busur, dan Tembereng benar-benar tanpa cela!' };
+            if (score >= 90) return { name: 'Mythical Glory', icon: '🌟', color: 'text-fuchsia-600 dark:text-fuchsia-400', msg: 'Luar biasa! Hanya selangkah lagi menuju kesempurnaan mutlak.' };
+            if (score >= 80) return { name: 'Mythic', icon: '🏆', color: 'text-amber-600 dark:text-amber-400', msg: 'Selamat! Kamu berhasil menembus peringkat Mythic!' };
+            if (score >= 70) return { name: 'Legend', icon: '⚡', color: 'text-purple-600 dark:text-purple-400', msg: 'Keren sekali! Coba sedikit lagi untuk menembus Mythic.' };
+            if (score >= 50) return { name: 'Epic', icon: '🎯', color: 'text-emerald-600 dark:text-emerald-400', msg: 'Cukup baik! Ulangi simulasi di Tab 1–3 agar makin paham.' };
+            if (score >= 20) return { name: 'Elite', icon: '⚔️', color: 'text-blue-600 dark:text-blue-400', msg: 'Terus semangat berlatih! Kamu pasti bisa naik peringkat.' };
+            return { name: 'Warrior', icon: '🔰', color: 'text-slate-600 dark:text-slate-300', msg: 'Jangan menyerah! Pelajari kembali panduan di Tab 1–3 lalu coba ulangi kuisnya.' };
+        }
+
+        function showQuizResult() {
+            const score = Math.round((correctCount / quizQuestions.length) * 100);
+            const rank = getRankInfo(score);
+
+            document.getElementById('quiz-question-screen').classList.add('hidden');
+            document.getElementById('quiz-result-screen').classList.remove('hidden');
+
+            document.getElementById('cert-student-name').textContent = studentName;
+            document.getElementById('cert-student-meta').textContent = `Kelas ${studentClass} • Absen ${studentAbsen}`;
+            document.getElementById('cert-score').textContent = score;
+            document.getElementById('rank-icon').textContent = rank.icon;
+
+            const rankBadge = document.getElementById('cert-rank-badge');
+            rankBadge.textContent = rank.name;
+            rankBadge.className = `text-xl font-extrabold ${rank.color}`;
+            document.getElementById('cert-message').textContent = rank.msg;
+
+            if (score >= 80) launchConfetti();
+        }
+
+        function resetQuiz() {
+            document.getElementById('quiz-result-screen').classList.add('hidden');
+            document.getElementById('quiz-start-screen').classList.remove('hidden');
+        }
+
+        function launchConfetti() {
+            const canvas = document.getElementById('confetti-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            canvas.classList.remove('hidden');
+
+            const colors = ['#6366f1', '#10b981', '#f59e0b', '#ec4899', '#3b82f6', '#a855f7'];
+            const pieces = Array.from({ length: 110 }, () => ({
+                x: Math.random() * canvas.width,
+                y: Math.random() * -canvas.height,
+                w: Math.random() * 8 + 5,
+                h: Math.random() * 10 + 5,
+                color: colors[Math.floor(Math.random() * colors.length)],
+                vy: Math.random() * 3 + 2.5,
+                vx: Math.random() * 2 - 1,
+                rot: Math.random() * Math.PI * 2,
+                vr: Math.random() * 0.1 - 0.05
+            }));
+
+            let frame = 0;
+            function draw() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                pieces.forEach(p => {
+                    p.y += p.vy;
+                    p.x += p.vx;
+                    p.rot += p.vr;
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate(p.rot);
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                    ctx.restore();
+                });
+                frame++;
+                if (frame < 210) {
+                    requestAnimationFrame(draw);
+                } else {
+                    canvas.classList.add('hidden');
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                }
+            }
+            requestAnimationFrame(draw);
+        }
+
+        window.onload = function () {
+            populateAbsenOptions();
+            updateJuringSim();
+            updateBusurSim();
+            updateTemberengSim();
+        };
+    </script>
+</body>
+</html>

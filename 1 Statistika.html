@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="id" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lab Statistika #1: Populasi, Sampel &amp; Penyajian Data</title>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+
+    .tab-content {
+      animation: fadeIn 0.28s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.92); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .animate-pop-in {
+      animation: popIn 0.35s ease-out forwards;
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 50;
+    }
+
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #raport-standar-b,
+      #raport-standar-b * {
+        visibility: visible;
+      }
+      #raport-standar-b {
+        position: fixed;
+        inset: 0;
+        margin: auto;
+        width: 90%;
+        height: fit-content;
+        box-shadow: none !important;
+        border: 3px solid #2563eb !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 min-h-screen flex flex-col">
+
+  <!-- Canvas Konfeti -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- HEADER STICKY BERGRADIEN BIRU-INDIGO — JUDUL TAMPIL PENUH TANPA TRUNCATE -->
+  <header class="sticky top-0 z-40 bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 text-white shadow-lg no-print">
+    <div class="max-w-6xl mx-auto px-4 py-3.5 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-white/15 backdrop-blur flex items-center justify-center shrink-0 border border-white/20">
+          <!-- Ikon Diagram Batang Inline SVG -->
+          <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="12" width="4" height="8" rx="1"></rect>
+            <rect x="10" y="6" width="4" height="14" rx="1"></rect>
+            <rect x="17" y="9" width="4" height="11" rx="1"></rect>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-xl font-extrabold tracking-tight whitespace-normal break-words leading-snug">
+            Lab Statistika #1: Populasi, Sampel &amp; Penyajian Data
+          </h1>
+          <p class="text-xs sm:text-sm text-blue-100 font-medium leading-snug">
+            BAB 10 &bull; Matematika Kelas VIII
+          </p>
+        </div>
+      </div>
+
+      <!-- Tombol Toggle Dark/Light Mode -->
+      <button id="theme-toggle" type="button" aria-label="Ganti Tema"
+        class="p-2.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 transition flex items-center gap-2 shrink-0 cursor-pointer">
+        <svg id="icon-sun" class="w-5 h-5 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="5"></circle>
+          <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path>
+        </svg>
+        <svg id="icon-moon" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+        <span id="theme-label" class="hidden sm:inline text-xs font-semibold">Dark</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="max-w-6xl w-full mx-auto px-4 py-6 flex-1 space-y-5">
+
+    <!-- NAVIGASI 4 TAB UTAMA -->
+    <nav class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 no-print" role="tablist">
+      <button type="button" data-tab="tab1" class="tab-btn p-3 rounded-xl text-left border transition shadow-sm bg-blue-600 text-white border-blue-600 cursor-pointer">
+        <span class="block text-[11px] font-semibold opacity-85 uppercase tracking-wider">Tab 1</span>
+        <span class="block font-bold text-sm leading-tight mt-0.5">Populasi &amp; Sampel</span>
+      </button>
+      <button type="button" data-tab="tab2" class="tab-btn p-3 rounded-xl text-left border transition bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-800 hover:border-blue-400 cursor-pointer">
+        <span class="block text-[11px] font-semibold text-blue-600 dark:text-blue-400 uppercase tracking-wider">Tab 2</span>
+        <span class="block font-bold text-sm leading-tight mt-0.5">Tabel &amp; Piktogram</span>
+      </button>
+      <button type="button" data-tab="tab3" class="tab-btn p-3 rounded-xl text-left border transition bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-800 hover:border-blue-400 cursor-pointer">
+        <span class="block text-[11px] font-semibold text-blue-600 dark:text-blue-400 uppercase tracking-wider">Tab 3</span>
+        <span class="block font-bold text-sm leading-tight mt-0.5">Diagram Batang, Garis &amp; Lingkaran</span>
+      </button>
+      <button type="button" data-tab="tab4" class="tab-btn p-3 rounded-xl text-left border transition bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-800 hover:border-blue-400 cursor-pointer">
+        <span class="block text-[11px] font-semibold text-blue-600 dark:text-blue-400 uppercase tracking-wider">Tab 4</span>
+        <span class="block font-bold text-sm leading-tight mt-0.5">Ringkasan &amp; Uji Peringkat</span>
+      </button>
+    </nav>
+
+    <!-- ===================================================== -->
+    <!-- TAB 1: POPULASI & SAMPEL                              -->
+    <!-- ===================================================== -->
+    <section id="tab1" class="tab-content space-y-6">
+      <!-- Kartu Konsep -->
+      <div class="grid md:grid-cols-2 gap-4">
+        <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-2">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300 text-xs font-extrabold">
+            POPULASI
+          </div>
+          <h2 class="text-lg font-bold">Seluruh Objek yang Diteliti</h2>
+          <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+            Populasi adalah <strong>keseluruhan objek, individu, atau data</strong> yang menjadi sasaran pengamatan dalam suatu penelitian. Contoh: seluruh 360 siswa kelas VIII di suatu SMP.
+          </p>
+        </div>
+
+        <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-2">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 text-xs font-extrabold">
+            SAMPEL
+          </div>
+          <h2 class="text-lg font-bold">Bagian yang Mewakili Populasi</h2>
+          <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+            Sampel adalah <strong>sebagian kecil dari populasi</strong> yang dipilih untuk diamati. Sampel yang baik harus <strong>representatif</strong> (mewakili seluruh ciri populasi), biasanya dipilih secara <strong>acak (random)</strong>.
+          </p>
+        </div>
+      </div>
+
+      <!-- Simulasi Interaktif Memilih Sampel Representatif -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="font-bold text-base sm:text-lg">Simulasi: Memilih Sampel Representatif</h2>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+              Populasi berjumlah <strong>40 siswa</strong> terdiri dari 2 kelompok warna (20 Biru / Laki-laki &amp; 20 Merah Muda / Perempuan = <strong>50% : 50%</strong>). Bandingkan hasil sampel acak dan sampel bias!
+            </p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-2.5">
+          <button id="btn-sample-random" type="button" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-blue-600 hover:bg-blue-700 text-white transition shadow-sm cursor-pointer">
+            Ambil 10 Sampel Acak (Representatif)
+          </button>
+          <button id="btn-sample-bias" type="button" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-rose-600 hover:bg-rose-700 text-white transition shadow-sm cursor-pointer">
+            Ambil 10 Sampel Bias (Hanya Sisi Kiri)
+          </button>
+          <button id="btn-sample-reset" type="button" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold border border-slate-300 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer">
+            Reset
+          </button>
+        </div>
+
+        <!-- Grid 40 Titik Populasi -->
+        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold">
+            <div class="flex items-center gap-4">
+              <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-blue-500"></span> Kelompok A (20)</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-pink-500"></span> Kelompok B (20)</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full ring-2 ring-amber-400 bg-transparent"></span> Terpilih sebagai Sampel</span>
+            </div>
+            <span id="sample-status" class="px-2.5 py-0.5 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Belum ada sampel dipilih</span>
+          </div>
+          <div id="pop-grid" class="grid grid-cols-8 sm:grid-cols-10 gap-2.5 py-2 justify-items-center"></div>
+        </div>
+
+        <div id="sample-analysis" class="p-4 rounded-xl bg-blue-50/70 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-900 text-xs sm:text-sm text-blue-900 dark:text-blue-200 leading-relaxed">
+          Klik salah satu tombol di atas untuk melihat perbandingan komposisi sampel terhadap populasi (50% Kelompok A : 50% Kelompok B).
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- TAB 2: TABEL & PIKTOGRAM (MURNI SIMBOL BUKU)          -->
+    <!-- ===================================================== -->
+    <section id="tab2" class="tab-content hidden space-y-6">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="font-bold text-base sm:text-lg">Tabel Frekuensi &amp; Piktogram (Diagram Gambar)</h2>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+              Piktogram menyajikan data menggunakan simbol gambar yang sama dan <strong>tanpa angka di dalam simbol</strong>. Gunakan legenda di bawah untuk membacanya!
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" data-picto="perpustakaan" class="picto-preset px-3.5 py-2 rounded-xl text-xs font-bold bg-blue-600 text-white border border-blue-600 transition cursor-pointer">
+              Kunjungan Perpustakaan
+            </button>
+            <button type="button" data-picto="penjualan" class="picto-preset px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:border-blue-400 transition cursor-pointer">
+              Penjualan Buku Koperasi
+            </button>
+          </div>
+        </div>
+
+        <!-- LEGENDA WAJIB JELAS -->
+        <div class="flex flex-wrap items-center gap-6 p-4 rounded-xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800">
+          <span class="text-xs sm:text-sm font-extrabold text-amber-800 dark:text-amber-300 uppercase tracking-wider">Legenda Piktogram:</span>
+          <div class="flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100">
+            <span id="legend-full-book" class="inline-flex"></span>
+            <span>= 10 buku</span>
+          </div>
+          <div class="flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100">
+            <span id="legend-half-book" class="inline-flex"></span>
+            <span>= 5 buku</span>
+          </div>
+        </div>
+
+        <div class="grid lg:grid-cols-12 gap-5 items-start">
+          <!-- Pengaturan Data (Tabel Frekuensi) -->
+          <div class="lg:col-span-5 overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800">
+            <table class="w-full text-left text-xs sm:text-sm border-collapse">
+              <thead>
+                <tr class="bg-blue-50 dark:bg-blue-950/60 text-blue-800 dark:text-blue-200">
+                  <th class="p-3 px-4 font-bold">Hari</th>
+                  <th class="p-3 px-4 font-bold text-center">Jumlah Buku (kelipatan 5)</th>
+                </tr>
+              </thead>
+              <tbody id="picto-controls" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
+            </table>
+          </div>
+
+          <!-- Tampilan Piktogram Murni Simbol Buku -->
+          <div class="lg:col-span-7 overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800">
+            <table class="w-full min-w-[380px] text-left text-xs sm:text-sm border-collapse">
+              <thead>
+                <tr class="bg-indigo-50 dark:bg-indigo-950/60 text-indigo-800 dark:text-indigo-200">
+                  <th class="p-3 px-4 font-bold w-24">Hari</th>
+                  <th class="p-3 px-4 font-bold">Piktogram (Murni Simbol Buku)</th>
+                </tr>
+              </thead>
+              <tbody id="picto-body" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- TAB 3: DIAGRAM BATANG, GARIS & LINGKARAN              -->
+    <!-- ===================================================== -->
+    <section id="tab3" class="tab-content hidden space-y-6">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="font-bold text-base sm:text-lg">Diagram Batang, Garis &amp; Lingkaran Interaktif</h2>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+              Ubah nilai pada tabel di bawah ini untuk melihat perubahan ketiga jenis diagram secara langsung!
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" data-dtype="batang" class="diag-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-blue-600 text-white border border-blue-600 transition cursor-pointer">
+              Diagram Batang
+            </button>
+            <button type="button" data-dtype="garis" class="diag-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:border-blue-400 transition cursor-pointer">
+              Diagram Garis
+            </button>
+            <button type="button" data-dtype="lingkaran" class="diag-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:border-blue-400 transition cursor-pointer">
+              Diagram Lingkaran
+            </button>
+          </div>
+        </div>
+
+        <div class="grid lg:grid-cols-12 gap-5 items-start">
+          <!-- Input Data -->
+          <div class="lg:col-span-4 space-y-3">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">Data Ekstrakurikuler (Jumlah Siswa)</h3>
+            <div id="diag-inputs" class="space-y-2.5"></div>
+            <div class="p-3 rounded-xl bg-blue-50/70 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-900 text-xs font-bold flex justify-between">
+              <span>Total Siswa (&Sigma;f)</span>
+              <span id="diag-total" class="font-mono text-blue-700 dark:text-blue-300">100</span>
+            </div>
+          </div>
+
+          <!-- Area Visualisasi SVG -->
+          <div class="lg:col-span-8 p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-3">
+            <div id="diag-title" class="text-center font-bold text-sm text-slate-700 dark:text-slate-200">
+              Diagram Batang: Minat Ekstrakurikuler Kelas VIII
+            </div>
+            <div class="w-full flex justify-center">
+              <svg id="diag-svg" viewBox="0 0 560 300" class="w-full max-w-[560px] h-auto"></svg>
+            </div>
+            <div id="diag-legend" class="flex flex-wrap justify-center gap-3 text-xs font-semibold"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- TAB 4: RINGKASAN & UJI PERINGKAT (RAPORT STANDAR B)   -->
+    <!-- ===================================================== -->
+    <section id="tab4" class="tab-content hidden space-y-6">
+      <!-- Ringkasan Penyajian Data -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 space-y-4">
+        <h2 class="font-bold text-lg">Ringkasan Penyajian Data</h2>
+        <div class="overflow-x-auto">
+          <table class="w-full min-w-[620px] text-left text-xs sm:text-sm border-collapse">
+            <thead>
+              <tr class="bg-blue-50 dark:bg-blue-950/60 text-blue-800 dark:text-blue-200">
+                <th class="p-3 px-4 rounded-tl-xl font-bold whitespace-nowrap">Bentuk Penyajian</th>
+                <th class="p-3 px-4 font-bold whitespace-nowrap">Ciri Utama</th>
+                <th class="p-3 px-4 rounded-tr-xl font-bold whitespace-nowrap">Cocok Digunakan Untuk</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+              <tr>
+                <td class="p-3 px-4 font-semibold whitespace-nowrap text-blue-700 dark:text-blue-400">Tabel Frekuensi</td>
+                <td class="p-3 px-4 whitespace-nowrap">Baris dan kolom berisi nilai &amp; banyak kemunculan.</td>
+                <td class="p-3 px-4 whitespace-nowrap">Merapikan data mentah secara terstruktur</td>
+              </tr>
+              <tr>
+                <td class="p-3 px-4 font-semibold whitespace-nowrap text-amber-700 dark:text-amber-400">Piktogram</td>
+                <td class="p-3 px-4 whitespace-nowrap">Simbol/gambar seragam dilengkapi legenda.</td>
+                <td class="p-3 px-4 whitespace-nowrap">Data sederhana kelipatan tertentu agar menarik</td>
+              </tr>
+              <tr>
+                <td class="p-3 px-4 font-semibold whitespace-nowrap text-indigo-700 dark:text-indigo-400">Diagram Batang</td>
+                <td class="p-3 px-4 whitespace-nowrap">Tinggi batang mewakili besar frekuensi.</td>
+                <td class="p-3 px-4 whitespace-nowrap">Membandingkan beberapa kategori data</td>
+              </tr>
+              <tr>
+                <td class="p-3 px-4 font-semibold whitespace-nowrap text-emerald-700 dark:text-emerald-400">Diagram Garis</td>
+                <td class="p-3 px-4 whitespace-nowrap">Titik-titik yang dihubungkan garis lurus.</td>
+                <td class="p-3 px-4 whitespace-nowrap">Melihat tren perubahan dari waktu ke waktu</td>
+              </tr>
+              <tr>
+                <td class="p-3 px-4 font-semibold whitespace-nowrap text-rose-700 dark:text-rose-400">Diagram Lingkaran</td>
+                <td class="p-3 px-4 whitespace-nowrap">Juring dalam 100% atau 360&deg;.</td>
+                <td class="p-3 px-4 whitespace-nowrap">Perbandingan tiap bagian terhadap keseluruhan</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Area Kuis Evaluasi Interaktif & Uji Peringkat (RAPORT STANDAR B - 3 Layar Terpisah) -->
+      <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-8 shadow-sm border border-slate-200 dark:border-slate-800">
+        
+        <!-- 1. Layar Mulai Kuis -->
+        <div id="quiz-start-screen" class="max-w-xl mx-auto text-center space-y-5 py-4">
+          <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 text-white flex items-center justify-center text-3xl shadow-md">
+            🏆
+          </div>
+          <div class="space-y-1.5">
+            <span class="inline-block px-3 py-1 rounded-full bg-blue-50 dark:bg-blue-950/70 text-blue-700 dark:text-blue-300 text-xs font-bold uppercase tracking-wider">Lab Statistika #1</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-800 dark:text-white">Uji Peringkat Statistika</h2>
+            <p class="text-sm text-slate-600 dark:text-slate-300">
+              Isi identitasmu lalu jawab <strong>10 soal evaluasi</strong> (populasi, sampel, piktogram, dan diagram) untuk mendapatkan raport pencapaianmu!
+            </p>
+          </div>
+          <!-- Form Identitas Standar B: Nama, Kelas 8A-8J, Absen 1-40 -->
+          <div class="text-left space-y-3 bg-slate-50 dark:bg-slate-800/50 p-4 rounded-2xl border border-slate-200 dark:border-slate-700">
+            <div class="space-y-1.5">
+              <label for="student-name-input" class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">Nama Lengkap Siswa</label>
+              <input id="student-name-input" type="text" placeholder="Contoh: Raka Pratama" class="w-full px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 focus:border-blue-500 outline-none text-sm font-semibold text-slate-800 dark:text-white">
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div class="space-y-1.5">
+                <label for="student-class-input" class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">Kelas</label>
+                <select id="student-class-input" class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 focus:border-blue-500 outline-none text-sm font-semibold text-slate-800 dark:text-white">
+                  <option value="8A">8A</option>
+                  <option value="8B">8B</option>
+                  <option value="8C">8C</option>
+                  <option value="8D">8D</option>
+                  <option value="8E">8E</option>
+                  <option value="8F">8F</option>
+                  <option value="8G">8G</option>
+                  <option value="8H">8H</option>
+                  <option value="8I">8I</option>
+                  <option value="8J">8J</option>
+                </select>
+              </div>
+              <div class="space-y-1.5">
+                <label for="student-absent-input" class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">No. Absen</label>
+                <select id="student-absent-input" class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 focus:border-blue-500 outline-none text-sm font-semibold text-slate-800 dark:text-white">
+                  <!-- Diisi otomatis 1-40 oleh JS -->
+                </select>
+              </div>
+            </div>
+          </div>
+          <button onclick="startQuiz()" class="w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-sm sm:text-base shadow-lg shadow-blue-500/25 transition active:scale-95 cursor-pointer">
+            Mulai Kuis Evaluasi →
+          </button>
+        </div>
+
+        <!-- 2. Layar Pertanyaan Kuis (Wizard 1 per 1) -->
+        <div id="quiz-question-screen" class="hidden max-w-2xl mx-auto space-y-5">
+          <div class="flex items-center justify-between text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300">
+            <span id="quiz-progress-text">Soal 1 dari 10</span>
+            <span id="quiz-live-score" class="px-2.5 py-1 rounded-full bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300">Benar: 0</span>
+          </div>
+          <!-- Progress Bar -->
+          <div class="w-full h-2.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+            <div id="quiz-progress-bar" class="h-full bg-gradient-to-r from-blue-500 to-emerald-500 transition-all duration-300" style="width: 10%"></div>
+          </div>
+
+          <div class="space-y-2 pt-2">
+            <span id="quiz-category-badge" class="inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-blue-100 dark:bg-blue-900/60 text-blue-700 dark:text-blue-300">Statistika</span>
+            <h3 id="quiz-question-text" class="text-base sm:text-lg font-bold text-slate-800 dark:text-white leading-snug"></h3>
+          </div>
+
+          <div id="quiz-options" class="grid grid-cols-1 gap-2.5">
+            <!-- Diisi oleh JS -->
+          </div>
+
+          <div id="quiz-feedback" class="hidden rounded-2xl p-4 text-xs sm:text-sm font-medium leading-relaxed"></div>
+
+          <div class="flex justify-end pt-2">
+            <button id="quiz-next-btn" onclick="nextQuizQuestion()" class="hidden px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold shadow-sm transition active:scale-95 cursor-pointer">
+              Soal Berikutnya →
+            </button>
+          </div>
+        </div>
+
+        <!-- 3. Layar Hasil / Kartu Raport Standar B -->
+        <div id="quiz-result-screen" class="hidden max-w-xl mx-auto animate-pop-in space-y-5">
+          <div id="raport-standar-b" class="relative rounded-3xl p-6 sm:p-8 text-center bg-gradient-to-br from-blue-50 via-white to-amber-50 dark:from-slate-800 dark:via-slate-900 dark:to-indigo-950 border-2 border-blue-200 dark:border-blue-700 shadow-lg space-y-4">
+            <div class="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-widest text-blue-600 dark:text-blue-300 bg-white/80 dark:bg-slate-800/80 px-3.5 py-1 rounded-full border border-blue-200 dark:border-blue-700">
+              Raport Pencapaian Praktikum
+            </div>
+            <p class="text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300">
+              Modul: <span id="cert-module-name" class="text-blue-700 dark:text-blue-300">Lab Statistika #1: Populasi, Sampel &amp; Penyajian Data</span>
+            </p>
+            <div id="rank-icon" class="text-5xl">🏅</div>
+            <div>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Diberikan kepada:</p>
+              <h3 id="cert-student-name" class="text-2xl font-extrabold text-slate-800 dark:text-white mt-0.5">Siswa Hebat</h3>
+              <p id="cert-student-meta" class="text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300 mt-1">Kelas 8A • Absen 1</p>
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-4 pt-1">
+              <div class="bg-white dark:bg-slate-800 rounded-2xl px-5 py-3 border border-slate-200 dark:border-slate-700 shadow-sm min-w-[120px]">
+                <p class="text-[11px] font-bold uppercase text-slate-500 dark:text-slate-400">Skor Akhir</p>
+                <p id="cert-score" class="text-3xl font-extrabold text-blue-600 dark:text-blue-400">100%</p>
+                <p id="cert-correct-detail" class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 mt-0.5">10 / 10 Benar</p>
+              </div>
+              <div class="bg-white dark:bg-slate-800 rounded-2xl px-5 py-3 border border-slate-200 dark:border-slate-700 shadow-sm min-w-[160px]">
+                <p class="text-[11px] font-bold uppercase text-slate-500 dark:text-slate-400">Predikat (Rank)</p>
+                <p id="cert-rank-badge" class="text-xl font-extrabold text-amber-600 dark:text-amber-400 mt-1">Mythical Immortal</p>
+              </div>
+            </div>
+            <p id="cert-message" class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed pt-1"></p>
+          </div>
+          <p class="text-center text-xs font-medium text-slate-500 dark:text-slate-400 no-print">
+            Silakan <strong>screenshot</strong> atau cetak kartu raport di atas sebagai bukti penyelesaian modul.
+          </p>
+          <div class="flex flex-wrap justify-center gap-3 no-print">
+            <button type="button" onclick="window.print()" class="px-5 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm transition active:scale-95 cursor-pointer">
+              Cetak / Simpan PDF
+            </button>
+            <button type="button" onclick="resetQuiz()" class="px-6 py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold shadow-sm transition active:scale-95 cursor-pointer">
+              Ulangi Kuis Evaluasi
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="max-w-6xl w-full mx-auto px-4 py-6 text-center text-xs text-slate-500 dark:text-slate-400 no-print">
+    Lab Statistika #1 &bull; BAB 10 Statistika (Matematika Kelas VIII)
+  </footer>
+
+  <script>
+    // =========================================================
+    // 1. TEMA & NAVIGASI TAB
+    // =========================================================
+    const htmlEl = document.documentElement;
+    document.getElementById('theme-toggle').addEventListener('click', () => {
+      htmlEl.classList.toggle('dark');
+      const isDark = htmlEl.classList.contains('dark');
+      document.getElementById('icon-sun').classList.toggle('hidden', !isDark);
+      document.getElementById('icon-moon').classList.toggle('hidden', isDark);
+      document.getElementById('theme-label').textContent = isDark ? 'Light' : 'Dark';
+      renderDiagram(); // Perbarui warna teks SVG mengikuti tema
+    });
+
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const tabContents = document.querySelectorAll('.tab-content');
+    tabBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.tab;
+        tabBtns.forEach(b => {
+          const active = b === btn;
+          b.className = active
+            ? 'tab-btn p-3 rounded-xl text-left border transition shadow-sm bg-blue-600 text-white border-blue-600 cursor-pointer'
+            : 'tab-btn p-3 rounded-xl text-left border transition bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-800 hover:border-blue-400 cursor-pointer';
+          b.querySelector('span').className = active
+            ? 'block text-[11px] font-semibold opacity-85 uppercase tracking-wider'
+            : 'block text-[11px] font-semibold text-blue-600 dark:text-blue-400 uppercase tracking-wider';
+        });
+        tabContents.forEach(sec => sec.classList.toggle('hidden', sec.id !== target));
+      });
+    });
+
+    // =========================================================
+    // 2. TAB 1: SIMULASI POPULASI & SAMPEL
+    // =========================================================
+    const population = Array.from({ length: 40 }, (_, i) => ({ id: i, group: i < 20 ? 'A' : 'B' }));
+    let selectedSample = new Set();
+
+    function renderPopulation() {
+      const grid = document.getElementById('pop-grid');
+      grid.innerHTML = population.map(p => {
+        const isSel = selectedSample.has(p.id);
+        const bg = p.group === 'A' ? 'bg-blue-500' : 'bg-pink-500';
+        const ring = isSel ? 'ring-4 ring-amber-400 scale-110 shadow-md' : 'opacity-80';
+        return `<div title="Siswa #${p.id + 1} (Kelompok ${p.group})" class="w-7 h-7 sm:w-8 sm:h-8 rounded-full ${bg} ${ring} transition-all duration-200"></div>`;
+      }).join('');
+    }
+
+    function updateSampleAnalysis(modeLabel) {
+      const status = document.getElementById('sample-status');
+      const analysis = document.getElementById('sample-analysis');
+      if (selectedSample.size === 0) {
+        status.textContent = 'Belum ada sampel dipilih';
+        analysis.innerHTML = 'Klik salah satu tombol di atas untuk melihat perbandingan komposisi sampel terhadap populasi (50% Kelompok A : 50% Kelompok B).';
+        return;
+      }
+      let countA = 0, countB = 0;
+      selectedSample.forEach(id => {
+        if (population[id].group === 'A') countA++;
+        else countB++;
+      });
+      const pctA = Math.round((countA / selectedSample.size) * 100);
+      const pctB = 100 - pctA;
+      status.textContent = `${modeLabel}: ${countA}A / ${countB}B`;
+      const isBalanced = Math.abs(pctA - 50) <= 20;
+      analysis.innerHTML = `<strong>${modeLabel}:</strong> Terpilih <strong>${countA} Kelompok A (${pctA}%)</strong> dan <strong>${countB} Kelompok B (${pctB}%)</strong>. ` +
+        (isBalanced
+          ? 'Komposisi sampel ini <strong>cukup mewakili (representatif)</strong> populasi asli (50% : 50%).'
+          : 'Komposisi sampel ini <strong>bias (tidak representatif)</strong> karena tidak mencerminkan keragaman populasi asli (50% : 50%).');
+    }
+
+    document.getElementById('btn-sample-random').addEventListener('click', () => {
+      const pool = population.map(p => p.id);
+      selectedSample = new Set();
+      while (selectedSample.size < 10) {
+        const idx = Math.floor(Math.random() * pool.length);
+        selectedSample.add(pool[idx]);
+      }
+      renderPopulation();
+      updateSampleAnalysis('Sampel Acak');
+    });
+
+    document.getElementById('btn-sample-bias').addEventListener('click', () => {
+      selectedSample = new Set([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
+      renderPopulation();
+      updateSampleAnalysis('Sampel Bias');
+    });
+
+    document.getElementById('btn-sample-reset').addEventListener('click', () => {
+      selectedSample = new Set();
+      renderPopulation();
+      updateSampleAnalysis('');
+    });
+
+    // =========================================================
+    // 3. TAB 2: TABEL & PIKTOGRAM (MURNI SIMBOL BUKU)
+    // =========================================================
+    const fullBookSVG = `
+      <svg class="w-7 h-7 text-blue-600 dark:text-blue-400 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6.5A2.5 2.5 0 0 0 4 22.5v-18Z"/>
+        <path d="M6.5 18H18v2H6.5a1 1 0 0 0 0 2H19" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      </svg>`;
+
+    const halfBookSVG = `
+      <svg class="w-7 h-7 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+        <defs>
+          <clipPath id="halfClip">
+            <rect x="0" y="0" width="12" height="24" />
+          </clipPath>
+        </defs>
+        <path class="text-slate-200 dark:text-slate-700" fill="currentColor" d="M4 4.5A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6.5A2.5 2.5 0 0 0 4 22.5v-18Z"/>
+        <path class="text-blue-600 dark:text-blue-400" fill="currentColor" clip-path="url(#halfClip)" d="M4 4.5A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6.5A2.5 2.5 0 0 0 4 22.5v-18Z"/>
+      </svg>`;
+
+    document.getElementById('legend-full-book').innerHTML = fullBookSVG;
+    document.getElementById('legend-half-book').innerHTML = halfBookSVG;
+
+    const pictoPresets = {
+      perpustakaan: [
+        { day: 'Senin', val: 35 },
+        { day: 'Selasa', val: 25 },
+        { day: 'Rabu', val: 40 },
+        { day: 'Kamis', val: 30 },
+        { day: 'Jumat', val: 15 }
+      ],
+      penjualan: [
+        { day: 'Senin', val: 20 },
+        { day: 'Selasa', val: 45 },
+        { day: 'Rabu', val: 30 },
+        { day: 'Kamis', val: 50 },
+        { day: 'Jumat', val: 25 }
+      ]
+    };
+
+    let pictoData = pictoPresets.perpustakaan.map(r => ({ ...r }));
+
+    function renderPicto() {
+      document.getElementById('picto-controls').innerHTML = pictoData.map((r, i) => `
+        <tr>
+          <td class="p-2.5 px-4 font-bold">${r.day}</td>
+          <td class="p-2.5 px-4 text-center">
+            <div class="inline-flex items-center gap-2">
+              <button type="button" data-i="${i}" data-d="-5" class="picto-step w-7 h-7 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 hover:bg-slate-100 cursor-pointer font-bold">&minus;</button>
+              <span class="w-8 text-center font-mono font-bold">${r.val}</span>
+              <button type="button" data-i="${i}" data-d="5" class="picto-step w-7 h-7 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 hover:bg-slate-100 cursor-pointer font-bold">+</button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+
+      document.getElementById('picto-body').innerHTML = pictoData.map(r => {
+        const fullCount = Math.floor(r.val / 10);
+        const hasHalf = r.val % 10 === 5;
+        let icons = '';
+        for (let k = 0; k < fullCount; k++) icons += fullBookSVG;
+        if (hasHalf) icons += halfBookSVG;
+        if (r.val === 0) icons = `<span class="text-xs italic text-slate-400">Tidak ada</span>`;
+        return `
+          <tr>
+            <td class="p-3 px-4 font-bold whitespace-nowrap">${r.day}</td>
+            <td class="p-3 px-4">
+              <div class="flex flex-wrap items-center gap-1">${icons}</div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      document.querySelectorAll('.picto-step').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const i = Number(btn.dataset.i), d = Number(btn.dataset.d);
+          pictoData[i].val = Math.max(0, Math.min(80, pictoData[i].val + d));
+          renderPicto();
+        });
+      });
+    }
+
+    document.querySelectorAll('.picto-preset').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.picto-preset').forEach(b => {
+          const active = b === btn;
+          b.className = active
+            ? 'picto-preset px-3.5 py-2 rounded-xl text-xs font-bold bg-blue-600 text-white border border-blue-600 transition cursor-pointer'
+            : 'picto-preset px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:border-blue-400 transition cursor-pointer';
+        });
+        pictoData = pictoPresets[btn.dataset.picto].map(r => ({ ...r }));
+        renderPicto();
+      });
+    });
+
+    // =========================================================
+    // 4. TAB 3: DIAGRAM BATANG, GARIS & LINGKARAN (SVG)
+    // =========================================================
+    const diagData = [
+      { label: 'Pramuka', val: 30, color: '#2563eb' },
+      { label: 'Futsal', val: 25, color: '#4f46e5' },
+      { label: 'Paskibra', val: 15, color: '#0d9488' },
+      { label: 'PMR', val: 20, color: '#f59e0b' },
+      { label: 'Musik', val: 10, color: '#ec4899' }
+    ];
+    let diagType = 'batang';
+
+    function renderDiagInputs() {
+      document.getElementById('diag-inputs').innerHTML = diagData.map((d, i) => `
+        <div class="flex items-center justify-between gap-2 p-2.5 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50">
+          <span class="flex items-center gap-2 text-xs sm:text-sm font-bold">
+            <span class="w-3 h-3 rounded-full shrink-0" style="background:${d.color}"></span>
+            ${d.label}
+          </span>
+          <input type="number" min="0" max="100" value="${d.val}" data-i="${i}"
+            class="diag-val-input w-20 px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 font-mono font-bold text-sm text-center focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+      `).join('');
+
+      document.querySelectorAll('.diag-val-input').forEach(inp => {
+        inp.addEventListener('input', () => {
+          const i = Number(inp.dataset.i);
+          diagData[i].val = Math.max(0, Math.min(200, Number(inp.value) || 0));
+          renderDiagram();
+        });
+      });
+    }
+
+    function renderDiagram() {
+      const svg = document.getElementById('diag-svg');
+      const legendEl = document.getElementById('diag-legend');
+      const total = diagData.reduce((a, b) => a + b.val, 0);
+      document.getElementById('diag-total').textContent = total;
+      const isDark = htmlEl.classList.contains('dark');
+      const textCol = isDark ? '#e2e8f0' : '#334155';
+      const gridCol = isDark ? '#334155' : '#cbd5e1';
+
+      if (diagType === 'batang') {
+        document.getElementById('diag-title').textContent = 'Diagram Batang: Minat Ekstrakurikuler Kelas VIII';
+        const maxV = Math.max(10, ...diagData.map(d => d.val));
+        const chartH = 210, startY = 250, startX = 65, barW = 58, gap = 36;
+        let out = `<line x1="50" y1="${startY}" x2="530" y2="${startY}" stroke="${gridCol}" stroke-width="2"/>`;
+        out += `<line x1="50" y1="30" x2="50" y2="${startY}" stroke="${gridCol}" stroke-width="2"/>`;
+        diagData.forEach((d, i) => {
+          const h = (d.val / maxV) * chartH;
+          const x = startX + i * (barW + gap);
+          const y = startY - h;
+          out += `<rect x="${x}" y="${y}" width="${barW}" height="${h}" rx="8" fill="${d.color}" />`;
+          out += `<text x="${x + barW / 2}" y="${y - 7}" text-anchor="middle" fill="${textCol}" font-size="13" font-weight="700">${d.val}</text>`;
+          out += `<text x="${x + barW / 2}" y="${startY + 20}" text-anchor="middle" fill="${textCol}" font-size="12" font-weight="600">${d.label}</text>`;
+        });
+        svg.innerHTML = out;
+        legendEl.innerHTML = '';
+      } else if (diagType === 'garis') {
+        document.getElementById('diag-title').textContent = 'Diagram Garis: Minat Ekstrakurikuler Kelas VIII';
+        const maxV = Math.max(10, ...diagData.map(d => d.val));
+        const chartH = 210, startY = 250, startX = 90, stepX = 95;
+        let out = `<line x1="50" y1="${startY}" x2="530" y2="${startY}" stroke="${gridCol}" stroke-width="2"/>`;
+        out += `<line x1="50" y1="30" x2="50" y2="${startY}" stroke="${gridCol}" stroke-width="2"/>`;
+        const pts = diagData.map((d, i) => {
+          const x = startX + i * stepX;
+          const y = startY - (d.val / maxV) * chartH;
+          return { x, y, ...d };
+        });
+        const poly = pts.map(p => `${p.x},${p.y}`).join(' ');
+        out += `<polyline fill="none" stroke="#2563eb" stroke-width="3.5" stroke-linejoin="round" points="${poly}"/>`;
+        pts.forEach(p => {
+          out += `<circle cx="${p.x}" cy="${p.y}" r="7" fill="${p.color}" stroke="#ffffff" stroke-width="2"/>`;
+          out += `<text x="${p.x}" y="${p.y - 13}" text-anchor="middle" fill="${textCol}" font-size="13" font-weight="700">${p.val}</text>`;
+          out += `<text x="${p.x}" y="${startY + 20}" text-anchor="middle" fill="${textCol}" font-size="12" font-weight="600">${p.label}</text>`;
+        });
+        svg.innerHTML = out;
+        legendEl.innerHTML = '';
+      } else {
+        document.getElementById('diag-title').textContent = 'Diagram Lingkaran: Persentase Ekstrakurikuler Kelas VIII';
+        if (total === 0) {
+          svg.innerHTML = `<text x="280" y="150" text-anchor="middle" fill="${textCol}" font-size="14" font-weight="700">Masukkan data lebih dari 0</text>`;
+          legendEl.innerHTML = '';
+          return;
+        }
+        const cx = 280, cy = 150, r = 115;
+        let angle = -Math.PI / 2;
+        let out = '';
+        diagData.forEach(d => {
+          if (d.val === 0) return;
+          const slice = (d.val / total) * Math.PI * 2;
+          const x1 = cx + r * Math.cos(angle);
+          const y1 = cy + r * Math.sin(angle);
+          const x2 = cx + r * Math.cos(angle + slice);
+          const y2 = cy + r * Math.sin(angle + slice);
+          const largeArc = slice > Math.PI ? 1 : 0;
+          if (d.val === total) {
+            out += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${d.color}" />`;
+          } else {
+            out += `<path d="M ${cx} ${cy} L ${x1} ${y1} A ${r} ${r} 0 ${largeArc} 1 ${x2} ${y2} Z" fill="${d.color}" stroke="${isDark ? '#020617' : '#ffffff'}" stroke-width="2" />`;
+          }
+          angle += slice;
+        });
+        svg.innerHTML = out;
+        legendEl.innerHTML = diagData.map(d => {
+          const pct = Math.round((d.val / total) * 100);
+          return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700"><span class="w-3 h-3 rounded-full" style="background:${d.color}"></span>${d.label}: ${pct}%</span>`;
+        }).join('');
+      }
+    }
+
+    document.querySelectorAll('.diag-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        diagType = btn.dataset.dtype;
+        document.querySelectorAll('.diag-btn').forEach(b => {
+          const active = b === btn;
+          b.className = active
+            ? 'diag-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-blue-600 text-white border border-blue-600 transition cursor-pointer'
+            : 'diag-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:border-blue-400 transition cursor-pointer';
+        });
+        renderDiagram();
+      });
+    });
+
+    // =========================================================
+    // 5. TAB 4: KUIS EVALUASI & RAPORT STANDAR B
+    // =========================================================
+    const quizQuestions = [
+      { cat: 'Populasi & Sampel', q: 'Keseluruhan objek atau individu yang menjadi sasaran pengamatan dalam suatu penelitian disebut...', options: ['Sampel', 'Populasi', 'Datum', 'Frekuensi'], ans: 1, exp: 'Populasi adalah seluruh objek yang menjadi sasaran penelitian.' },
+      { cat: 'Populasi & Sampel', q: 'Bagian dari populasi yang diambil untuk mewakili keseluruhan populasi disebut...', options: ['Sampel', 'Populasi', 'Modus', 'Diagram'], ans: 0, exp: 'Sampel adalah sebagian kecil dari populasi yang dipilih untuk diamati.' },
+      { cat: 'Populasi & Sampel', q: 'Agar hasil penelitian akurat, sampel yang dipilih harus bersifat...', options: ['Acak dan representatif', 'Hanya teman dekat', 'Sebanyak-banyaknya tanpa aturan', 'Hanya kelompok terbesar'], ans: 0, exp: 'Sampel yang baik harus representatif (mewakili seluruh ciri populasi) dan biasanya dipilih secara acak.' },
+      { cat: 'Piktogram', q: 'Pada piktogram dengan legenda 1 gambar buku penuh = 10 buku dan setengah buku = 5 buku, jika terdapat 3 buku penuh dan 1 setengah buku, maka banyak bukunya adalah...', options: ['30 buku', '35 buku', '40 buku', '45 buku'], ans: 1, exp: '3 × 10 + 1 × 5 = 30 + 5 = 35 buku.' },
+      { cat: 'Piktogram', q: 'Penyajian data menggunakan simbol gambar yang disertai keterangan/legenda disebut...', options: ['Diagram batang', 'Diagram garis', 'Piktogram', 'Diagram lingkaran'], ans: 2, exp: 'Piktogram atau diagram gambar menyajikan data menggunakan simbol yang sama dengan skala/legenda.' },
+      { cat: 'Diagram Garis', q: 'Diagram yang paling cocok untuk melihat tren kenaikan suhu tubuh pasien dari jam ke jam adalah...', options: ['Diagram garis', 'Piktogram', 'Diagram lingkaran', 'Tabel acak'], ans: 0, exp: 'Diagram garis dirancang untuk menampilkan perubahan/tren data secara berkesinambungan dari waktu ke waktu.' },
+      { cat: 'Diagram Lingkaran', q: 'Pada diagram lingkaran, satu lingkaran penuh mewakili besar sudut...', options: ['90°', '180°', '270°', '360°'], ans: 3, exp: 'Satu putaran penuh lingkaran selalu berjumlah 360° (atau 100%).' },
+      { cat: 'Diagram Lingkaran', q: 'Jika 25% dari 200 siswa menyukai ekstrakurikuler Futsal, maka banyak siswa yang menyukai Futsal adalah...', options: ['25 siswa', '40 siswa', '50 siswa', '75 siswa'], ans: 2, exp: '25% × 200 = (25/100) × 200 = 50 siswa.' },
+      { cat: 'Diagram Lingkaran', q: 'Besar sudut pusat pada diagram lingkaran untuk kategori dengan persentase 50% adalah...', options: ['90°', '120°', '180°', '360°'], ans: 2, exp: '50% × 360° = 180° (setengah lingkaran).' },
+      { cat: 'Tabel Frekuensi', q: 'Dalam tabel frekuensi, yang dimaksud dengan frekuensi adalah...', options: ['Nilai terbesar', 'Banyak kemunculan suatu nilai', 'Jumlah seluruh nilai', 'Selisih data'], ans: 1, exp: 'Frekuensi menyatakan berapa kali suatu nilai atau kategori muncul dalam data.' }
+    ];
+
+    const MODULE_TITLE = 'Lab Statistika #1: Populasi, Sampel & Penyajian Data';
+    let currentQIdx = 0;
+    let correctCount = 0;
+    let answeredCurrent = false;
+    let studentName = 'Siswa Hebat';
+    let studentClass = '8A';
+    let studentAbsent = '1';
+
+    function initAbsentDropdown() {
+      const absentSelect = document.getElementById('student-absent-input');
+      if (!absentSelect) return;
+      absentSelect.innerHTML = '';
+      for (let i = 1; i <= 40; i++) {
+        const opt = document.createElement('option');
+        opt.value = i;
+        opt.textContent = i;
+        absentSelect.appendChild(opt);
+      }
+    }
+
+    function startQuiz() {
+      const input = document.getElementById('student-name-input').value.trim();
+      studentName = input || 'Siswa Hebat';
+      studentClass = document.getElementById('student-class-input').value || '8A';
+      studentAbsent = document.getElementById('student-absent-input').value || '1';
+      currentQIdx = 0;
+      correctCount = 0;
+      document.getElementById('quiz-start-screen').classList.add('hidden');
+      document.getElementById('quiz-result-screen').classList.add('hidden');
+      document.getElementById('quiz-question-screen').classList.remove('hidden');
+      renderQuizQuestion();
+    }
+
+    function renderQuizQuestion() {
+      answeredCurrent = false;
+      const q = quizQuestions[currentQIdx];
+      const total = quizQuestions.length;
+      document.getElementById('quiz-progress-text').textContent = `Soal ${currentQIdx + 1} dari ${total}`;
+      document.getElementById('quiz-live-score').textContent = `Benar: ${correctCount}`;
+      document.getElementById('quiz-progress-bar').style.width = `${((currentQIdx + 1) / total) * 100}%`;
+      document.getElementById('quiz-category-badge').textContent = q.cat;
+      document.getElementById('quiz-question-text').textContent = q.q;
+      document.getElementById('quiz-feedback').classList.add('hidden');
+      document.getElementById('quiz-next-btn').classList.add('hidden');
+
+      const optContainer = document.getElementById('quiz-options');
+      optContainer.innerHTML = '';
+      const letters = ['A', 'B', 'C', 'D'];
+      q.options.forEach((opt, i) => {
+        const btn = document.createElement('button');
+        btn.id = `q-opt-${i}`;
+        btn.className = 'text-left px-4 py-3 rounded-2xl bg-slate-50 dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 hover:border-blue-400 dark:hover:border-blue-500 text-sm font-semibold text-slate-700 dark:text-slate-200 transition flex items-center gap-3 cursor-pointer';
+        btn.innerHTML = `<span class="w-7 h-7 shrink-0 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-xs font-extrabold text-blue-600 dark:text-blue-400">${letters[i]}</span><span>${opt}</span>`;
+        btn.onclick = () => selectQuizOption(i);
+        optContainer.appendChild(btn);
+      });
+    }
+
+    function selectQuizOption(selectedIdx) {
+      if (answeredCurrent) return;
+      answeredCurrent = true;
+      const q = quizQuestions[currentQIdx];
+      const fb = document.getElementById('quiz-feedback');
+      fb.classList.remove('hidden');
+
+      for (let i = 0; i < q.options.length; i++) {
+        const btn = document.getElementById(`q-opt-${i}`);
+        btn.classList.add('pointer-events-none');
+        if (i === q.ans) {
+          btn.className = 'text-left px-4 py-3 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 border-2 border-emerald-500 text-sm font-bold text-emerald-800 dark:text-emerald-200 flex items-center gap-3';
+        } else if (i === selectedIdx) {
+          btn.className = 'text-left px-4 py-3 rounded-2xl bg-rose-50 dark:bg-rose-950/60 border-2 border-rose-500 text-sm font-semibold text-rose-800 dark:text-rose-200 flex items-center gap-3';
+        }
+      }
+
+      if (selectedIdx === q.ans) {
+        correctCount++;
+        document.getElementById('quiz-live-score').textContent = `Benar: ${correctCount}`;
+        fb.className = 'rounded-2xl p-4 text-xs sm:text-sm font-medium leading-relaxed bg-emerald-50 dark:bg-emerald-950/50 text-emerald-900 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800';
+        fb.innerHTML = `✅ <strong>Benar!</strong> ${q.exp}`;
+      } else {
+        fb.className = 'rounded-2xl p-4 text-xs sm:text-sm font-medium leading-relaxed bg-rose-50 dark:bg-rose-950/50 text-rose-900 dark:text-rose-200 border border-rose-200 dark:border-rose-800';
+        fb.innerHTML = `❌ <strong>Belum tepat.</strong> ${q.exp}`;
+      }
+
+      const nextBtn = document.getElementById('quiz-next-btn');
+      nextBtn.textContent = currentQIdx === quizQuestions.length - 1 ? 'Lihat Raport & Peringkat 🏆' : 'Soal Berikutnya →';
+      nextBtn.classList.remove('hidden');
+    }
+
+    function nextQuizQuestion() {
+      if (currentQIdx < quizQuestions.length - 1) {
+        currentQIdx++;
+        renderQuizQuestion();
+      } else {
+        showQuizResult();
+      }
+    }
+
+    /* Raport Standar B: Skala Persentase (0-100) */
+    function getRankInfo(score) {
+      if (score === 100) return { name: 'Mythical Immortal', icon: '👑', color: 'text-rose-600 dark:text-rose-400', msg: 'Sempurna! Penguasaanmu tentang populasi, sampel, tabel, piktogram, dan diagram benar-benar tanpa cela!' };
+      if (score >= 90) return { name: 'Mythical Glory', icon: '🌟', color: 'text-fuchsia-600 dark:text-fuchsia-400', msg: 'Luar biasa tinggi! Hanya sedikit lagi menuju kesempurnaan mutlak.' };
+      if (score >= 80) return { name: 'Mythic', icon: '🏆', color: 'text-amber-600 dark:text-amber-400', msg: 'Selamat! Kamu sudah menembus peringkat Mythic dalam memahami Lab Statistika #1!' };
+      if (score >= 70) return { name: 'Legend', icon: '⚡', color: 'text-purple-600 dark:text-purple-400', msg: 'Keren sekali! Pemahamanmu sudah sangat solid. Coba sedikit lagi untuk meraih Mythic!' };
+      if (score >= 50) return { name: 'Epic', icon: '🛡️', color: 'text-teal-600 dark:text-teal-400', msg: 'Bagus! Kamu menguasai sebagian besar materi. Tinjau ulang beberapa konsep penyajian data agar makin mantap.' };
+      if (score >= 20) return { name: 'Elite', icon: '⚔️', color: 'text-blue-600 dark:text-blue-400', msg: 'Terus semangat berlatih! Pelajari kembali simulasi Tab 1–3 untuk naik peringkat lebih tinggi.' };
+      return { name: 'Warrior', icon: '🔰', color: 'text-slate-600 dark:text-slate-300', msg: 'Jangan menyerah! Pelajari kembali eksperimen di Tab 1–3 lalu coba ulangi kuisnya.' };
+    }
+
+    function showQuizResult() {
+      const total = quizQuestions.length;
+      const score = Math.round((correctCount / total) * 100);
+      const rank = getRankInfo(score);
+
+      document.getElementById('quiz-question-screen').classList.add('hidden');
+      document.getElementById('quiz-result-screen').classList.remove('hidden');
+
+      document.getElementById('cert-module-name').textContent = MODULE_TITLE;
+      document.getElementById('cert-student-name').textContent = studentName;
+      document.getElementById('cert-student-meta').textContent = `Kelas ${studentClass} • Absen ${studentAbsent}`;
+      document.getElementById('cert-score').textContent = `${score}%`;
+      document.getElementById('cert-correct-detail').textContent = `${correctCount} / ${total} Benar`;
+      document.getElementById('rank-icon').textContent = rank.icon;
+
+      const rankBadge = document.getElementById('cert-rank-badge');
+      rankBadge.textContent = rank.name;
+      rankBadge.className = `text-xl font-extrabold mt-1 ${rank.color}`;
+      document.getElementById('cert-message').textContent = rank.msg;
+
+      if (score >= 80) {
+        launchConfetti();
+      }
+    }
+
+    function resetQuiz() {
+      document.getElementById('quiz-result-screen').classList.add('hidden');
+      document.getElementById('quiz-start-screen').classList.remove('hidden');
+    }
+
+    function launchConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ['#2563eb', '#4f46e5', '#0d9488', '#f59e0b', '#ec4899', '#38bdf8'];
+      const pieces = Array.from({ length: 130 }, () => ({
+        x: Math.random() * canvas.width, y: -20 - Math.random() * canvas.height * 0.4,
+        w: 6 + Math.random() * 6, h: 8 + Math.random() * 8,
+        vy: 2.5 + Math.random() * 3.5, vx: -1.5 + Math.random() * 3,
+        rot: Math.random() * Math.PI * 2, vr: -0.1 + Math.random() * 0.2,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      }));
+      let frames = 0;
+      function tick() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach(p => {
+          p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+          ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+          ctx.fillStyle = p.color; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        });
+        if (++frames < 220) requestAnimationFrame(tick);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      requestAnimationFrame(tick);
+    }
+
+    // Inisialisasi Awal
+    renderPopulation();
+    renderPicto();
+    renderDiagInputs();
+    renderDiagram();
+    initAbsentDropdown();
+  </script>
+</body>
+</html>

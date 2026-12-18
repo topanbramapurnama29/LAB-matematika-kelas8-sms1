@@ -1,0 +1,1565 @@
+<!DOCTYPE html>
+<html lang="id" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lab BRSD #1: Unsur & Jaring-Jaring</title>
+  <!-- Font Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Transisi halus & kustomisasi slider */
+    body { font-family: 'Inter', sans-serif; }
+    .tab-content { animation: fadeIn 0.28s ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    input[type="range"] {
+      accent-color: #4f46e5;
+    }
+    .dark input[type="range"] {
+      accent-color: #818cf8;
+    }
+    /* Canvas konfeti */
+    @keyframes popIn {
+      0% { transform: scale(0.92); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop-in {
+      animation: popIn 0.35s ease-out forwards;
+    }
+    #confetti-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 50;
+    }
+    /* Cetak sertifikat saja */
+    @media print {
+      body * { visibility: hidden; }
+      #raport-standar-b, #raport-standar-b * { visibility: visible; }
+      #raport-standar-b {
+        position: fixed;
+        inset: 0;
+        margin: auto;
+        width: 90%;
+        height: fit-content;
+        box-shadow: none !important;
+        border: 3px solid #2563eb !important;
+      }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 min-h-screen flex flex-col">
+
+  <!-- Canvas Konfeti -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- 1. HEADER STICKY BERGRADIEN -->
+  <header class="sticky top-0 z-40 bg-gradient-to-r from-indigo-600 via-violet-600 to-blue-600 text-white shadow-lg">
+    <div class="max-w-6xl mx-auto px-4 py-3.5 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-white/15 backdrop-blur flex items-center justify-center shrink-0 border border-white/20">
+          <!-- Ikon Kubus Inline SVG -->
+          <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+            <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+            <line x1="12" y1="22.08" x2="12" y2="12"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-lg sm:text-xl font-extrabold tracking-tight truncate">Lab BRSD #1: Unsur &amp; Jaring-Jaring</h1>
+          <p class="text-xs sm:text-sm text-indigo-100 font-medium truncate">BAB 8: Bangun Ruang Sisi Datar &bull; Kelas 8 SMP</p>
+        </div>
+      </div>
+
+      <!-- Tombol Toggle Dark/Light Mode -->
+      <button id="theme-toggle" type="button" aria-label="Ganti Tema"
+        class="p-2.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 transition flex items-center gap-2 shrink-0 cursor-pointer">
+        <!-- Sun Icon -->
+        <svg id="icon-sun" class="w-5 h-5 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="5"></circle>
+          <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path>
+        </svg>
+        <!-- Moon Icon -->
+        <svg id="icon-moon" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+        <span id="theme-label" class="hidden sm:inline text-xs font-semibold">Dark</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="max-w-6xl w-full mx-auto px-4 py-6 flex-1 space-y-6">
+
+    <!-- 2. PANEL COLLAPSIBLE: BEKAL DARI PERTEMUAN SEBELUMNYA -->
+    <section class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+      <button id="prereq-toggle" type="button"
+        class="w-full px-5 py-3.5 flex items-center justify-between text-left hover:bg-slate-50 dark:hover:bg-slate-800/60 transition">
+        <div class="flex items-center gap-3">
+          <span class="w-8 h-8 rounded-lg bg-amber-100 dark:bg-amber-900/40 text-amber-600 dark:text-amber-400 flex items-center justify-center font-bold text-sm">
+            💡
+          </span>
+          <div>
+            <h2 class="font-bold text-sm sm:text-base">Bekal dari Pertemuan Sebelumnya</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Klik untuk mengingat kembali Bangun Datar &amp; Teorema Pythagoras</p>
+          </div>
+        </div>
+        <svg id="prereq-arrow" class="w-5 h-5 text-slate-400 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="6 9 12 15 18 9"></polyline>
+        </svg>
+      </button>
+
+      <div id="prereq-body" class="hidden px-5 pb-5 pt-2 border-t border-slate-100 dark:border-slate-800">
+        <div class="grid md:grid-cols-2 gap-4 mt-2">
+          <div class="p-4 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-100 dark:border-indigo-900/60">
+            <h3 class="font-bold text-indigo-700 dark:text-indigo-300 text-sm mb-2">1. Bangun Datar Penyusun Sisi</h3>
+            <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed mb-2">
+              Bangun ruang sisi datar tersusun dari gabungan <strong>bidang datar</strong> seperti:
+            </p>
+            <ul class="text-xs sm:text-sm space-y-1 text-slate-700 dark:text-slate-300 list-disc list-inside">
+              <li><strong>Persegi:</strong> menyusun 6 sisi <em>Kubus</em> yang sama besar.</li>
+              <li><strong>Persegi Panjang:</strong> menyusun sisi <em>Balok</em> dan sisi tegak <em>Prisma</em>.</li>
+              <li><strong>Segitiga:</strong> menyusun alas <em>Prisma Segitiga</em> dan sisi tegak <em>Limas</em>.</li>
+            </ul>
+          </div>
+
+          <div class="p-4 rounded-xl bg-violet-50/70 dark:bg-violet-950/40 border border-violet-100 dark:border-violet-900/60">
+            <h3 class="font-bold text-violet-700 dark:text-violet-300 text-sm mb-2">2. Pengingat Teorema Pythagoras</h3>
+            <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+              Pada segitiga siku-siku dengan sisi siku-siku <span class="font-semibold">a</span>, <span class="font-semibold">b</span> dan sisi miring <span class="font-semibold">c</span>:
+            </p>
+            <div class="my-2 px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-violet-200 dark:border-violet-800 text-center font-bold text-violet-700 dark:text-violet-300 text-sm">
+              c&sup2; = a&sup2; + b&sup2;
+            </div>
+            <p class="text-xs text-slate-600 dark:text-slate-400">
+              Konsep ini akan sangat berguna saat kita menghitung diagonal sisi, diagonal ruang, dan tinggi sisi tegak limas di pertemuan berikutnya!
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. NAVIGASI 4 TAB UTAMA -->
+    <nav class="grid grid-cols-2 lg:grid-cols-4 gap-2.5" role="tablist">
+      <button type="button" data-tab="tab1" class="tab-btn active-tab p-3 rounded-xl text-left border transition shadow-sm bg-indigo-600 text-white border-indigo-600">
+        <span class="block text-[11px] font-semibold opacity-85 uppercase tracking-wider">Tab 1</span>
+        <span class="block font-bold text-sm leading-tight mt-0.5">Mengenal BRSD</span>
+      </button>
+      <button type="button" data-tab="tab2" class="tab-btn p-3 rounded-xl text-left border transition bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-800 hover:border-indigo-400">
+        <span class="block text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider">Tab 2</span>
+        <span class="block font-bold text-sm leading-tight mt-0.5">Detektif Unsur</span>
+      </button>
+      <button type="button" data-tab="tab3" class="tab-btn p-3 rounded-xl text-left border transition bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-800 hover:border-indigo-400">
+        <span class="block text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider">Tab 3</span>
+        <span class="block font-bold text-sm leading-tight mt-0.5">Lab Jaring-Jaring</span>
+      </button>
+      <button type="button" data-tab="tab4" class="tab-btn p-3 rounded-xl text-left border transition bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-800 hover:border-indigo-400">
+        <span class="block text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider">Tab 4</span>
+        <span class="block font-bold text-sm leading-tight mt-0.5">Kesimpulan &amp; Kuis</span>
+      </button>
+    </nav>
+
+    <!-- KONTEN TAB 1: MENGENAL & MENGKLASIFIKASI BRSD -->
+    <section id="tab1" class="tab-content space-y-6">
+      <div class="grid lg:grid-cols-12 gap-6 items-start">
+        <!-- Area Simulasi SVG -->
+        <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+              <h2 class="font-bold text-base sm:text-lg">Simulasi Rotasi 3D (Proyeksi Isometrik)</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Pilih bangun dan geser slider untuk mengamati setiap sisinya.</p>
+            </div>
+            <span id="t1-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-100 text-indigo-700 dark:bg-indigo-900/50 dark:text-indigo-300">Kubus</span>
+          </div>
+
+          <!-- Pemilih Bangun -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4">
+            <button type="button" data-shape="kubus" class="t1-shape-btn px-3 py-2 rounded-xl text-xs font-bold border bg-indigo-600 text-white border-indigo-600 transition">Kubus</button>
+            <button type="button" data-shape="balok" class="t1-shape-btn px-3 py-2 rounded-xl text-xs font-bold border bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-indigo-400 transition">Balok</button>
+            <button type="button" data-shape="prisma3" class="t1-shape-btn px-3 py-2 rounded-xl text-xs font-bold border bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-indigo-400 transition">Prisma Segitiga</button>
+            <button type="button" data-shape="limas4" class="t1-shape-btn px-3 py-2 rounded-xl text-xs font-bold border bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-indigo-400 transition">Limas Segiempat</button>
+          </div>
+
+          <!-- SVG Viewport -->
+          <div class="w-full rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 overflow-hidden flex items-center justify-center">
+            <svg id="t1-svg" viewBox="0 0 420 280" class="w-full max-w-md h-auto"></svg>
+          </div>
+
+          <!-- Slider Rotasi Horizontal -->
+          <div class="mt-4 space-y-1.5">
+            <div class="flex justify-between text-xs font-semibold">
+              <label for="t1-rot-slider">Rotasi Horizontal (Sumbu Y)</label>
+              <span id="t1-rot-val" class="text-indigo-600 dark:text-indigo-400">35&deg;</span>
+            </div>
+            <input id="t1-rot-slider" type="range" min="0" max="360" value="35" class="w-full cursor-pointer" />
+          </div>
+
+          <!-- Deskripsi Singkat Bangun -->
+          <div id="t1-info" class="mt-4 p-3.5 rounded-xl bg-slate-100/80 dark:bg-slate-800/70 text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+            <strong>Kubus</strong> adalah prisma istimewa yang semua sisinya berbentuk <strong>persegi</strong> kongruen (sama bentuk dan ukuran).
+          </div>
+        </div>
+
+        <!-- Penemuan Bertahap Tab 1 -->
+        <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 space-y-4">
+          <div>
+            <h2 class="font-bold text-base sm:text-lg">Penemuan Bertahap</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Buka langkah satu per satu untuk menemukan ciri khas BRSD.</p>
+          </div>
+
+          <div class="space-y-3" id="t1-steps">
+            <!-- Langkah 1 -->
+            <div class="p-4 rounded-xl border border-indigo-200 dark:border-indigo-900 bg-indigo-50/50 dark:bg-indigo-950/30">
+              <h3 class="font-bold text-sm text-indigo-700 dark:text-indigo-300">Langkah 1: Amati Alas &amp; Tutup</h3>
+              <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 mt-1.5 leading-relaxed">
+                Putar <strong>Kubus, Balok, dan Prisma Segitiga</strong>. Ketiganya punya <strong>alas dan tutup yang sejajar serta kongruen</strong>. Sebaliknya, <strong>Limas</strong> hanya punya 1 alas dan bagian atasnya mengerucut ke <strong>1 titik puncak</strong>.
+              </p>
+            </div>
+
+            <!-- Langkah 2 -->
+            <div id="t1-step-2" class="hidden p-4 rounded-xl border border-violet-200 dark:border-violet-900 bg-violet-50/50 dark:bg-violet-950/30">
+              <h3 class="font-bold text-sm text-violet-700 dark:text-violet-300">Langkah 2: Identifikasi Sisi Tegak</h3>
+              <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 mt-1.5 leading-relaxed">
+                Pada keluarga <strong>Prisma</strong> (termasuk kubus &amp; balok), sisi tegaknya berbentuk <strong>persegi atau persegi panjang</strong>. Sedangkan pada <strong>Limas</strong>, semua sisi tegaknya berbentuk <strong>segitiga</strong> yang bertemu di puncak.
+              </p>
+            </div>
+
+            <!-- Langkah 3 -->
+            <div id="t1-step-3" class="hidden p-4 rounded-xl border border-emerald-200 dark:border-emerald-900 bg-emerald-50/50 dark:bg-emerald-950/30">
+              <h3 class="font-bold text-sm text-emerald-700 dark:text-emerald-300">Langkah 3: Aturan Penamaan</h3>
+              <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 mt-1.5 leading-relaxed">
+                Nama prisma dan limas selalu ditentukan oleh <strong>bentuk alasnya</strong>! Contoh: alas segitiga &rarr; <em>Prisma Segitiga</em>; alas segiempat &rarr; <em>Limas Segiempat</em>.
+              </p>
+            </div>
+          </div>
+
+          <button id="t1-next-step" type="button" class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm transition shadow-sm cursor-pointer">
+            Buka Langkah Berikutnya (2/3)
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- KONTEN TAB 2: DETEKTIF UNSUR (SISI, RUSUK, TITIK SUDUT) -->
+    <section id="tab2" class="tab-content hidden space-y-6">
+      <div class="grid lg:grid-cols-12 gap-6 items-start">
+        <!-- Simulasi X-Ray SVG -->
+        <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+              <h2 class="font-bold text-base sm:text-lg">Detektif Unsur (Mode X-Ray)</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Ubah nilai <span class="font-semibold">n</span> (jumlah sisi alas) dan sorot unsur bangun ruang.</p>
+            </div>
+            <span id="t2-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-100 text-indigo-700 dark:bg-indigo-900/50 dark:text-indigo-300">Prisma Segi-4</span>
+          </div>
+
+          <!-- Kontrol Tipe & Slider n -->
+          <div class="grid sm:grid-cols-2 gap-4 mb-4">
+            <div class="flex gap-2">
+              <button type="button" data-type="prisma" class="t2-type-btn flex-1 py-2 px-3 rounded-xl text-xs font-bold border bg-indigo-600 text-white border-indigo-600 transition">Prisma segi-n</button>
+              <button type="button" data-type="limas" class="t2-type-btn flex-1 py-2 px-3 rounded-xl text-xs font-bold border bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-indigo-400 transition">Limas segi-n</button>
+            </div>
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs font-semibold">
+                <label for="t2-n-slider">Jumlah sisi alas (n)</label>
+                <span id="t2-n-val" class="text-indigo-600 dark:text-indigo-400 font-bold">n = 4</span>
+              </div>
+              <input id="t2-n-slider" type="range" min="3" max="6" step="1" value="4" class="w-full cursor-pointer" />
+            </div>
+          </div>
+
+          <!-- Tombol Highlight Unsur -->
+          <div class="flex flex-wrap gap-2 mb-4">
+            <button type="button" data-hl="all" class="t2-hl-btn px-3 py-1.5 rounded-lg text-xs font-bold border bg-slate-800 text-white border-slate-800 dark:bg-slate-200 dark:text-slate-900 transition">Normal</button>
+            <button type="button" data-hl="sisi" class="t2-hl-btn px-3 py-1.5 rounded-lg text-xs font-bold border bg-slate-50 dark:bg-slate-800 text-sky-600 dark:text-sky-400 border-slate-200 dark:border-slate-700 hover:border-sky-400 transition">Sorot Sisi (S)</button>
+            <button type="button" data-hl="rusuk" class="t2-hl-btn px-3 py-1.5 rounded-lg text-xs font-bold border bg-slate-50 dark:bg-slate-800 text-amber-600 dark:text-amber-400 border-slate-200 dark:border-slate-700 hover:border-amber-400 transition">Sorot Rusuk (R)</button>
+            <button type="button" data-hl="titik" class="t2-hl-btn px-3 py-1.5 rounded-lg text-xs font-bold border bg-slate-50 dark:bg-slate-800 text-rose-600 dark:text-rose-400 border-slate-200 dark:border-slate-700 hover:border-rose-400 transition">Sorot Titik Sudut (T)</button>
+          </div>
+
+          <!-- SVG Viewport -->
+          <div class="w-full rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 overflow-hidden flex items-center justify-center relative">
+            <span id="t2-anim-badge" class="hidden absolute top-3 left-3 px-2.5 py-1 rounded-full text-[11px] font-bold bg-white/90 dark:bg-slate-900/90 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 shadow-sm z-10"></span>
+            <svg id="t2-svg" viewBox="0 0 420 280" class="w-full max-w-md h-auto"></svg>
+          </div>
+
+          <!-- Kontrol Animasi Step-by-Step (muncul saat mode Sisi / Rusuk) -->
+          <div id="t2-anim-controls" class="hidden mt-3 flex flex-wrap gap-2">
+            <button id="t2-replay-btn" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white transition shadow-sm cursor-pointer">
+              &#8635; Ulangi Animasi
+            </button>
+            <button id="t2-showall-btn" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-bold border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition cursor-pointer">
+              Tampilkan Semua
+            </button>
+          </div>
+
+          <!-- Tabel Dinamis Unsur & Euler -->
+          <div class="mt-4 overflow-x-auto">
+            <table class="w-full min-w-[440px] text-center text-xs sm:text-sm border-collapse">
+              <thead>
+                <tr class="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">
+                  <th class="p-2.5 px-4 rounded-tl-xl font-bold whitespace-nowrap">Sisi (S)</th>
+                  <th class="p-2.5 px-4 font-bold whitespace-nowrap">Rusuk (R)</th>
+                  <th class="p-2.5 px-4 font-bold whitespace-nowrap">Titik Sudut (T)</th>
+                  <th class="p-2.5 px-4 rounded-tr-xl font-bold whitespace-nowrap">Uji Euler (S + T &minus; R)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="border-t border-slate-200 dark:border-slate-700">
+                  <td id="t2-s-val" class="p-3 px-4 font-extrabold text-sky-600 dark:text-sky-400 text-base whitespace-nowrap">6</td>
+                  <td id="t2-r-val" class="p-3 px-4 font-extrabold text-amber-600 dark:text-amber-400 text-base whitespace-nowrap">12</td>
+                  <td id="t2-t-val" class="p-3 px-4 font-extrabold text-rose-600 dark:text-rose-400 text-base whitespace-nowrap">8</td>
+                  <td id="t2-euler-val" class="p-3 px-4 font-extrabold text-emerald-600 dark:text-emerald-400 text-base whitespace-nowrap">6 + 8 &minus; 12 = 2 &check;</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Penemuan Bertahap Tab 2 -->
+        <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 space-y-4">
+          <div>
+            <h2 class="font-bold text-base sm:text-lg">Penemuan Bertahap</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Temukan pola rumus tanpa perlu menghafal satu per satu!</p>
+          </div>
+
+          <div class="space-y-3">
+            <div class="p-4 rounded-xl border border-sky-200 dark:border-sky-900 bg-sky-50/50 dark:bg-sky-950/30">
+              <h3 class="font-bold text-sm text-sky-700 dark:text-sky-300">Langkah 1: Cek Sisi &amp; Rusuk Prisma</h3>
+              <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 mt-1.5 leading-relaxed">
+                Geser slider <strong>n</strong> dari 3 ke 6 pada <strong>Prisma</strong>. Sisi alas (1) + tutup (1) + sisi tegak (<em>n</em>) = <strong>n + 2</strong>. Rusuknya selalu 3 kelompok (alas, tutup, tegak) sehingga <strong>R = 3n</strong>, dan titik sudut <strong>T = 2n</strong>.
+              </p>
+            </div>
+
+            <div id="t2-step-2" class="hidden p-4 rounded-xl border border-amber-200 dark:border-amber-900 bg-amber-50/50 dark:bg-amber-950/30">
+              <h3 class="font-bold text-sm text-amber-700 dark:text-amber-300">Langkah 2: Bandingkan dengan Limas</h3>
+              <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 mt-1.5 leading-relaxed">
+                Pada <strong>Limas segi-n</strong>, hanya ada 1 alas + <em>n</em> segitiga tegak &rarr; <strong>S = n + 1</strong>. Rusuk alas (<em>n</em>) + rusuk tegak (<em>n</em>) &rarr; <strong>R = 2n</strong>. Titik sudut alas (<em>n</em>) + 1 puncak &rarr; <strong>T = n + 1</strong>.
+              </p>
+            </div>
+
+            <div id="t2-step-3" class="hidden p-4 rounded-xl border border-emerald-200 dark:border-emerald-900 bg-emerald-50/50 dark:bg-emerald-950/30">
+              <h3 class="font-bold text-sm text-emerald-700 dark:text-emerald-300">Langkah 3: Keajaiban Teorema Euler</h3>
+              <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 mt-1.5 leading-relaxed">
+                Berapa pun nilai <em>n</em>-nya, baik prisma maupun limas selalu memenuhi <strong>S + T &minus; R = 2</strong> (atau <strong>S + T = R + 2</strong>). Ini adalah rumus kontrol yang hebat saat mengerjakan soal!
+              </p>
+            </div>
+          </div>
+
+          <button id="t2-next-step" type="button" class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm transition shadow-sm cursor-pointer">
+            Buka Langkah Berikutnya (2/3)
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- KONTEN TAB 3: LABORATORIUM JARING-JARING -->
+    <section id="tab3" class="tab-content hidden space-y-6">
+      <div class="grid lg:grid-cols-12 gap-6 items-start">
+        <!-- Simulasi Lipat/Buka Kubus -->
+        <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+              <h2 class="font-bold text-base sm:text-lg">Simulasi Lipat &amp; Buka Jaring-Jaring Kubus</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Tarik slider dari 0&deg; (jaring datar) ke 90&deg; (kubus tertutup).</p>
+            </div>
+            <span id="t3-status" class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-100 text-indigo-700 dark:bg-indigo-900/50 dark:text-indigo-300">Terbuka (0&deg;)</span>
+          </div>
+
+          <!-- SVG Viewport -->
+          <div class="w-full rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 overflow-hidden flex items-center justify-center">
+            <svg id="t3-svg" viewBox="0 0 420 290" class="w-full max-w-md h-auto"></svg>
+          </div>
+
+          <!-- Slider Sudut Lipat -->
+          <div class="mt-4 space-y-1.5">
+            <div class="flex justify-between text-xs font-semibold">
+              <label for="t3-fold-slider">Sudut Lipat Sisi</label>
+              <span id="t3-fold-val" class="text-indigo-600 dark:text-indigo-400 font-bold">0&deg;</span>
+            </div>
+            <input id="t3-fold-slider" type="range" min="0" max="90" value="0" class="w-full cursor-pointer" />
+            <div class="flex justify-between text-[11px] text-slate-400">
+              <span>0&deg; (Datar / 2D)</span>
+              <span>45&deg; (Setengah Terlipat)</span>
+              <span>90&deg; (Kubus / 3D)</span>
+            </div>
+          </div>
+
+          <!-- Keterangan Warna Sisi -->
+          <div class="mt-4 flex flex-wrap gap-2 text-[11px] font-semibold">
+            <span class="px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-700 dark:bg-indigo-900/50 dark:text-indigo-300">Alas</span>
+            <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300">Tutup (Berhadapan Alas)</span>
+            <span class="px-2.5 py-1 rounded-full bg-sky-100 text-sky-700 dark:bg-sky-900/50 dark:text-sky-300">Dinding Samping</span>
+          </div>
+        </div>
+
+        <!-- Penemuan Bertahap Tab 3 -->
+        <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 space-y-4">
+          <div>
+            <h2 class="font-bold text-base sm:text-lg">Penemuan Bertahap</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Pahami cara kerja jaring-jaring tanpa menebak-nebak.</p>
+          </div>
+
+          <div class="space-y-3">
+            <div class="p-4 rounded-xl border border-indigo-200 dark:border-indigo-900 bg-indigo-50/50 dark:bg-indigo-950/30">
+              <h3 class="font-bold text-sm text-indigo-700 dark:text-indigo-300">Langkah 1: Pasangan Alas &amp; Tutup</h3>
+              <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 mt-1.5 leading-relaxed">
+                Pada simulasi di samping, geser ke <strong>90&deg;</strong>. Sisi <strong>Alas</strong> dan <strong>Tutup</strong> tidak pernah bersebelahan langsung, melainkan selalu dipisahkan oleh 1 sisi dinding.
+              </p>
+            </div>
+
+            <div id="t3-step-2" class="hidden p-4 rounded-xl border border-violet-200 dark:border-violet-900 bg-violet-50/50 dark:bg-violet-950/30">
+              <h3 class="font-bold text-sm text-violet-700 dark:text-violet-300">Langkah 2: Mengapa Ada Pola Jebakan?</h3>
+              <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 mt-1.5 leading-relaxed">
+                6 persegi yang terhubung belum tentu menjadi kubus! Jika dua sayap berada di sisi yang sama tanpa mengisi ruang berlawanan, keduanya akan <strong>saling bertabrakan (tumpang tindih)</strong> saat dilipat.
+              </p>
+            </div>
+
+            <div id="t3-step-3" class="hidden p-4 rounded-xl border border-emerald-200 dark:border-emerald-900 bg-emerald-50/50 dark:bg-emerald-950/30">
+              <h3 class="font-bold text-sm text-emerald-700 dark:text-emerald-300">Langkah 3: Pola 1-4-1 yang Populer</h3>
+              <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 mt-1.5 leading-relaxed">
+                Kubus memiliki <strong>11 jenis jaring-jaring valid</strong>. Pola paling mudah dikenali adalah <strong>1-4-1</strong>: 4 persegi berderet lurus sebagai dinding, lalu 1 sayap di kiri dan 1 sayap di kanan.
+              </p>
+            </div>
+          </div>
+
+          <button id="t3-next-step" type="button" class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm transition shadow-sm cursor-pointer">
+            Buka Langkah Berikutnya (2/3)
+          </button>
+        </div>
+      </div>
+
+      <!-- Tantangan Cepat: Valid atau Tumpang Tindih? -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5">
+        <div class="mb-4">
+          <h2 class="font-bold text-base sm:text-lg">Tantangan Cepat: Valid atau Tumpang Tindih?</h2>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Klik setiap kartu jaring-jaring kubus di bawah untuk mengecek apakah bisa dilipat sempurna atau bertabrakan!</p>
+        </div>
+        <div id="t3-challenge-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- KONTEN TAB 4: KESIMPULAN & UJI PERINGKAT -->
+    <section id="tab4" class="tab-content hidden space-y-6">
+      <!-- Kartu Ringkasan Konsep -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 space-y-4">
+        <h2 class="font-bold text-lg">Ringkasan Konsep BRSD</h2>
+        <div class="overflow-x-auto">
+          <table class="w-full min-w-[540px] text-left text-xs sm:text-sm border-collapse">
+            <thead>
+              <tr class="bg-indigo-50 dark:bg-indigo-950/60 text-indigo-800 dark:text-indigo-200">
+                <th class="p-3 px-4 rounded-tl-xl font-bold whitespace-nowrap">Bangun Ruang</th>
+                <th class="p-3 px-4 font-bold whitespace-nowrap">Sisi (S)</th>
+                <th class="p-3 px-4 font-bold whitespace-nowrap">Rusuk (R)</th>
+                <th class="p-3 px-4 font-bold whitespace-nowrap">Titik Sudut (T)</th>
+                <th class="p-3 px-4 rounded-tr-xl font-bold whitespace-nowrap">Ciri Utama</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+              <tr>
+                <td class="p-3 px-4 font-semibold whitespace-nowrap">Kubus</td>
+                <td class="p-3 px-4 whitespace-nowrap">6</td>
+                <td class="p-3 px-4 whitespace-nowrap">12</td>
+                <td class="p-3 px-4 whitespace-nowrap">8</td>
+                <td class="p-3 px-4">Semua sisi persegi kongruen</td>
+              </tr>
+              <tr>
+                <td class="p-3 px-4 font-semibold whitespace-nowrap">Balok</td>
+                <td class="p-3 px-4 whitespace-nowrap">6</td>
+                <td class="p-3 px-4 whitespace-nowrap">12</td>
+                <td class="p-3 px-4 whitespace-nowrap">8</td>
+                <td class="p-3 px-4">3 pasang sisi sejajar &amp; kongruen</td>
+              </tr>
+              <tr>
+                <td class="p-3 px-4 font-semibold whitespace-nowrap">Prisma segi-n</td>
+                <td class="p-3 px-4 font-mono font-bold text-sky-600 dark:text-sky-400 whitespace-nowrap">n + 2</td>
+                <td class="p-3 px-4 font-mono font-bold text-amber-600 dark:text-amber-400 whitespace-nowrap">3n</td>
+                <td class="p-3 px-4 font-mono font-bold text-rose-600 dark:text-rose-400 whitespace-nowrap">2n</td>
+                <td class="p-3 px-4">Alas &amp; tutup sejajar kongruen</td>
+              </tr>
+              <tr>
+                <td class="p-3 px-4 font-semibold whitespace-nowrap">Limas segi-n</td>
+                <td class="p-3 px-4 font-mono font-bold text-sky-600 dark:text-sky-400 whitespace-nowrap">n + 1</td>
+                <td class="p-3 px-4 font-mono font-bold text-amber-600 dark:text-amber-400 whitespace-nowrap">2n</td>
+                <td class="p-3 px-4 font-mono font-bold text-rose-600 dark:text-rose-400 whitespace-nowrap">n + 1</td>
+                <td class="p-3 px-4">1 alas, sisi tegak segitiga bertemu di puncak</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Kotak Highlight Teorema Euler -->
+        <div class="p-4 rounded-xl bg-gradient-to-r from-emerald-50 to-teal-50 dark:from-emerald-950/50 dark:to-teal-950/40 border border-emerald-200 dark:border-emerald-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="font-bold text-emerald-800 dark:text-emerald-300 text-sm">Teorema Euler (Berlaku untuk Semua BRSD!)</h3>
+            <p class="text-xs text-slate-600 dark:text-slate-300 mt-0.5">Gunakan rumus ini untuk mengecek ulang hitungan sisi, rusuk, dan titik sudutmu.</p>
+          </div>
+          <div class="px-4 py-2 rounded-xl bg-white dark:bg-slate-900 border border-emerald-300 dark:border-emerald-700 font-extrabold text-emerald-700 dark:text-emerald-300 text-base text-center shrink-0">
+            S + T = R + 2
+          </div>
+        </div>
+      </div>
+
+      <!-- Area Kuis Evaluasi Interaktif & Uji Peringkat (RAPORT STANDAR B - 3 Layar Terpisah) -->
+      <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-8 shadow-sm border border-slate-200 dark:border-slate-800">
+
+        <!-- 1. Layar Mulai Kuis -->
+        <div id="quiz-start-screen" class="max-w-xl mx-auto text-center space-y-5 py-4">
+          <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white flex items-center justify-center text-3xl shadow-md">
+            🏆
+          </div>
+          <div class="space-y-1.5">
+            <span class="inline-block px-3 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 text-xs font-bold uppercase tracking-wider">Lab BRSD #1</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-800 dark:text-white">Uji Peringkat Unsur &amp; Jaring-Jaring BRSD</h2>
+            <p class="text-sm text-slate-600 dark:text-slate-300">
+              Isi identitasmu lalu jawab <strong>10 soal evaluasi</strong> (klasifikasi BRSD, rumus prisma &amp; limas, Teorema Euler, dan jaring-jaring kubus) untuk mendapatkan raport pencapaianmu!
+            </p>
+          </div>
+          <!-- Form Identitas Standar B: Nama, Kelas 8A-8J, Absen 1-40 -->
+          <div class="text-left space-y-3 bg-slate-50 dark:bg-slate-800/50 p-4 rounded-2xl border border-slate-200 dark:border-slate-700">
+            <div class="space-y-1.5">
+              <label for="student-name-input" class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">Nama Lengkap Siswa</label>
+              <input id="student-name-input" type="text" placeholder="Contoh: Raka Pratama" class="w-full px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 focus:border-indigo-500 outline-none text-sm font-semibold text-slate-800 dark:text-white">
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div class="space-y-1.5">
+                <label for="student-class-input" class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">Kelas</label>
+                <select id="student-class-input" class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 focus:border-indigo-500 outline-none text-sm font-semibold text-slate-800 dark:text-white">
+                  <option value="8A">8A</option>
+                  <option value="8B">8B</option>
+                  <option value="8C">8C</option>
+                  <option value="8D">8D</option>
+                  <option value="8E">8E</option>
+                  <option value="8F">8F</option>
+                  <option value="8G">8G</option>
+                  <option value="8H">8H</option>
+                  <option value="8I">8I</option>
+                  <option value="8J">8J</option>
+                </select>
+              </div>
+              <div class="space-y-1.5">
+                <label for="student-absent-input" class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">No. Absen</label>
+                <select id="student-absent-input" class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 focus:border-indigo-500 outline-none text-sm font-semibold text-slate-800 dark:text-white">
+                  <!-- Diisi otomatis 1-40 oleh JS -->
+                </select>
+              </div>
+            </div>
+          </div>
+          <button type="button" onclick="startQuiz()" class="w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm sm:text-base shadow-lg shadow-indigo-500/25 transition active:scale-95 cursor-pointer">
+            Mulai Kuis Evaluasi &rarr;
+          </button>
+        </div>
+
+        <!-- 2. Layar Pertanyaan Kuis (Wizard 1 per 1) -->
+        <div id="quiz-question-screen" class="hidden max-w-2xl mx-auto space-y-5">
+          <div class="flex items-center justify-between text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300">
+            <span id="quiz-progress-text">Soal 1 dari 10</span>
+            <span id="quiz-live-score" class="px-2.5 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300">Benar: 0</span>
+          </div>
+          <!-- Progress Bar -->
+          <div class="w-full h-2.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+            <div id="quiz-progress-bar" class="h-full bg-gradient-to-r from-indigo-500 to-violet-500 transition-all duration-300" style="width: 10%"></div>
+          </div>
+
+          <div class="space-y-2 pt-2">
+            <span id="quiz-category-badge" class="inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-indigo-100 dark:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300">BRSD</span>
+            <h3 id="quiz-question-text" class="text-base sm:text-lg font-bold text-slate-800 dark:text-white leading-snug"></h3>
+          </div>
+
+          <div id="quiz-options" class="grid grid-cols-1 gap-2.5">
+            <!-- Diisi oleh JS -->
+          </div>
+
+          <div id="quiz-feedback" class="hidden rounded-2xl p-4 text-xs sm:text-sm font-medium leading-relaxed"></div>
+
+          <div class="flex justify-end pt-2">
+            <button id="quiz-next-btn" type="button" onclick="nextQuizQuestion()" class="hidden px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-sm transition active:scale-95 cursor-pointer">
+              Soal Berikutnya &rarr;
+            </button>
+          </div>
+        </div>
+
+        <!-- 3. Layar Hasil / Kartu Raport Standar B -->
+        <div id="quiz-result-screen" class="hidden max-w-xl mx-auto animate-pop-in space-y-5">
+          <div id="raport-standar-b" class="relative rounded-3xl p-6 sm:p-8 text-center bg-gradient-to-br from-indigo-50 via-white to-amber-50 dark:from-slate-800 dark:via-slate-900 dark:to-violet-950 border-2 border-indigo-200 dark:border-indigo-700 shadow-lg space-y-4">
+            <div class="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-widest text-indigo-600 dark:text-indigo-300 bg-white/80 dark:bg-slate-800/80 px-3.5 py-1 rounded-full border border-indigo-200 dark:border-indigo-700">
+              Raport Pencapaian Praktikum
+            </div>
+            <p class="text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300">
+              Modul: <span id="cert-module-name" class="text-indigo-700 dark:text-indigo-300">Lab BRSD #1: Unsur &amp; Jaring-Jaring</span>
+            </p>
+            <div id="rank-icon" class="text-5xl">🏅</div>
+            <div>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Diberikan kepada:</p>
+              <h3 id="cert-student-name" class="text-2xl font-extrabold text-slate-800 dark:text-white mt-0.5">Siswa Hebat</h3>
+              <p id="cert-student-meta" class="text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300 mt-1">Kelas 8A &bull; Absen 1</p>
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-4 pt-1">
+              <div class="bg-white dark:bg-slate-800 rounded-2xl px-5 py-3 border border-slate-200 dark:border-slate-700 shadow-sm min-w-[120px]">
+                <p class="text-[11px] font-bold uppercase text-slate-500 dark:text-slate-400">Skor Akhir</p>
+                <p id="cert-score" class="text-3xl font-extrabold text-indigo-600 dark:text-indigo-400">100%</p>
+                <p id="cert-correct-detail" class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 mt-0.5">10 / 10 Benar</p>
+              </div>
+              <div class="bg-white dark:bg-slate-800 rounded-2xl px-5 py-3 border border-slate-200 dark:border-slate-700 shadow-sm min-w-[160px]">
+                <p class="text-[11px] font-bold uppercase text-slate-500 dark:text-slate-400">Predikat (Rank)</p>
+                <p id="cert-rank-badge" class="text-xl font-extrabold text-amber-600 dark:text-amber-400 mt-1">Mythical Immortal</p>
+              </div>
+            </div>
+            <p id="cert-message" class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed pt-1"></p>
+          </div>
+          <p class="text-center text-xs font-medium text-slate-500 dark:text-slate-400 no-print">
+            Silakan <strong>screenshot</strong> atau cetak kartu raport di atas sebagai bukti penyelesaian modul.
+          </p>
+          <div class="flex flex-wrap justify-center gap-3 no-print">
+            <button type="button" onclick="window.print()" class="px-5 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm transition active:scale-95 cursor-pointer">
+              Cetak / Simpan PDF
+            </button>
+            <button type="button" onclick="resetQuiz()" class="px-6 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-sm transition active:scale-95 cursor-pointer">
+              Ulangi Kuis Evaluasi
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="max-w-6xl w-full mx-auto px-4 py-6 text-center text-xs text-slate-500 dark:text-slate-400 no-print">
+    Lab BRSD #1 &bull; BAB 8 Bangun Ruang Sisi Datar (Kelas 8 SMP) &bull; Dibuat untuk pembelajaran interaktif.
+  </footer>
+
+  <script>
+    // =========================================================
+    // 1. UTILITAS: TEMA DARK/LIGHT, COLLAPSIBLE, & NAVIGASI TAB
+    // =========================================================
+    const htmlEl = document.documentElement;
+    const themeToggle = document.getElementById('theme-toggle');
+    const iconSun = document.getElementById('icon-sun');
+    const iconMoon = document.getElementById('icon-moon');
+    const themeLabel = document.getElementById('theme-label');
+
+    function updateThemeUI() {
+      const isDark = htmlEl.classList.contains('dark');
+      iconSun.classList.toggle('hidden', !isDark);
+      iconMoon.classList.toggle('hidden', isDark);
+      themeLabel.textContent = isDark ? 'Light' : 'Dark';
+      // Gambar ulang SVG agar kontras warna pas
+      renderTab1();
+      renderTab2();
+      renderTab3();
+    }
+
+    themeToggle.addEventListener('click', () => {
+      htmlEl.classList.toggle('dark');
+      updateThemeUI();
+    });
+
+    // Panel Collapsible Bekal
+    const prereqToggle = document.getElementById('prereq-toggle');
+    const prereqBody = document.getElementById('prereq-body');
+    const prereqArrow = document.getElementById('prereq-arrow');
+    prereqToggle.addEventListener('click', () => {
+      const hidden = prereqBody.classList.toggle('hidden');
+      prereqArrow.classList.toggle('rotate-180', !hidden);
+    });
+
+    // Navigasi 4 Tab
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const tabContents = document.querySelectorAll('.tab-content');
+    tabBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.tab;
+        tabBtns.forEach(b => {
+          const active = b === btn;
+          b.className = active
+            ? 'tab-btn active-tab p-3 rounded-xl text-left border transition shadow-sm bg-indigo-600 text-white border-indigo-600'
+            : 'tab-btn p-3 rounded-xl text-left border transition bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-800 hover:border-indigo-400';
+          const span = b.querySelector('span');
+          span.className = active
+            ? 'block text-[11px] font-semibold opacity-85 uppercase tracking-wider'
+            : 'block text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider';
+        });
+        tabContents.forEach(sec => sec.classList.toggle('hidden', sec.id !== target));
+      });
+    });
+
+    // Helper Proyeksi 3D -> 2D sederhana (Rotasi sumbu Y + kemiringan X)
+    function project3D(x, y, z, yawDeg, cx = 210, cy = 148, scale = 1, pitchDeg = 22) {
+      const yaw = (yawDeg * Math.PI) / 180;
+      const pitch = (pitchDeg * Math.PI) / 180;
+      const x1 = x * Math.cos(yaw) + z * Math.sin(yaw);
+      const z1 = -x * Math.sin(yaw) + z * Math.cos(yaw);
+      const y2 = y * Math.cos(pitch) - z1 * Math.sin(pitch);
+      const z2 = y * Math.sin(pitch) + z1 * Math.cos(pitch);
+      return { x: cx + x1 * scale, y: cy - y2 * scale, z: z2 };
+    }
+
+    function ptsStr(pts) {
+      return pts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+    }
+
+    // Helper Penemuan Bertahap
+    function setupSteps(btnId, stepIds) {
+      let current = 0;
+      const btn = document.getElementById(btnId);
+      btn.addEventListener('click', () => {
+        if (current < stepIds.length) {
+          document.getElementById(stepIds[current]).classList.remove('hidden');
+          current++;
+          if (current < stepIds.length) {
+            btn.textContent = `Buka Langkah Berikutnya (${current + 2}/${stepIds.length + 1})`;
+          } else {
+            btn.textContent = 'Semua Langkah Terbuka ✓';
+            btn.disabled = true;
+            btn.className = 'w-full py-2.5 px-4 rounded-xl bg-emerald-600 text-white font-semibold text-sm opacity-90 cursor-default';
+          }
+        }
+      });
+    }
+    setupSteps('t1-next-step', ['t1-step-2', 't1-step-3']);
+    setupSteps('t2-next-step', ['t2-step-2', 't2-step-3']);
+    setupSteps('t3-next-step', ['t3-step-2', 't3-step-3']);
+
+    // =========================================================
+    // 2. TAB 1: MENGENAL & MENGKLASIFIKASI BRSD
+    // =========================================================
+    let t1Shape = 'kubus';
+    let t1Rot = 35;
+    const t1Svg = document.getElementById('t1-svg');
+    const t1Badge = document.getElementById('t1-badge');
+    const t1Info = document.getElementById('t1-info');
+    const t1RotSlider = document.getElementById('t1-rot-slider');
+    const t1RotVal = document.getElementById('t1-rot-val');
+
+    const shapeMeta = {
+      kubus: {
+        name: 'Kubus',
+        desc: '<strong>Kubus</strong> adalah prisma istimewa yang semua sisinya berbentuk <strong>persegi</strong> kongruen (sama bentuk dan ukuran).'
+      },
+      balok: {
+        name: 'Balok',
+        desc: '<strong>Balok</strong> memiliki alas dan tutup sejajar serta 3 pasang sisi berbentuk <strong>persegi panjang</strong> yang saling berhadapan &amp; kongruen.'
+      },
+      prisma3: {
+        name: 'Prisma Segitiga',
+        desc: '<strong>Prisma Segitiga</strong> memiliki alas dan tutup berbentuk <strong>segitiga</strong> yang sejajar &amp; kongruen, dengan 3 sisi tegak persegi panjang.'
+      },
+      limas4: {
+        name: 'Limas Segiempat',
+        desc: '<strong>Limas Segiempat</strong> memiliki 1 alas berbentuk <strong>segiempat</strong> dan 4 sisi tegak berbentuk <strong>segitiga</strong> yang bertemu di satu titik puncak.'
+      }
+    };
+
+    function getShapeGeometry(key) {
+      if (key === 'kubus') {
+        const s = 62;
+        const v = [
+          [-s, -s, -s], [s, -s, -s], [s, -s, s], [-s, -s, s],
+          [-s, s, -s], [s, s, -s], [s, s, s], [-s, s, s]
+        ];
+        const f = [
+          [0, 1, 2, 3], [4, 5, 6, 7],
+          [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]
+        ];
+        return { v, f };
+      }
+      if (key === 'balok') {
+        const x = 86, y = 44, z = 54;
+        const v = [
+          [-x, -y, -z], [x, -y, -z], [x, -y, z], [-x, -y, z],
+          [-x, y, -z], [x, y, -z], [x, y, z], [-x, y, z]
+        ];
+        const f = [
+          [0, 1, 2, 3], [4, 5, 6, 7],
+          [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]
+        ];
+        return { v, f };
+      }
+      if (key === 'prisma3') {
+        const r = 74, h = 64;
+        const v = [];
+        for (let i = 0; i < 3; i++) {
+          const a = (i * 2 * Math.PI) / 3 - Math.PI / 6;
+          v.push([Math.cos(a) * r, -h, Math.sin(a) * r]);
+        }
+        for (let i = 0; i < 3; i++) {
+          const a = (i * 2 * Math.PI) / 3 - Math.PI / 6;
+          v.push([Math.cos(a) * r, h, Math.sin(a) * r]);
+        }
+        const f = [[0, 1, 2], [3, 4, 5], [0, 1, 4, 3], [1, 2, 5, 4], [2, 0, 3, 5]];
+        return { v, f };
+      }
+      // limas4
+      const s = 74, h = 76;
+      const v = [
+        [-s, -56, -s], [s, -56, -s], [s, -56, s], [-s, -56, s],
+        [0, h, 0]
+      ];
+      const f = [[0, 1, 2, 3], [0, 1, 4], [1, 2, 4], [2, 3, 4], [3, 0, 4]];
+      return { v, f };
+    }
+
+    function renderTab1() {
+      const isDark = htmlEl.classList.contains('dark');
+      const { v, f } = getShapeGeometry(t1Shape);
+      const pv = v.map(pt => project3D(pt[0], pt[1], pt[2], t1Rot));
+
+      const facesWithDepth = f.map((indices, idx) => {
+        const avgZ = indices.reduce((acc, i) => acc + pv[i].z, 0) / indices.length;
+        return { indices, avgZ, idx };
+      }).sort((a, b) => a.avgZ - b.avgZ);
+
+      const palette = isDark
+        ? ['rgba(99,102,241,0.35)', 'rgba(139,92,246,0.45)', 'rgba(59,130,246,0.38)', 'rgba(79,70,229,0.52)', 'rgba(99,102,241,0.42)', 'rgba(124,58,237,0.4)']
+        : ['rgba(99,102,241,0.22)', 'rgba(139,92,246,0.30)', 'rgba(59,130,246,0.25)', 'rgba(79,70,229,0.36)', 'rgba(99,102,241,0.28)', 'rgba(124,58,237,0.26)'];
+      const stroke = isDark ? '#a5b4fc' : '#312e81';
+
+      t1Svg.innerHTML = facesWithDepth.map(({ indices, idx }) => {
+        const poly = ptsStr(indices.map(i => pv[i]));
+        return `<polygon points="${poly}" fill="${palette[idx % palette.length]}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round" />`;
+      }).join('');
+    }
+
+    document.querySelectorAll('.t1-shape-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        t1Shape = btn.dataset.shape;
+        document.querySelectorAll('.t1-shape-btn').forEach(b => {
+          const active = b === btn;
+          b.className = active
+            ? 't1-shape-btn px-3 py-2 rounded-xl text-xs font-bold border bg-indigo-600 text-white border-indigo-600 transition'
+            : 't1-shape-btn px-3 py-2 rounded-xl text-xs font-bold border bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-indigo-400 transition';
+        });
+        t1Badge.textContent = shapeMeta[t1Shape].name;
+        t1Info.innerHTML = shapeMeta[t1Shape].desc;
+        renderTab1();
+      });
+    });
+
+    t1RotSlider.addEventListener('input', e => {
+      t1Rot = Number(e.target.value);
+      t1RotVal.innerHTML = `${t1Rot}&deg;`;
+      renderTab1();
+    });
+
+    // =========================================================
+    // 3. TAB 2: DETEKTIF UNSUR (MODE X-RAY)
+    // =========================================================
+    let t2Type = 'prisma';
+    let t2N = 4;
+    let t2HL = 'all';
+    let t2AnimTimer = null;
+    let t2AnimIndex = -1; // -1 = tampilkan semua
+    let t2ShowAll = false;
+    const t2Svg = document.getElementById('t2-svg');
+    const t2Badge = document.getElementById('t2-badge');
+    const t2AnimBadge = document.getElementById('t2-anim-badge');
+    const t2AnimControls = document.getElementById('t2-anim-controls');
+    const t2NVal = document.getElementById('t2-n-val');
+    const t2S = document.getElementById('t2-s-val');
+    const t2R = document.getElementById('t2-r-val');
+    const t2T = document.getElementById('t2-t-val');
+    const t2Euler = document.getElementById('t2-euler-val');
+
+    function stopT2Anim() {
+      if (t2AnimTimer) {
+        clearInterval(t2AnimTimer);
+        t2AnimTimer = null;
+      }
+    }
+
+    function getT2Geometry() {
+      const r = 74, h = 62;
+      const v = [];
+      const f = [];
+      const edges = [];
+
+      if (t2Type === 'prisma') {
+        for (let i = 0; i < t2N; i++) {
+          const a = (i * 2 * Math.PI) / t2N - Math.PI / 6;
+          v.push([Math.cos(a) * r, -h, Math.sin(a) * r]);
+        }
+        for (let i = 0; i < t2N; i++) {
+          const a = (i * 2 * Math.PI) / t2N - Math.PI / 6;
+          v.push([Math.cos(a) * r, h, Math.sin(a) * r]);
+        }
+        f.push(Array.from({ length: t2N }, (_, i) => i));
+        f.push(Array.from({ length: t2N }, (_, i) => i + t2N));
+        for (let i = 0; i < t2N; i++) {
+          const next = (i + 1) % t2N;
+          f.push([i, next, next + t2N, i + t2N]);
+          edges.push([i, next], [i + t2N, next + t2N], [i, i + t2N]);
+        }
+      } else {
+        for (let i = 0; i < t2N; i++) {
+          const a = (i * 2 * Math.PI) / t2N - Math.PI / 6;
+          v.push([Math.cos(a) * r, -54, Math.sin(a) * r]);
+        }
+        v.push([0, 76, 0]); // puncak
+        f.push(Array.from({ length: t2N }, (_, i) => i));
+        for (let i = 0; i < t2N; i++) {
+          const next = (i + 1) % t2N;
+          f.push([i, next, t2N]);
+          edges.push([i, next], [i, t2N]);
+        }
+      }
+      return { v, f, edges };
+    }
+
+    function startT2Anim() {
+      stopT2Anim();
+      t2ShowAll = false;
+      const { f, edges } = getT2Geometry();
+      if (t2HL === 'sisi') {
+        const total = f.length;
+        t2AnimIndex = 0;
+        renderTab2();
+        t2AnimTimer = setInterval(() => {
+          t2AnimIndex++;
+          if (t2AnimIndex >= total) {
+            t2AnimIndex = -1; // tampilkan semua sebentar di akhir
+            t2ShowAll = true;
+            stopT2Anim();
+          }
+          renderTab2();
+        }, 900);
+      } else if (t2HL === 'rusuk') {
+        const total = edges.length;
+        t2AnimIndex = 0;
+        renderTab2();
+        t2AnimTimer = setInterval(() => {
+          t2AnimIndex++;
+          if (t2AnimIndex >= total) {
+            t2AnimIndex = -1; // tampilkan semua sebentar di akhir
+            t2ShowAll = true;
+            stopT2Anim();
+          }
+          renderTab2();
+        }, 800);
+      } else {
+        t2AnimIndex = -1;
+        renderTab2();
+      }
+    }
+
+    function renderTab2() {
+      const isDark = htmlEl.classList.contains('dark');
+      const { v, f, edges } = getT2Geometry();
+      const pv = v.map(pt => project3D(pt[0], pt[1], pt[2], 32, 210, 146, 1, 20));
+      const wireColor = isDark ? '#e2e8f0' : '#0f172a';
+
+      // Tampilkan/sembunyikan tombol kontrol animasi
+      const showControls = t2HL === 'sisi' || t2HL === 'rusuk';
+      t2AnimControls.classList.toggle('hidden', !showControls);
+
+      // Update lencana penghitung langkah
+      if (t2HL === 'sisi') {
+        t2AnimBadge.classList.remove('hidden');
+        t2AnimBadge.textContent = t2AnimIndex >= 0
+          ? `Sisi ${t2AnimIndex + 1} dari ${f.length}`
+          : `Semua Sisi (${f.length})`;
+      } else if (t2HL === 'rusuk') {
+        t2AnimBadge.classList.remove('hidden');
+        t2AnimBadge.textContent = t2AnimIndex >= 0
+          ? `Rusuk ${t2AnimIndex + 1} dari ${edges.length}`
+          : `Semua Rusuk (${edges.length})`;
+      } else {
+        t2AnimBadge.classList.add('hidden');
+      }
+
+      let svgHtml = '';
+
+      // 1. Gambar Sisi (Bidang)
+      f.forEach((idxArr, idx) => {
+        let fill = 'transparent';
+        let stroke = 'none';
+        let sw = 0;
+
+        if (t2HL === 'sisi') {
+          if (t2ShowAll || t2AnimIndex === -1) {
+            fill = 'rgba(6, 182, 212, 0.35)';
+            stroke = isDark ? 'rgba(103, 232, 249, 0.55)' : 'rgba(8, 145, 178, 0.55)';
+            sw = 1;
+          } else if (idx === t2AnimIndex) {
+            fill = 'rgba(6, 182, 212, 0.55)';
+            stroke = isDark ? '#67e8f9' : '#0891b2';
+            sw = 1.6;
+          } else {
+            fill = 'transparent';
+          }
+        }
+        svgHtml += `<polygon points="${ptsStr(idxArr.map(i => pv[i]))}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round" style="transition: fill 0.25s ease;" />`;
+      });
+
+      // 2. Gambar Rusuk
+      edges.forEach(([a, b], idx) => {
+        let edgeStroke = wireColor;
+        let edgeWidth = 1.8;
+        let edgeOpacity = 1;
+
+        if (t2HL === 'sisi') {
+          edgeStroke = isDark ? '#94a3b8' : '#334155';
+          edgeWidth = 1.2;
+          edgeOpacity = 0.45;
+        } else if (t2HL === 'rusuk') {
+          if (t2ShowAll || t2AnimIndex === -1 || idx === t2AnimIndex) {
+            edgeStroke = '#f97316';
+            edgeWidth = 4;
+            edgeOpacity = 1;
+          } else {
+            edgeStroke = isDark ? '#64748b' : '#cbd5e1';
+            edgeWidth = 1.2;
+            edgeOpacity = 0.45;
+          }
+        } else if (t2HL === 'titik') {
+          edgeStroke = isDark ? '#94a3b8' : '#475569';
+          edgeWidth = 1.4;
+          edgeOpacity = 0.65;
+        }
+
+        svgHtml += `<line x1="${pv[a].x.toFixed(1)}" y1="${pv[a].y.toFixed(1)}" x2="${pv[b].x.toFixed(1)}" y2="${pv[b].y.toFixed(1)}" stroke="${edgeStroke}" stroke-width="${edgeWidth}" stroke-opacity="${edgeOpacity}" stroke-linecap="round" style="transition: stroke 0.2s ease, stroke-width 0.2s ease;" />`;
+      });
+
+      // 3. Gambar Titik Sudut (HANYA saat mode Sorot Titik Sudut)
+      if (t2HL === 'titik') {
+        pv.forEach(p => {
+          svgHtml += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="6" fill="#f43f5e" stroke="#fff" stroke-width="1.2" />`;
+        });
+      }
+
+      t2Svg.innerHTML = svgHtml;
+
+      // Update Tabel & Euler
+      const S = t2Type === 'prisma' ? t2N + 2 : t2N + 1;
+      const R = t2Type === 'prisma' ? 3 * t2N : 2 * t2N;
+      const T = t2Type === 'prisma' ? 2 * t2N : t2N + 1;
+      t2Badge.textContent = `${t2Type === 'prisma' ? 'Prisma' : 'Limas'} Segi-${t2N}`;
+      t2NVal.textContent = `n = ${t2N}`;
+      t2S.textContent = S;
+      t2R.textContent = R;
+      t2T.textContent = T;
+      t2Euler.textContent = `${S} + ${T} − ${R} = ${S + T - R} ✓`;
+    }
+
+    document.querySelectorAll('.t2-type-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        t2Type = btn.dataset.type;
+        document.querySelectorAll('.t2-type-btn').forEach(b => {
+          const active = b === btn;
+          b.className = active
+            ? 't2-type-btn flex-1 py-2 px-3 rounded-xl text-xs font-bold border bg-indigo-600 text-white border-indigo-600 transition'
+            : 't2-type-btn flex-1 py-2 px-3 rounded-xl text-xs font-bold border bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-indigo-400 transition';
+        });
+        if (t2HL === 'sisi' || t2HL === 'rusuk') startT2Anim();
+        else { stopT2Anim(); renderTab2(); }
+      });
+    });
+
+    document.getElementById('t2-n-slider').addEventListener('input', e => {
+      t2N = Number(e.target.value);
+      if (t2HL === 'sisi' || t2HL === 'rusuk') startT2Anim();
+      else { stopT2Anim(); renderTab2(); }
+    });
+
+    document.querySelectorAll('.t2-hl-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        t2HL = btn.dataset.hl;
+        document.querySelectorAll('.t2-hl-btn').forEach(b => {
+          const active = b === btn;
+          b.classList.toggle('ring-2', active);
+          b.classList.toggle('ring-indigo-500', active);
+        });
+        if (t2HL === 'sisi' || t2HL === 'rusuk') startT2Anim();
+        else { stopT2Anim(); t2AnimIndex = -1; renderTab2(); }
+      });
+    });
+
+    document.getElementById('t2-replay-btn').addEventListener('click', () => {
+      startT2Anim();
+    });
+
+    document.getElementById('t2-showall-btn').addEventListener('click', () => {
+      stopT2Anim();
+      t2AnimIndex = -1;
+      t2ShowAll = true;
+      renderTab2();
+    });
+
+    // =========================================================
+    // 4. TAB 3: LABORATORIUM JARING-JARING (LIPAT & BUKA)
+    // =========================================================
+    let t3Angle = 0;
+    const t3Svg = document.getElementById('t3-svg');
+    const t3FoldSlider = document.getElementById('t3-fold-slider');
+    const t3FoldVal = document.getElementById('t3-fold-val');
+    const t3Status = document.getElementById('t3-status');
+
+    function rotAroundEdge(pt, origin, axis, deg) {
+      const a = (deg * Math.PI) / 180;
+      const x = pt[0] - origin[0];
+      const y = pt[1] - origin[1];
+      const z = pt[2] - origin[2];
+      let nx = x, ny = y, nz = z;
+      if (axis === 'x') {
+        ny = y * Math.cos(a) - z * Math.sin(a);
+        nz = y * Math.sin(a) + z * Math.cos(a);
+      } else if (axis === 'z') {
+        nx = x * Math.cos(a) - y * Math.sin(a);
+        ny = x * Math.sin(a) + y * Math.cos(a);
+      }
+      return [nx + origin[0], ny + origin[1], nz + origin[2]];
+    }
+
+    function renderTab3() {
+      const isDark = htmlEl.classList.contains('dark');
+      const s = 54;
+      const half = s / 2;
+      const deg = t3Angle;
+
+      // Alas tetap di y = 0
+      const base = [[-half, 0, -half], [half, 0, -half], [half, 0, half], [-half, 0, half]];
+
+      // Sisi depan (engsel z = half)
+      const front = [[-half, 0, half], [half, 0, half], [half, 0, half + s], [-half, 0, half + s]]
+        .map(p => rotAroundEdge(p, [0, 0, half], 'x', -deg));
+
+      // Sisi belakang (engsel z = -half)
+      const back = [[-half, 0, -half], [half, 0, -half], [half, 0, -half - s], [-half, 0, -half - s]]
+        .map(p => rotAroundEdge(p, [0, 0, -half], 'x', deg));
+
+      // Sisi kiri (engsel x = -half)
+      const left = [[-half, 0, -half], [-half, 0, half], [-half - s, 0, half], [-half - s, 0, -half]]
+        .map(p => rotAroundEdge(p, [-half, 0, 0], 'z', -deg));
+
+      // Sisi kanan (engsel x = half)
+      const right = [[half, 0, -half], [half, 0, half], [half + s, 0, half], [half + s, 0, -half]]
+        .map(p => rotAroundEdge(p, [half, 0, 0], 'z', deg));
+
+      // Tutup menempel di ujung sisi belakang
+      const top = [[-half, 0, -half - s], [half, 0, -half - s], [half, 0, -half - 2 * s], [-half, 0, -half - 2 * s]]
+        .map(p => rotAroundEdge(p, [0, 0, -half - s], 'x', deg))
+        .map(p => rotAroundEdge(p, [0, 0, -half], 'x', deg));
+
+      const faces = [
+        { pts: base, color: isDark ? 'rgba(99,102,241,0.65)' : 'rgba(99,102,241,0.55)', label: 'Alas' },
+        { pts: back, color: isDark ? 'rgba(56,189,248,0.45)' : 'rgba(14,165,233,0.38)', label: '' },
+        { pts: left, color: isDark ? 'rgba(56,189,248,0.40)' : 'rgba(14,165,233,0.34)', label: '' },
+        { pts: right, color: isDark ? 'rgba(56,189,248,0.50)' : 'rgba(14,165,233,0.42)', label: '' },
+        { pts: front, color: isDark ? 'rgba(56,189,248,0.55)' : 'rgba(14,165,233,0.46)', label: '' },
+        { pts: top, color: isDark ? 'rgba(16,185,129,0.65)' : 'rgba(16,185,129,0.55)', label: 'Tutup' }
+      ];
+
+      const projected = faces.map(f => {
+        const pp = f.pts.map(pt => project3D(pt[0], pt[1], pt[2], 30, 210, 165, 1.05, 38));
+        const z = pp.reduce((a, b) => a + b.z, 0) / pp.length;
+        return { pp, z, color: f.color, label: f.label };
+      }).sort((a, b) => a.z - b.z);
+
+      const stroke = isDark ? '#e2e8f0' : '#1e293b';
+      t3Svg.innerHTML = projected.map(f => {
+        const cx = f.pp.reduce((a, b) => a + b.x, 0) / f.pp.length;
+        const cy = f.pp.reduce((a, b) => a + b.y, 0) / f.pp.length;
+        const txt = f.label ? `<text x="${cx.toFixed(1)}" y="${(cy + 4).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="700" fill="${isDark ? '#fff' : '#0f172a'}">${f.label}</text>` : '';
+        return `<polygon points="${ptsStr(f.pp)}" fill="${f.color}" stroke="${stroke}" stroke-width="1.8" stroke-linejoin="round" />${txt}`;
+      }).join('');
+    }
+
+    t3FoldSlider.addEventListener('input', e => {
+      t3Angle = Number(e.target.value);
+      t3FoldVal.innerHTML = `${t3Angle}&deg;`;
+      if (t3Angle === 0) t3Status.innerHTML = 'Terbuka (0&deg;)';
+      else if (t3Angle === 90) t3Status.innerHTML = 'Tertutup Sempurna (90&deg;) ✓';
+      else t3Status.innerHTML = `Melipat (${t3Angle}&deg;)`;
+      renderTab3();
+    });
+
+    // Tantangan Cepat: 4 Pola Jaring-Jaring Kubus
+    const netPatterns = [
+      {
+        title: 'Pola A (T / 1-4-1)',
+        valid: true,
+        cells: [[1,0],[0,1],[1,1],[2,1],[3,1],[1,2]],
+        overlap: [],
+        msg: 'VALID! Pola 1-4-1 dengan 1 sayap di kiri & kanan selalu membentuk kubus sempurna.'
+      },
+      {
+        title: 'Pola B (Z / Tangga)',
+        valid: true,
+        cells: [[0,0],[1,0],[1,1],[2,1],[2,2],[3,2]],
+        overlap: [],
+        msg: 'VALID! Pola 2-2-2 (tangga) ini adalah salah satu dari 11 jaring kubus yang sah.'
+      },
+      {
+        title: 'Pola C (Jebakan 1)',
+        valid: false,
+        cells: [[0,0],[1,0],[0,1],[1,1],[2,1],[3,1]],
+        overlap: [[0,0],[1,0]],
+        msg: 'TUMPANG TINDIH! Dua persegi di baris atas berada di sisi yang sama sehingga akan bertabrakan saat dilipat.'
+      },
+      {
+        title: 'Pola D (Jebakan 2)',
+        valid: false,
+        cells: [[0,0],[1,0],[2,0],[1,1],[2,1],[3,1]],
+        overlap: [[0,0],[2,0]],
+        msg: 'TUMPANG TINDIH! Susunan baris atas tidak tepat sehingga tidak bisa menutup sisi berlawanan dengan rapi.'
+      }
+    ];
+
+    const challengeGrid = document.getElementById('t3-challenge-grid');
+    challengeGrid.innerHTML = netPatterns.map((p, idx) => {
+      const rects = p.cells.map(([c, r]) => {
+        const isOv = p.overlap.some(([oc, or]) => oc === c && or === r);
+        return `<rect data-ov="${isOv}" x="${c * 24 + 12}" y="${r * 24 + 12}" width="22" height="22" rx="3" fill="#818cf8" fill-opacity="0.35" stroke="#4f46e5" stroke-width="1.5" />`;
+      }).join('');
+      return `
+        <button type="button" data-idx="${idx}" class="net-card text-left p-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 hover:border-indigo-400 transition cursor-pointer flex flex-col gap-2">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-xs">${p.title}</span>
+            <span class="net-badge text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300">Cek</span>
+          </div>
+          <svg viewBox="0 0 120 96" class="w-full h-24">${rects}</svg>
+          <p class="net-msg text-[11px] text-slate-500 dark:text-slate-400 hidden leading-snug"></p>
+        </button>
+      `;
+    }).join('');
+
+    document.querySelectorAll('.net-card').forEach(card => {
+      card.addEventListener('click', () => {
+        const p = netPatterns[Number(card.dataset.idx)];
+        const badge = card.querySelector('.net-badge');
+        const msg = card.querySelector('.net-msg');
+        msg.textContent = p.msg;
+        msg.classList.remove('hidden');
+
+        if (p.valid) {
+          card.classList.add('border-emerald-500', 'bg-emerald-50/50', 'dark:bg-emerald-950/30');
+          badge.textContent = 'VALID ✓';
+          badge.className = 'net-badge text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/60 dark:text-emerald-300';
+          card.querySelectorAll('rect').forEach(r => {
+            r.setAttribute('fill', '#10b981');
+            r.setAttribute('stroke', '#047857');
+          });
+        } else {
+          card.classList.add('border-rose-500', 'bg-rose-50/50', 'dark:bg-rose-950/30');
+          badge.textContent = 'SALAH ✗';
+          badge.className = 'net-badge text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 dark:bg-rose-900/60 dark:text-rose-300';
+          card.querySelectorAll('rect').forEach(r => {
+            if (r.dataset.ov === 'true') {
+              r.setAttribute('fill', '#f43f5e');
+              r.setAttribute('stroke', '#be123c');
+            }
+          });
+        }
+      });
+    });
+
+    // =========================================================
+    // 5. TAB 4: KUIS EVALUASI & RAPORT STANDAR B
+    // =========================================================
+    const quizQuestions = [
+      {
+        cat: 'Klasifikasi BRSD',
+        q: 'Manakah di bawah ini yang BUKAN termasuk bangun ruang sisi datar?',
+        options: ['Kubus', 'Tabung', 'Prisma segilima', 'Limas segitiga'],
+        ans: 1,
+        exp: 'Tabung memiliki selimut melengkung sehingga termasuk Bangun Ruang Sisi Lengkung, bukan sisi datar.'
+      },
+      {
+        cat: 'Ciri BRSD',
+        q: 'Ciri utama yang membedakan Prisma dengan Limas adalah...',
+        options: [
+          'Prisma tidak punya titik sudut',
+          'Alas dan tutup Prisma sejajar serta kongruen, sedangkan Limas memiliki satu titik puncak',
+          'Limas memiliki sisi tegak berbentuk persegi panjang',
+          'Prisma hanya memiliki satu sisi alas'
+        ],
+        ans: 1,
+        exp: 'Prisma punya sepasang alas & tutup kongruen, sedangkan limas hanya punya 1 alas dan sisi tegaknya segitiga yang bertemu di titik puncak.'
+      },
+      {
+        cat: 'Unsur Prisma',
+        q: 'Berapakah jumlah rusuk pada Prisma segilima (n = 5)?',
+        options: ['10 rusuk', '12 rusuk', '15 rusuk', '18 rusuk'],
+        ans: 2,
+        exp: 'Rumus rusuk prisma segi-n adalah R = 3n. Jadi 3 × 5 = 15 rusuk.'
+      },
+      {
+        cat: 'Unsur Limas',
+        q: 'Berapakah jumlah sisi dan titik sudut pada Limas segienam (n = 6)?',
+        options: ['6 sisi & 6 titik sudut', '7 sisi & 7 titik sudut', '8 sisi & 12 titik sudut', '7 sisi & 12 titik sudut'],
+        ans: 1,
+        exp: 'Pada limas segi-n, S = n + 1 = 7 dan T = n + 1 = 7.'
+      },
+      {
+        cat: 'Teorema Euler',
+        q: 'Suatu bangun ruang sisi datar memiliki 8 sisi dan 12 titik sudut. Berdasarkan Teorema Euler, berapakah jumlah rusuknya?',
+        options: ['16 rusuk', '18 rusuk', '20 rusuk', '22 rusuk'],
+        ans: 1,
+        exp: 'S + T = R + 2 → 8 + 12 = R + 2 → 20 = R + 2 → R = 18 rusuk.'
+      },
+      {
+        cat: 'Unsur Prisma',
+        q: 'Jumlah rusuk sebuah prisma adalah 24. Jenis prisma tersebut adalah...',
+        options: ['Prisma segienam', 'Prisma segidelapan', 'Prisma segisepuluh', 'Prisma segiduabelas'],
+        ans: 1,
+        exp: 'R = 3n → 24 = 3n → n = 8. Jadi prisma segidelapan.'
+      },
+      {
+        cat: 'Jaring-Jaring',
+        q: 'Berapa banyak seluruh variasi jaring-jaring kubus yang valid?',
+        options: ['6 jenis', '8 jenis', '11 jenis', '12 jenis'],
+        ans: 2,
+        exp: 'Kubus memiliki tepat 11 variasi jaring-jaring berbeda yang valid.'
+      },
+      {
+        cat: 'Jaring-Jaring',
+        q: 'Pada jaring-jaring kubus pola 1-4-1 yang memiliki 4 persegi berderet lurus sebagai dinding, posisi sayap alas dan tutup harus...',
+        options: [
+          'Keduanya berada di sisi atas deretan',
+          'Satu di sisi atas dan satu di sisi bawah deretan',
+          'Bersebelahan di ujung kanan saja',
+          'Digabung membentuk persegi 2×2'
+        ],
+        ans: 1,
+        exp: 'Agar tidak tumpang tindih saat dilipat, satu sayap (alas) dan satu sayap (tutup) harus berada di sisi berlawanan dari deretan 4 persegi.'
+      },
+      {
+        cat: 'Jaring-Jaring',
+        q: 'Jika persegi A, B, C, D berderet lurus pada jaring-jaring kubus, sisi yang berhadapan langsung dengan B saat dilipat menjadi kubus adalah...',
+        options: ['A', 'C', 'D', 'Sayap atas'],
+        ans: 2,
+        exp: 'Dalam deretan 4 persegi (A-B-C-D), sisi yang berhadapan selalu berselang satu persegi: A↔C dan B↔D.'
+      },
+      {
+        cat: 'Analisis Jaring',
+        q: 'Mengapa tidak semua rangkaian 6 persegi yang saling terhubung bisa membentuk kubus?',
+        options: [
+          'Karena luas persegi tidak selalu sama',
+          'Karena saat dilipat bisa terjadi sisi yang saling tumpang tindih dan sisi lain kosong',
+          'Karena kubus hanya membutuhkan 5 persegi',
+          'Karena jaring-jaring kubus harus berbentuk segitiga'
+        ],
+        ans: 1,
+        exp: 'Rangkaian 6 persegi yang salah menempatkan sayap akan bertabrakan (tumpang tindih) ketika dilipat 90°.'
+      }
+    ];
+
+    const MODULE_TITLE = 'Lab BRSD #1: Unsur & Jaring-Jaring';
+    let currentQIdx = 0;
+    let correctCount = 0;
+    let answeredCurrent = false;
+    let studentName = 'Siswa Hebat';
+    let studentClass = '8A';
+    let studentAbsent = '1';
+
+    function initAbsentDropdown() {
+      const absentSelect = document.getElementById('student-absent-input');
+      if (!absentSelect) return;
+      absentSelect.innerHTML = '';
+      for (let i = 1; i <= 40; i++) {
+        const opt = document.createElement('option');
+        opt.value = i;
+        opt.textContent = i;
+        absentSelect.appendChild(opt);
+      }
+    }
+
+    function startQuiz() {
+      const input = document.getElementById('student-name-input').value.trim();
+      studentName = input || 'Siswa Hebat';
+      studentClass = document.getElementById('student-class-input').value || '8A';
+      studentAbsent = document.getElementById('student-absent-input').value || '1';
+      currentQIdx = 0;
+      correctCount = 0;
+      document.getElementById('quiz-start-screen').classList.add('hidden');
+      document.getElementById('quiz-result-screen').classList.add('hidden');
+      document.getElementById('quiz-question-screen').classList.remove('hidden');
+      renderQuizQuestion();
+    }
+
+    function renderQuizQuestion() {
+      answeredCurrent = false;
+      const q = quizQuestions[currentQIdx];
+      const total = quizQuestions.length;
+      document.getElementById('quiz-progress-text').textContent = `Soal ${currentQIdx + 1} dari ${total}`;
+      document.getElementById('quiz-live-score').textContent = `Benar: ${correctCount}`;
+      document.getElementById('quiz-progress-bar').style.width = `${((currentQIdx + 1) / total) * 100}%`;
+      document.getElementById('quiz-category-badge').textContent = q.cat;
+      document.getElementById('quiz-question-text').textContent = q.q;
+      document.getElementById('quiz-feedback').classList.add('hidden');
+      document.getElementById('quiz-next-btn').classList.add('hidden');
+
+      const optContainer = document.getElementById('quiz-options');
+      optContainer.innerHTML = '';
+      const letters = ['A', 'B', 'C', 'D'];
+      q.options.forEach((opt, i) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.id = `q-opt-${i}`;
+        btn.className = 'text-left px-4 py-3 rounded-2xl bg-slate-50 dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 hover:border-indigo-400 dark:hover:border-indigo-500 text-sm font-semibold text-slate-700 dark:text-slate-200 transition flex items-center gap-3 cursor-pointer';
+        btn.innerHTML = `<span class="w-7 h-7 shrink-0 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-xs font-extrabold text-indigo-600 dark:text-indigo-400">${letters[i]}</span><span>${opt}</span>`;
+        btn.onclick = () => selectQuizOption(i);
+        optContainer.appendChild(btn);
+      });
+    }
+
+    function selectQuizOption(selectedIdx) {
+      if (answeredCurrent) return;
+      answeredCurrent = true;
+      const q = quizQuestions[currentQIdx];
+      const fb = document.getElementById('quiz-feedback');
+      fb.classList.remove('hidden');
+
+      for (let i = 0; i < q.options.length; i++) {
+        const btn = document.getElementById(`q-opt-${i}`);
+        btn.classList.add('pointer-events-none');
+        if (i === q.ans) {
+          btn.className = 'text-left px-4 py-3 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 border-2 border-emerald-500 text-sm font-bold text-emerald-800 dark:text-emerald-200 flex items-center gap-3';
+        } else if (i === selectedIdx) {
+          btn.className = 'text-left px-4 py-3 rounded-2xl bg-rose-50 dark:bg-rose-950/60 border-2 border-rose-500 text-sm font-semibold text-rose-800 dark:text-rose-200 flex items-center gap-3';
+        }
+      }
+
+      if (selectedIdx === q.ans) {
+        correctCount++;
+        document.getElementById('quiz-live-score').textContent = `Benar: ${correctCount}`;
+        fb.className = 'rounded-2xl p-4 text-xs sm:text-sm font-medium leading-relaxed bg-emerald-50 dark:bg-emerald-950/50 text-emerald-900 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800';
+        fb.innerHTML = `✅ <strong>Benar!</strong> ${q.exp}`;
+      } else {
+        fb.className = 'rounded-2xl p-4 text-xs sm:text-sm font-medium leading-relaxed bg-rose-50 dark:bg-rose-950/50 text-rose-900 dark:text-rose-200 border border-rose-200 dark:border-rose-800';
+        fb.innerHTML = `❌ <strong>Belum tepat.</strong> ${q.exp}`;
+      }
+
+      const nextBtn = document.getElementById('quiz-next-btn');
+      nextBtn.textContent = currentQIdx === quizQuestions.length - 1 ? 'Lihat Raport & Peringkat 🏆' : 'Soal Berikutnya →';
+      nextBtn.classList.remove('hidden');
+    }
+
+    function nextQuizQuestion() {
+      if (currentQIdx < quizQuestions.length - 1) {
+        currentQIdx++;
+        renderQuizQuestion();
+      } else {
+        showQuizResult();
+      }
+    }
+
+    /* Raport Standar B: Skala Persentase (0-100) */
+    function getRankInfo(score) {
+      if (score === 100) return { name: 'Mythical Immortal', icon: '👑', color: 'text-rose-600 dark:text-rose-400', msg: 'Sempurna! Penguasaanmu tentang unsur BRSD, Teorema Euler, dan jaring-jaring benar-benar tanpa cela!' };
+      if (score >= 90) return { name: 'Mythical Glory', icon: '🌟', color: 'text-fuchsia-600 dark:text-fuchsia-400', msg: 'Luar biasa tinggi! Hanya sedikit lagi menuju kesempurnaan mutlak.' };
+      if (score >= 80) return { name: 'Mythic', icon: '🏆', color: 'text-amber-600 dark:text-amber-400', msg: 'Selamat! Kamu sudah menembus peringkat Mythic dalam memahami Lab BRSD #1!' };
+      if (score >= 70) return { name: 'Legend', icon: '⚡', color: 'text-violet-600 dark:text-violet-400', msg: 'Keren sekali! Pemahamanmu sudah sangat solid. Coba sedikit lagi untuk meraih Mythic!' };
+      if (score >= 50) return { name: 'Epic', icon: '🛡️', color: 'text-teal-600 dark:text-teal-400', msg: 'Bagus! Kamu menguasai sebagian besar materi. Tinjau ulang beberapa konsep BRSD agar makin mantap.' };
+      if (score >= 20) return { name: 'Elite', icon: '⚔️', color: 'text-indigo-600 dark:text-indigo-400', msg: 'Terus semangat berlatih! Pelajari kembali simulasi Tab 1–3 untuk naik peringkat lebih tinggi.' };
+      return { name: 'Warrior', icon: '🔰', color: 'text-slate-600 dark:text-slate-300', msg: 'Jangan menyerah! Pelajari kembali eksperimen di Tab 1–3 lalu coba ulangi kuisnya.' };
+    }
+
+    function showQuizResult() {
+      const total = quizQuestions.length;
+      const score = Math.round((correctCount / total) * 100);
+      const rank = getRankInfo(score);
+
+      document.getElementById('quiz-question-screen').classList.add('hidden');
+      document.getElementById('quiz-result-screen').classList.remove('hidden');
+
+      document.getElementById('cert-module-name').textContent = MODULE_TITLE;
+      document.getElementById('cert-student-name').textContent = studentName;
+      document.getElementById('cert-student-meta').textContent = `Kelas ${studentClass} • Absen ${studentAbsent}`;
+      document.getElementById('cert-score').textContent = `${score}%`;
+      document.getElementById('cert-correct-detail').textContent = `${correctCount} / ${total} Benar`;
+      document.getElementById('rank-icon').textContent = rank.icon;
+
+      const rankBadge = document.getElementById('cert-rank-badge');
+      rankBadge.textContent = rank.name;
+      rankBadge.className = `text-xl font-extrabold mt-1 ${rank.color}`;
+      document.getElementById('cert-message').textContent = rank.msg;
+
+      if (score >= 80) {
+        launchConfetti();
+      }
+    }
+
+    function resetQuiz() {
+      document.getElementById('quiz-result-screen').classList.add('hidden');
+      document.getElementById('quiz-start-screen').classList.remove('hidden');
+    }
+
+    // =========================================================
+    // 6. EFEK KONFETI CANVAS SEDERHANA (TANPA LIBRARY EKSTERNAL)
+    // =========================================================
+    function launchConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ['#6366f1', '#8b5cf6', '#10b981', '#f59e0b', '#f43f5e', '#38bdf8'];
+      const pieces = Array.from({ length: 120 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * canvas.height * 0.4,
+        w: 6 + Math.random() * 6,
+        h: 8 + Math.random() * 8,
+        vy: 2.5 + Math.random() * 3.5,
+        vx: -1.5 + Math.random() * 3,
+        rot: Math.random() * Math.PI * 2,
+        vr: -0.1 + Math.random() * 0.2,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      }));
+
+      let frames = 0;
+      function tick() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vr;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        });
+        frames++;
+        if (frames < 220) requestAnimationFrame(tick);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      requestAnimationFrame(tick);
+    }
+
+    // Inisialisasi Awal
+    renderTab1();
+    renderTab2();
+    renderTab3();
+    initAbsentDropdown();
+  </script>
+</body>
+</html>

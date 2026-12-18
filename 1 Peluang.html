@@ -1,0 +1,1354 @@
+<!DOCTYPE html>
+<html lang="id" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lab Peluang #1: Ruang Sampel &amp; Titik Sampel</title>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .tab-content { animation: fadeIn 0.28s ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Animasi 3D Lempar Koin */
+    .coin-slot {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      perspective: 700px;
+    }
+    .coin-3d {
+      display: inline-flex;
+      transform-style: preserve-3d;
+      will-change: transform;
+    }
+    .coin-shadow {
+      width: 54px;
+      height: 12px;
+      border-radius: 9999px;
+      background: radial-gradient(ellipse at center, rgba(15, 23, 42, 0.38) 0%, rgba(15, 23, 42, 0) 72%);
+      will-change: transform, opacity;
+    }
+    .dark .coin-shadow {
+      background: radial-gradient(ellipse at center, rgba(148, 163, 184, 0.32) 0%, rgba(148, 163, 184, 0) 72%);
+    }
+    @keyframes coinToss3D {
+      0%   { transform: translateY(0px) rotateX(0deg) rotateY(0deg) scale(1); }
+      20%  { transform: translateY(-58px) rotateX(360deg) rotateY(140deg) scale(1.06); }
+      45%  { transform: translateY(-96px) rotateX(900deg) rotateY(280deg) scale(1.12); }
+      72%  { transform: translateY(-48px) rotateX(1440deg) rotateY(330deg) scale(1.05); }
+      88%  { transform: translateY(-10px) rotateX(1710deg) rotateY(355deg) scale(1.02); }
+      100% { transform: translateY(0px) rotateX(1800deg) rotateY(360deg) scale(1); }
+    }
+    @keyframes coinShadowPulse {
+      0%   { transform: scaleX(1) scaleY(1); opacity: 0.9; }
+      20%  { transform: scaleX(0.65) scaleY(0.65); opacity: 0.45; }
+      45%  { transform: scaleX(0.38) scaleY(0.38); opacity: 0.22; }
+      72%  { transform: scaleX(0.68) scaleY(0.68); opacity: 0.48; }
+      88%  { transform: scaleX(0.92) scaleY(0.92); opacity: 0.8; }
+      100% { transform: scaleX(1) scaleY(1); opacity: 0.9; }
+    }
+    .animate-coin-toss {
+      animation: coinToss3D 0.95s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+    }
+    .animate-coin-shadow {
+      animation: coinShadowPulse 0.95s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+    }
+
+    /* Animasi Kocok Dadu Singkat */
+    @keyframes diceShake {
+      0%   { transform: rotate(0deg) translate(0, 0) scale(1); }
+      18%  { transform: rotate(-16deg) translate(-6px, -12px) scale(1.05); }
+      38%  { transform: rotate(18deg) translate(8px, -20px) scale(1.08); }
+      58%  { transform: rotate(-14deg) translate(-5px, -10px) scale(1.04); }
+      78%  { transform: rotate(10deg) translate(4px, -4px) scale(1.02); }
+      100% { transform: rotate(0deg) translate(0, 0) scale(1); }
+    }
+    .animate-dice-shake {
+      animation: diceShake 0.58s ease-in-out forwards;
+    }
+
+    @keyframes popBounce {
+      0% { transform: scale(0.88); opacity: 0.7; }
+      60% { transform: scale(1.06); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .pop-anim { animation: popBounce 0.32s ease-out; }
+
+    @keyframes popIn {
+      0% { transform: scale(0.92); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop-in {
+      animation: popIn 0.35s ease-out forwards;
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 50;
+    }
+    @media print {
+      body * { visibility: hidden; }
+      #raport-standar-b, #raport-standar-b * { visibility: visible; }
+      #raport-standar-b {
+        position: fixed;
+        inset: 0;
+        margin: auto;
+        width: 90%;
+        height: fit-content;
+        box-shadow: none !important;
+        border: 3px solid #2563eb !important;
+      }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 min-h-screen flex flex-col">
+
+  <!-- Canvas Konfeti Mandiri -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- 1. HEADER STICKY BERGRADIEN (INDIGO -> PURPLE -> TEAL) -->
+  <header class="sticky top-0 z-40 bg-gradient-to-r from-indigo-600 via-purple-600 to-teal-600 text-white shadow-lg no-print">
+    <div class="max-w-6xl mx-auto px-4 py-3.5 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-white/15 backdrop-blur flex items-center justify-center shrink-0 border border-white/20">
+          <!-- Ikon Dadu Inline SVG -->
+          <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="4"></rect>
+            <circle cx="8.5" cy="8.5" r="1.2" fill="currentColor"></circle>
+            <circle cx="15.5" cy="8.5" r="1.2" fill="currentColor"></circle>
+            <circle cx="12" cy="12" r="1.2" fill="currentColor"></circle>
+            <circle cx="8.5" cy="15.5" r="1.2" fill="currentColor"></circle>
+            <circle cx="15.5" cy="15.5" r="1.2" fill="currentColor"></circle>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-xl font-extrabold tracking-tight leading-tight">Lab Peluang #1: Ruang Sampel &amp; Titik Sampel</h1>
+          <p class="text-xs sm:text-sm text-indigo-100 font-medium leading-tight">BAB 9 &bull; Matematika Kelas 8</p>
+        </div>
+      </div>
+
+      <!-- Tombol Toggle Dark/Light Mode -->
+      <button id="theme-toggle" type="button" aria-label="Ganti Tema"
+        class="p-2.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 transition flex items-center gap-2 shrink-0 cursor-pointer">
+        <svg id="icon-sun" class="w-5 h-5 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="5"></circle>
+          <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path>
+        </svg>
+        <svg id="icon-moon" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+        <span id="theme-label" class="hidden sm:inline text-xs font-semibold">Dark</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="max-w-6xl w-full mx-auto px-4 py-6 flex-1 space-y-5">
+
+    <!-- NAVIGASI 4 TAB UTAMA (TANPA PANEL BEKAL KARENA FILE 1) -->
+    <nav class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 no-print" role="tablist">
+      <button type="button" data-tab="tab1" class="tab-btn p-3 rounded-xl text-left border transition shadow-sm bg-indigo-600 text-white border-indigo-600 cursor-pointer">
+        <span class="block text-[11px] font-semibold opacity-85 uppercase tracking-wider">Tab 1</span>
+        <span class="block font-bold text-sm leading-tight mt-0.5">Ruang Sampel (S) &amp; n(S)</span>
+      </button>
+      <button type="button" data-tab="tab2" class="tab-btn p-3 rounded-xl text-left border transition bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-800 hover:border-indigo-400 cursor-pointer">
+        <span class="block text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider">Tab 2</span>
+        <span class="block font-bold text-sm leading-tight mt-0.5">Diagram Pohon &amp; Tabel Silang</span>
+      </button>
+      <button type="button" data-tab="tab3" class="tab-btn p-3 rounded-xl text-left border transition bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-800 hover:border-indigo-400 cursor-pointer">
+        <span class="block text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider">Tab 3</span>
+        <span class="block font-bold text-sm leading-tight mt-0.5">Titik Sampel &amp; Kejadian A</span>
+      </button>
+      <button type="button" data-tab="tab4" class="tab-btn p-3 rounded-xl text-left border transition bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-800 hover:border-indigo-400 cursor-pointer">
+        <span class="block text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider">Tab 4</span>
+        <span class="block font-bold text-sm leading-tight mt-0.5">Ringkasan, Kuis &amp; Peringkat</span>
+      </button>
+    </nav>
+
+    <!-- ===================================================== -->
+    <!-- TAB 1: KONSEP RUANG SAMPEL (S) & n(S)                 -->
+    <!-- ===================================================== -->
+    <section id="tab1" class="tab-content space-y-6">
+      <div class="grid lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="font-bold text-base sm:text-lg">Eksperimen Pelemparan Acak</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Pilih benda percobaan, lempar secara acak, lalu hitung seluruh anggota <strong>S</strong>.</p>
+            </div>
+            <span id="t1-ns-badge" class="px-3 py-1 rounded-full text-xs font-extrabold bg-indigo-100 text-indigo-700 dark:bg-indigo-900/50 dark:text-indigo-300 whitespace-nowrap">n(S) = 2</span>
+          </div>
+
+          <!-- Pemilih Benda -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <button type="button" data-exp="1k" class="t1-exp-btn py-2.5 px-2 rounded-xl text-xs font-bold border bg-indigo-600 text-white border-indigo-600 transition cursor-pointer">
+              1 Koin<span class="block text-[10px] opacity-85 font-semibold">n(S) = 2</span>
+            </button>
+            <button type="button" data-exp="2k" class="t1-exp-btn py-2.5 px-2 rounded-xl text-xs font-bold border bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-indigo-400 transition cursor-pointer">
+              2 Koin<span class="block text-[10px] text-slate-500 dark:text-slate-400 font-semibold">n(S) = 4</span>
+            </button>
+            <button type="button" data-exp="3k" class="t1-exp-btn py-2.5 px-2 rounded-xl text-xs font-bold border bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-indigo-400 transition cursor-pointer">
+              3 Koin<span class="block text-[10px] text-slate-500 dark:text-slate-400 font-semibold">n(S) = 8</span>
+            </button>
+            <button type="button" data-exp="1d" class="t1-exp-btn py-2.5 px-2 rounded-xl text-xs font-bold border bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-indigo-400 transition cursor-pointer">
+              1 Dadu<span class="block text-[10px] text-slate-500 dark:text-slate-400 font-semibold">n(S) = 6</span>
+            </button>
+          </div>
+
+          <!-- Panggung Hasil Visual Koin / Dadu (ruang atas ekstra agar animasi melambung lega) -->
+          <div class="pt-16 pb-6 px-6 rounded-2xl bg-gradient-to-br from-slate-50 to-indigo-50/60 dark:from-slate-950 dark:to-indigo-950/30 border border-slate-200 dark:border-slate-800 flex flex-col items-center justify-end min-h-[225px] gap-4 overflow-hidden">
+            <div id="t1-stage" class="flex flex-wrap items-end justify-center gap-6"></div>
+            <p id="t1-result-text" class="text-xs sm:text-sm font-bold text-indigo-700 dark:text-indigo-300 text-center">
+              Klik <strong>"Lempar Acak!"</strong> untuk melihat hasil percobaan.
+            </p>
+          </div>
+
+          <!-- Tombol Aksi -->
+          <div class="flex flex-wrap gap-2">
+            <button id="t1-roll-btn" type="button" class="flex-1 min-w-[140px] py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 hover:bg-indigo-700 text-white transition shadow-sm cursor-pointer disabled:opacity-60 disabled:cursor-wait">
+              &#127922; Lempar Acak!
+            </button>
+            <button id="t1-count-btn" type="button" class="flex-1 min-w-[160px] py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold bg-teal-600 hover:bg-teal-700 text-white transition shadow-sm cursor-pointer">
+              &#9654; Hitung Semua Anggota
+            </button>
+            <button id="t1-reset-btn" type="button" class="py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 transition cursor-pointer">
+              Reset
+            </button>
+          </div>
+
+          <!-- Daftar Himpunan S = {...} -->
+          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Himpunan Ruang Sampel (S)</span>
+              <span id="t1-counter" class="text-xs font-mono font-bold text-teal-600 dark:text-teal-400">Siap dihitung</span>
+            </div>
+            <div id="t1-sample-list" class="flex flex-wrap gap-2"></div>
+            <div id="t1-set-notation" class="text-xs sm:text-sm font-mono font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-900 p-3 rounded-xl border border-slate-200 dark:border-slate-700 overflow-x-auto whitespace-nowrap"></div>
+          </div>
+        </div>
+
+        <!-- Penemuan Bertahap (3 Langkah Interaktif) -->
+        <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 space-y-4">
+          <div>
+            <h2 class="font-bold text-base sm:text-lg">Penemuan Bertahap</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Klik setiap langkah untuk membuka konsep utamanya secara bertahap.</p>
+          </div>
+
+          <div class="space-y-3">
+            <div class="rounded-xl border border-indigo-200 dark:border-indigo-900 overflow-hidden">
+              <button type="button" data-disc="1" class="disc-btn w-full px-4 py-3 flex items-center justify-between text-left bg-indigo-50/70 dark:bg-indigo-950/40 font-bold text-sm text-indigo-800 dark:text-indigo-200 cursor-pointer">
+                <span>Langkah 1: Apa itu Percobaan Acak?</span>
+                <span class="disc-arrow transition-transform">&#9662;</span>
+              </button>
+              <div id="disc-1" class="px-4 py-3 text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed bg-white dark:bg-slate-900">
+                <strong>Percobaan acak</strong> adalah suatu percobaan (seperti melempar koin atau dadu) yang <em>hasilnya tidak dapat dipastikan sebelum dilakukan</em>, tetapi semua kemungkinan hasilnya sudah diketahui.
+              </div>
+            </div>
+
+            <div class="rounded-xl border border-purple-200 dark:border-purple-900 overflow-hidden">
+              <button type="button" data-disc="2" class="disc-btn w-full px-4 py-3 flex items-center justify-between text-left bg-purple-50/70 dark:bg-purple-950/40 font-bold text-sm text-purple-800 dark:text-purple-200 cursor-pointer">
+                <span>Langkah 2: Beda S dan n(S)</span>
+                <span class="disc-arrow transition-transform">&#9662;</span>
+              </button>
+              <div id="disc-2" class="hidden px-4 py-3 text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed bg-white dark:bg-slate-900">
+                <strong>Ruang Sampel (S)</strong> adalah <em>himpunan</em> semua hasil yang mungkin terjadi, ditulis dalam kurung kurawal <span class="font-mono font-bold">{...}</span>. Setiap anggota tunggal di dalamnya disebut <strong>titik sampel</strong>. Sedangkan <strong>n(S)</strong> adalah <em>banyaknya anggota</em> (angka jumlah) di dalam himpunan S tersebut.
+              </div>
+            </div>
+
+            <div class="rounded-xl border border-teal-200 dark:border-teal-900 overflow-hidden">
+              <button type="button" data-disc="3" class="disc-btn w-full px-4 py-3 flex items-center justify-between text-left bg-teal-50/70 dark:bg-teal-950/40 font-bold text-sm text-teal-800 dark:text-teal-200 cursor-pointer">
+                <span>Langkah 3: Pola Banyak Anggota</span>
+                <span class="disc-arrow transition-transform">&#9662;</span>
+              </button>
+              <div id="disc-3" class="hidden px-4 py-3 text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed bg-white dark:bg-slate-900 space-y-2">
+                <p>Perhatikan pola pada pelemparan koin:</p>
+                <div class="font-mono text-xs bg-slate-50 dark:bg-slate-800 p-2.5 rounded-lg space-y-1">
+                  <div>1 koin &rarr; <strong>2<sup>1</sup> = 2</strong></div>
+                  <div>2 koin &rarr; 2 &times; 2 = <strong>2<sup>2</sup> = 4</strong></div>
+                  <div>3 koin &rarr; 2 &times; 2 &times; 2 = <strong>2<sup>3</sup> = 8</strong></div>
+                </div>
+                <p>Makin banyak benda yang dilempar bersamaan, <strong>n(S)</strong> merupakan hasil kali banyak kemungkinan setiap benda!</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- TAB 2: DIAGRAM POHON, TABEL SILANG & ATURAN PERKALIAN -->
+    <!-- ===================================================== -->
+    <section id="tab2" class="tab-content hidden space-y-6">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="font-bold text-base sm:text-lg">Metode Menentukan Ruang Sampel Gabungan</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Pilih metode visualisasi di bawah ini, lalu klik cabang atau sel tabel untuk menyorot pasangan hasilnya.</p>
+          </div>
+        </div>
+
+        <!-- Pemilih 3 Simulasi Tab 2 -->
+        <div class="grid sm:grid-cols-3 gap-2.5">
+          <button type="button" data-t2="tree" class="t2-mode-btn p-3 rounded-xl text-left border bg-indigo-600 text-white border-indigo-600 transition cursor-pointer">
+            <span class="block text-[11px] font-semibold opacity-85">Diagram Pohon</span>
+            <span class="block font-bold text-sm">3 Koin (n(S) = 8)</span>
+          </button>
+          <button type="button" data-t2="dice2" class="t2-mode-btn p-3 rounded-xl text-left border bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-indigo-400 transition cursor-pointer">
+            <span class="block text-[11px] font-semibold text-indigo-600 dark:text-indigo-400">Tabel Silang 6&times;6</span>
+            <span class="block font-bold text-sm">2 Dadu (n(S) = 36)</span>
+          </button>
+          <button type="button" data-t2="coindice" class="t2-mode-btn p-3 rounded-xl text-left border bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-indigo-400 transition cursor-pointer">
+            <span class="block text-[11px] font-semibold text-indigo-600 dark:text-indigo-400">Tabel Silang 2&times;6</span>
+            <span class="block font-bold text-sm">1 Koin &amp; 1 Dadu (n(S) = 12)</span>
+          </button>
+        </div>
+
+        <!-- Kotak Penekanan Aturan Perkalian -->
+        <div id="t2-rule-box" class="p-4 rounded-2xl bg-gradient-to-r from-indigo-50 to-teal-50 dark:from-indigo-950/50 dark:to-teal-950/40 border border-indigo-200 dark:border-indigo-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Aturan Perkalian: n(S) = n<sub>1</sub> &times; n<sub>2</sub> &times; &hellip;</span>
+            <p id="t2-rule-desc" class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 mt-0.5">Setiap koin memiliki 2 kemungkinan hasil (G atau A).</p>
+          </div>
+          <div id="t2-rule-formula" class="px-4 py-2 rounded-xl bg-white dark:bg-slate-900 border border-indigo-300 dark:border-indigo-700 font-mono font-extrabold text-sm sm:text-base text-indigo-700 dark:text-indigo-300 whitespace-nowrap self-start sm:self-center">
+            n(S) = 2 &times; 2 &times; 2 = 8
+          </div>
+        </div>
+
+        <!-- 1. DIAGRAM POHON 3 KOIN -->
+        <div id="t2-panel-tree" class="space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 dark:text-slate-400">
+            <span>Klik salah satu <strong>Titik Sampel</strong> di sebelah kanan diagram untuk menyorot jalurnya dari Titik Awal.</span>
+            <span id="t2-tree-info" class="font-bold text-amber-600 dark:text-amber-400">Belum ada jalur dipilih</span>
+          </div>
+          <div class="w-full overflow-x-auto rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-3">
+            <svg id="t2-tree-svg" viewBox="0 0 680 340" class="w-full min-w-[560px] h-auto"></svg>
+          </div>
+        </div>
+
+        <!-- 2. TABEL SILANG 2 DADU (6x6) -->
+        <div id="t2-panel-dice2" class="hidden space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+            <span class="text-slate-600 dark:text-slate-400">Klik sel mana saja untuk melihat pasangan <strong>(Dadu I, Dadu II)</strong> dan jumlah kedua matanya.</span>
+            <span id="t2-dice2-info" class="px-3 py-1 rounded-full font-bold bg-indigo-100 text-indigo-700 dark:bg-indigo-900/50 dark:text-indigo-300 whitespace-nowrap">Pilih salah satu sel</span>
+          </div>
+          <div class="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-700">
+            <table id="t2-dice2-table" class="w-full min-w-[480px] text-center text-xs sm:text-sm border-collapse"></table>
+          </div>
+        </div>
+
+        <!-- 3. TABEL SILANG 1 KOIN & 1 DADU (2x6) -->
+        <div id="t2-panel-coindice" class="hidden space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+            <span class="text-slate-600 dark:text-slate-400">Klik sel untuk menyorot pasangan hasil <strong>Koin &amp; Dadu</strong>.</span>
+            <span id="t2-cd-info" class="px-3 py-1 rounded-full font-bold bg-teal-100 text-teal-700 dark:bg-teal-900/50 dark:text-teal-300 whitespace-nowrap">Pilih salah satu sel</span>
+          </div>
+          <div class="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-700">
+            <table id="t2-cd-table" class="w-full min-w-[440px] text-center text-xs sm:text-sm border-collapse"></table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- TAB 3: TITIK SAMPEL & KEJADIAN A — n(A)               -->
+    <!-- ===================================================== -->
+    <section id="tab3" class="tab-content hidden space-y-6">
+      <!-- Kasus 1: Pelemparan 1 Dadu -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="font-bold text-base sm:text-lg">1. Kejadian pada Pelemparan 1 Dadu</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">S = {1, 2, 3, 4, 5, 6} &bull; Pilih filter kejadian A untuk menyorot titik sampel yang memenuhi.</p>
+          </div>
+          <span id="t3d1-badge" class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300 whitespace-nowrap">n(A) = 3</span>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <button type="button" data-f="ganjil" class="t3d1-btn px-3.5 py-2 rounded-xl text-xs font-bold border bg-emerald-600 text-white border-emerald-600 transition cursor-pointer">Mata Dadu Ganjil</button>
+          <button type="button" data-f="genap" class="t3d1-btn px-3.5 py-2 rounded-xl text-xs font-bold border bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-emerald-400 transition cursor-pointer">Mata Dadu Genap</button>
+          <button type="button" data-f="prima" class="t3d1-btn px-3.5 py-2 rounded-xl text-xs font-bold border bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-emerald-400 transition cursor-pointer">Bilangan Prima (1 bukan prima!)</button>
+          <button type="button" data-f="gt4" class="t3d1-btn px-3.5 py-2 rounded-xl text-xs font-bold border bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-emerald-400 transition cursor-pointer">Lebih dari 4</button>
+        </div>
+
+        <div id="t3d1-grid" class="grid grid-cols-3 sm:grid-cols-6 gap-2.5"></div>
+        <div id="t3d1-out" class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 font-mono text-xs sm:text-sm"></div>
+      </div>
+
+      <!-- Kasus 2: Pelemparan 3 Koin -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="font-bold text-base sm:text-lg">2. Kejadian pada Pelemparan 3 Koin</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">S = {GGG, GGA, GAG, GAA, AGG, AGA, AAG, AAA} &bull; n(S) = 8</p>
+          </div>
+          <span id="t3k3-badge" class="px-3 py-1 rounded-full text-xs font-extrabold bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300 whitespace-nowrap">n(A) = 3</span>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <button type="button" data-f="2g1a" class="t3k3-btn px-3.5 py-2 rounded-xl text-xs font-bold border bg-amber-500 text-white border-amber-500 transition cursor-pointer">Tepat 2 Gambar &amp; 1 Angka</button>
+          <button type="button" data-f="min2a" class="t3k3-btn px-3.5 py-2 rounded-xl text-xs font-bold border bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-amber-400 transition cursor-pointer">Minimal 2 Angka</button>
+          <button type="button" data-f="allsame" class="t3k3-btn px-3.5 py-2 rounded-xl text-xs font-bold border bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-amber-400 transition cursor-pointer">Semua Sama (GGG / AAA)</button>
+        </div>
+
+        <div id="t3k3-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+        <div id="t3k3-out" class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 font-mono text-xs sm:text-sm"></div>
+      </div>
+
+      <!-- Kasus 3: Pelemparan 2 Dadu (Tabel 6x6) -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="font-bold text-base sm:text-lg">3. Kejadian pada Pelemparan 2 Dadu (Tabel 6&times;6)</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Filter cepat untuk menemukan pasangan mata dadu yang memenuhi syarat.</p>
+          </div>
+          <span id="t3d2-badge" class="px-3 py-1 rounded-full text-xs font-extrabold bg-orange-100 text-orange-800 dark:bg-orange-900/50 dark:text-orange-300 whitespace-nowrap">n(A) = 3</span>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <button type="button" data-f="sum4" class="t3d2-btn px-3.5 py-2 rounded-xl text-xs font-bold border bg-orange-500 text-white border-orange-500 transition cursor-pointer">Jumlah Mata Dadu = 4</button>
+          <button type="button" data-f="sum5" class="t3d2-btn px-3.5 py-2 rounded-xl text-xs font-bold border bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-orange-400 transition cursor-pointer">Jumlah Mata Dadu = 5</button>
+          <button type="button" data-f="sum7" class="t3d2-btn px-3.5 py-2 rounded-xl text-xs font-bold border bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-orange-400 transition cursor-pointer">Jumlah Mata Dadu = 7</button>
+          <button type="button" data-f="kembar" class="t3d2-btn px-3.5 py-2 rounded-xl text-xs font-bold border bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-orange-400 transition cursor-pointer">Mata Dadu Kembar (sama)</button>
+        </div>
+
+        <div class="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-700">
+          <table id="t3d2-table" class="w-full min-w-[460px] text-center text-xs sm:text-sm border-collapse"></table>
+        </div>
+
+        <div id="t3d2-out" class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 font-mono text-xs sm:text-sm"></div>
+
+        <!-- Catatan Penting (1,3) != (3,1) -->
+        <div class="p-3.5 rounded-xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 text-xs sm:text-sm text-amber-900 dark:text-amber-200 leading-relaxed">
+          <strong>Catatan Penting:</strong> Pada pelemparan 2 dadu, <strong>(1, 3)</strong> dan <strong>(3, 1)</strong> dihitung sebagai <strong>2 titik sampel yang berbeda</strong> karena urutan bendanya berbeda: pada <strong>(1, 3)</strong> Dadu I muncul 1 dan Dadu II muncul 3, sedangkan pada <strong>(3, 1)</strong> Dadu I muncul 3 dan Dadu II muncul 1.
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- TAB 4: RINGKASAN, KUIS & UJI PERINGKAT                -->
+    <!-- ===================================================== -->
+    <section id="tab4" class="tab-content hidden space-y-6">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 space-y-4">
+        <h2 class="font-bold text-lg">Ringkasan Konsep &amp; Tabel Perbandingan Ruang Sampel</h2>
+        <div class="grid md:grid-cols-3 gap-3 text-xs sm:text-sm">
+          <div class="p-3.5 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-900">
+            <strong class="text-indigo-700 dark:text-indigo-300 block mb-1">Ruang Sampel (S)</strong>
+            Himpunan seluruh hasil yang mungkin terjadi dari suatu percobaan acak.
+          </div>
+          <div class="p-3.5 rounded-xl bg-purple-50/70 dark:bg-purple-950/40 border border-purple-200 dark:border-purple-900">
+            <strong class="text-purple-700 dark:text-purple-300 block mb-1">Aturan Perkalian</strong>
+            <span class="font-mono font-bold">n(S) = n<sub>1</sub> &times; n<sub>2</sub> &times; &hellip;</span> untuk percobaan gabungan bersamaan.
+          </div>
+          <div class="p-3.5 rounded-xl bg-teal-50/70 dark:bg-teal-950/40 border border-teal-200 dark:border-teal-900">
+            <strong class="text-teal-700 dark:text-teal-300 block mb-1">Titik Sampel Kejadian A</strong>
+            Kejadian A adalah himpunan bagian dari S. Banyak anggotanya ditulis <span class="font-mono font-bold">n(A)</span>.
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full min-w-[600px] text-left text-xs sm:text-sm border-collapse">
+            <thead>
+              <tr class="bg-indigo-50 dark:bg-indigo-950/60 text-indigo-800 dark:text-indigo-200">
+                <th class="p-3 px-4 rounded-tl-xl font-bold whitespace-nowrap">Percobaan</th>
+                <th class="p-3 px-4 font-bold whitespace-nowrap">Metode Utama</th>
+                <th class="p-3 px-4 font-bold whitespace-nowrap">Aturan Perkalian</th>
+                <th class="p-3 px-4 rounded-tr-xl font-bold whitespace-nowrap">n(S)</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+              <tr>
+                <td class="p-3 px-4 font-semibold whitespace-nowrap">1 Koin</td>
+                <td class="p-3 px-4 whitespace-nowrap">Daftar anggota {G, A}</td>
+                <td class="p-3 px-4 font-mono whitespace-nowrap">2<sup>1</sup></td>
+                <td class="p-3 px-4 font-mono font-bold text-indigo-600 dark:text-indigo-400 whitespace-nowrap">2</td>
+              </tr>
+              <tr>
+                <td class="p-3 px-4 font-semibold whitespace-nowrap">2 Koin</td>
+                <td class="p-3 px-4 whitespace-nowrap">Daftar / Diagram Pohon</td>
+                <td class="p-3 px-4 font-mono whitespace-nowrap">2 &times; 2</td>
+                <td class="p-3 px-4 font-mono font-bold text-indigo-600 dark:text-indigo-400 whitespace-nowrap">4</td>
+              </tr>
+              <tr>
+                <td class="p-3 px-4 font-semibold whitespace-nowrap">3 Koin</td>
+                <td class="p-3 px-4 whitespace-nowrap">Diagram Pohon</td>
+                <td class="p-3 px-4 font-mono whitespace-nowrap">2 &times; 2 &times; 2</td>
+                <td class="p-3 px-4 font-mono font-bold text-indigo-600 dark:text-indigo-400 whitespace-nowrap">8</td>
+              </tr>
+              <tr>
+                <td class="p-3 px-4 font-semibold whitespace-nowrap">1 Dadu</td>
+                <td class="p-3 px-4 whitespace-nowrap">Daftar {1, 2, 3, 4, 5, 6}</td>
+                <td class="p-3 px-4 font-mono whitespace-nowrap">6<sup>1</sup></td>
+                <td class="p-3 px-4 font-mono font-bold text-teal-600 dark:text-teal-400 whitespace-nowrap">6</td>
+              </tr>
+              <tr>
+                <td class="p-3 px-4 font-semibold whitespace-nowrap">2 Dadu</td>
+                <td class="p-3 px-4 whitespace-nowrap">Tabel Silang 6&times;6</td>
+                <td class="p-3 px-4 font-mono whitespace-nowrap">6 &times; 6</td>
+                <td class="p-3 px-4 font-mono font-bold text-teal-600 dark:text-teal-400 whitespace-nowrap">36</td>
+              </tr>
+              <tr>
+                <td class="p-3 px-4 font-semibold whitespace-nowrap">1 Koin + 1 Dadu</td>
+                <td class="p-3 px-4 whitespace-nowrap">Tabel Silang 2&times;6</td>
+                <td class="p-3 px-4 font-mono whitespace-nowrap">2 &times; 6</td>
+                <td class="p-3 px-4 font-mono font-bold text-purple-600 dark:text-purple-400 whitespace-nowrap">12</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Area Kuis Evaluasi Interaktif & Uji Peringkat (RAPORT STANDAR B - 3 Layar Terpisah) -->
+      <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-8 shadow-sm border border-slate-200 dark:border-slate-800">
+
+        <!-- 1. Layar Mulai Kuis -->
+        <div id="quiz-start-screen" class="max-w-xl mx-auto text-center space-y-5 py-4">
+          <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 text-white flex items-center justify-center text-3xl shadow-md">
+            🏆
+          </div>
+          <div class="space-y-1.5">
+            <span class="inline-block px-3 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 text-xs font-bold uppercase tracking-wider">Lab Peluang #1</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-800 dark:text-white">Uji Peringkat Ruang Sampel &amp; Kejadian</h2>
+            <p class="text-sm text-slate-600 dark:text-slate-300">
+              Isi identitasmu lalu jawab <strong>10 soal evaluasi</strong> (ruang sampel, aturan perkalian, diagram pohon, tabel silang, dan n(A)) untuk mendapatkan raport pencapaianmu!
+            </p>
+          </div>
+          <!-- Form Identitas Standar B: Nama, Kelas 8A-8J, Absen 1-40 -->
+          <div class="text-left space-y-3 bg-slate-50 dark:bg-slate-800/50 p-4 rounded-2xl border border-slate-200 dark:border-slate-700">
+            <div class="space-y-1.5">
+              <label for="student-name-input" class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">Nama Lengkap Siswa</label>
+              <input id="student-name-input" type="text" placeholder="Contoh: Raka Pratama" class="w-full px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 focus:border-indigo-500 outline-none text-sm font-semibold text-slate-800 dark:text-white">
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div class="space-y-1.5">
+                <label for="student-class-input" class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">Kelas</label>
+                <select id="student-class-input" class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 focus:border-indigo-500 outline-none text-sm font-semibold text-slate-800 dark:text-white">
+                  <option value="8A">8A</option>
+                  <option value="8B">8B</option>
+                  <option value="8C">8C</option>
+                  <option value="8D">8D</option>
+                  <option value="8E">8E</option>
+                  <option value="8F">8F</option>
+                  <option value="8G">8G</option>
+                  <option value="8H">8H</option>
+                  <option value="8I">8I</option>
+                  <option value="8J">8J</option>
+                </select>
+              </div>
+              <div class="space-y-1.5">
+                <label for="student-absent-input" class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">No. Absen</label>
+                <select id="student-absent-input" class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 focus:border-indigo-500 outline-none text-sm font-semibold text-slate-800 dark:text-white">
+                  <!-- Diisi otomatis 1-40 oleh JS -->
+                </select>
+              </div>
+            </div>
+          </div>
+          <button type="button" onclick="startQuiz()" class="w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm sm:text-base shadow-lg shadow-indigo-500/25 transition active:scale-95 cursor-pointer">
+            Mulai Kuis Evaluasi &rarr;
+          </button>
+        </div>
+
+        <!-- 2. Layar Pertanyaan Kuis (Wizard 1 per 1) -->
+        <div id="quiz-question-screen" class="hidden max-w-2xl mx-auto space-y-5">
+          <div class="flex items-center justify-between text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300">
+            <span id="quiz-progress-text">Soal 1 dari 10</span>
+            <span id="quiz-live-score" class="px-2.5 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300">Benar: 0</span>
+          </div>
+          <!-- Progress Bar -->
+          <div class="w-full h-2.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+            <div id="quiz-progress-bar" class="h-full bg-gradient-to-r from-indigo-500 to-purple-500 transition-all duration-300" style="width: 10%"></div>
+          </div>
+
+          <div class="space-y-2 pt-2">
+            <span id="quiz-category-badge" class="inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-indigo-100 dark:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300">Peluang</span>
+            <h3 id="quiz-question-text" class="text-base sm:text-lg font-bold text-slate-800 dark:text-white leading-snug"></h3>
+          </div>
+
+          <div id="quiz-options" class="grid grid-cols-1 gap-2.5">
+            <!-- Diisi oleh JS -->
+          </div>
+
+          <div id="quiz-feedback" class="hidden rounded-2xl p-4 text-xs sm:text-sm font-medium leading-relaxed"></div>
+
+          <div class="flex justify-end pt-2">
+            <button id="quiz-next-btn" type="button" onclick="nextQuizQuestion()" class="hidden px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-sm transition active:scale-95 cursor-pointer">
+              Soal Berikutnya &rarr;
+            </button>
+          </div>
+        </div>
+
+        <!-- 3. Layar Hasil / Kartu Raport Standar B -->
+        <div id="quiz-result-screen" class="hidden max-w-xl mx-auto animate-pop-in space-y-5">
+          <div id="raport-standar-b" class="relative rounded-3xl p-6 sm:p-8 text-center bg-gradient-to-br from-indigo-50 via-white to-amber-50 dark:from-slate-800 dark:via-slate-900 dark:to-purple-950 border-2 border-indigo-200 dark:border-indigo-700 shadow-lg space-y-4">
+            <div class="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-widest text-indigo-600 dark:text-indigo-300 bg-white/80 dark:bg-slate-800/80 px-3.5 py-1 rounded-full border border-indigo-200 dark:border-indigo-700">
+              Raport Pencapaian Praktikum
+            </div>
+            <p class="text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300">
+              Modul: <span id="cert-module-name" class="text-indigo-700 dark:text-indigo-300">Lab Peluang #1: Ruang Sampel &amp; Titik Sampel</span>
+            </p>
+            <div id="rank-icon" class="text-5xl">🏅</div>
+            <div>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Diberikan kepada:</p>
+              <h3 id="cert-student-name" class="text-2xl font-extrabold text-slate-800 dark:text-white mt-0.5">Siswa Hebat</h3>
+              <p id="cert-student-meta" class="text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300 mt-1">Kelas 8A &bull; Absen 1</p>
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-4 pt-1">
+              <div class="bg-white dark:bg-slate-800 rounded-2xl px-5 py-3 border border-slate-200 dark:border-slate-700 shadow-sm min-w-[120px]">
+                <p class="text-[11px] font-bold uppercase text-slate-500 dark:text-slate-400">Skor Akhir</p>
+                <p id="cert-score" class="text-3xl font-extrabold text-indigo-600 dark:text-indigo-400">100%</p>
+                <p id="cert-correct-detail" class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 mt-0.5">10 / 10 Benar</p>
+              </div>
+              <div class="bg-white dark:bg-slate-800 rounded-2xl px-5 py-3 border border-slate-200 dark:border-slate-700 shadow-sm min-w-[160px]">
+                <p class="text-[11px] font-bold uppercase text-slate-500 dark:text-slate-400">Predikat (Rank)</p>
+                <p id="cert-rank-badge" class="text-xl font-extrabold text-amber-600 dark:text-amber-400 mt-1">Mythical Immortal</p>
+              </div>
+            </div>
+            <p id="cert-message" class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed pt-1"></p>
+          </div>
+          <p class="text-center text-xs font-medium text-slate-500 dark:text-slate-400 no-print">
+            Silakan <strong>screenshot</strong> atau cetak kartu raport di atas sebagai bukti penyelesaian modul.
+          </p>
+          <div class="flex flex-wrap justify-center gap-3 no-print">
+            <button type="button" onclick="window.print()" class="px-5 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm transition active:scale-95 cursor-pointer">
+              Cetak / Simpan PDF
+            </button>
+            <button type="button" onclick="resetQuiz()" class="px-6 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-sm transition active:scale-95 cursor-pointer">
+              Ulangi Kuis Evaluasi
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="max-w-6xl w-full mx-auto px-4 py-6 text-center text-xs text-slate-500 dark:text-slate-400 no-print">
+    Lab Peluang #1 &bull; BAB 9 Peluang (Matematika Kelas 8)
+  </footer>
+
+  <script>
+    // =========================================================
+    // 1. UTILITAS GLOBAL, TEMA & NAVIGASI TAB
+    // =========================================================
+    let countTimer = null;
+    let rollTimer = null;
+    function stopCountAnim() {
+      if (countTimer) { clearInterval(countTimer); countTimer = null; }
+      if (rollTimer) { clearTimeout(rollTimer); rollTimer = null; }
+      const rb = document.getElementById('t1-roll-btn');
+      if (rb) rb.disabled = false;
+    }
+
+    const htmlEl = document.documentElement;
+    document.getElementById('theme-toggle').addEventListener('click', () => {
+      htmlEl.classList.toggle('dark');
+      const isDark = htmlEl.classList.contains('dark');
+      document.getElementById('icon-sun').classList.toggle('hidden', !isDark);
+      document.getElementById('icon-moon').classList.toggle('hidden', isDark);
+      document.getElementById('theme-label').textContent = isDark ? 'Light' : 'Dark';
+      renderTree();
+    });
+
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const tabContents = document.querySelectorAll('.tab-content');
+    tabBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        stopCountAnim();
+        const target = btn.dataset.tab;
+        tabBtns.forEach(b => {
+          const active = b === btn;
+          b.className = active
+            ? 'tab-btn p-3 rounded-xl text-left border transition shadow-sm bg-indigo-600 text-white border-indigo-600 cursor-pointer'
+            : 'tab-btn p-3 rounded-xl text-left border transition bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-800 hover:border-indigo-400 cursor-pointer';
+          b.querySelector('span').className = active
+            ? 'block text-[11px] font-semibold opacity-85 uppercase tracking-wider'
+            : 'block text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider';
+        });
+        tabContents.forEach(sec => sec.classList.toggle('hidden', sec.id !== target));
+      });
+    });
+
+    // Helper SVG Koin (dengan wadah 3D + bayangan elips) & Dadu
+    function coinSVG(face, tossing = false, delayMs = 0) {
+      const isG = face === 'G';
+      const bg = isG ? '#0d9488' : '#d97706';
+      const ring = isG ? '#99f6e4' : '#fde68a';
+      const label = isG ? 'G' : 'A';
+      const sub = isG ? 'GAMBAR' : 'ANGKA';
+      const tossCls = tossing ? 'animate-coin-toss' : 'pop-anim';
+      const shadowCls = tossing ? 'animate-coin-shadow' : '';
+      const delayStyle = tossing && delayMs ? `style="animation-delay:${delayMs}ms;"` : '';
+      return `
+        <div class="coin-slot">
+          <div class="coin-3d ${tossCls}" ${delayStyle}>
+            <svg viewBox="0 0 80 80" class="w-16 h-16 sm:w-20 sm:h-20 drop-shadow-md">
+              <circle cx="40" cy="40" r="36" fill="${bg}" stroke="${ring}" stroke-width="4" />
+              <circle cx="40" cy="40" r="28" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1.5" stroke-dasharray="3 2" />
+              <text x="40" y="45" text-anchor="middle" font-size="26" font-weight="800" fill="#ffffff">${label}</text>
+              <text x="40" y="61" text-anchor="middle" font-size="8" font-weight="700" fill="${ring}" letter-spacing="0.5">${sub}</text>
+            </svg>
+          </div>
+          <div class="coin-shadow ${shadowCls}" ${delayStyle}></div>
+        </div>
+      `;
+    }
+
+    function dieSVG(num, shaking = false) {
+      const pips = {
+        1: [[40, 40]],
+        2: [[24, 24], [56, 56]],
+        3: [[24, 24], [40, 40], [56, 56]],
+        4: [[24, 24], [56, 24], [24, 56], [56, 56]],
+        5: [[24, 24], [56, 24], [40, 40], [24, 56], [56, 56]],
+        6: [[24, 22], [56, 22], [24, 40], [56, 40], [24, 58], [56, 58]]
+      }[num];
+      const cls = shaking ? 'animate-dice-shake' : 'pop-anim';
+      return `
+        <div class="coin-slot">
+          <div class="${cls}">
+            <svg viewBox="0 0 80 80" class="w-16 h-16 sm:w-20 sm:h-20 drop-shadow-md">
+              <rect x="6" y="6" width="68" height="68" rx="16" fill="#ffffff" stroke="#4f46e5" stroke-width="4" />
+              ${pips.map(([cx, cy]) => `<circle cx="${cx}" cy="${cy}" r="6.5" fill="#1e293b" />`).join('')}
+            </svg>
+          </div>
+          <div class="coin-shadow"></div>
+        </div>
+      `;
+    }
+
+    // =========================================================
+    // 2. TAB 1: KONSEP RUANG SAMPEL (S) & n(S)
+    // =========================================================
+    const expData = {
+      '1k': { label: '1 Koin', items: ['G', 'A'] },
+      '2k': { label: '2 Koin', items: ['GG', 'GA', 'AG', 'AA'] },
+      '3k': { label: '3 Koin', items: ['GGG', 'GGA', 'GAG', 'GAA', 'AGG', 'AGA', 'AAG', 'AAA'] },
+      '1d': { label: '1 Dadu', items: ['1', '2', '3', '4', '5', '6'] }
+    };
+    let curExp = '1k';
+
+    function renderTab1(highlightIdx = -1, resultItems = null, animate = false) {
+      const data = expData[curExp];
+      document.getElementById('t1-ns-badge').textContent = `n(S) = ${data.items.length}`;
+      document.getElementById('t1-set-notation').textContent = `S = { ${data.items.join(', ')} }   |   n(S) = ${data.items.length}`;
+
+      const listEl = document.getElementById('t1-sample-list');
+      listEl.innerHTML = data.items.map((item, i) => {
+        const active = i === highlightIdx;
+        return `
+          <span class="px-3.5 py-2 rounded-xl font-mono font-bold text-sm border transition ${
+            active
+              ? 'bg-amber-400 text-slate-900 border-amber-500 scale-110 shadow-md'
+              : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700'
+          }">${item}</span>
+        `;
+      }).join('');
+
+      if (resultItems) {
+        const stage = document.getElementById('t1-stage');
+        if (curExp === '1d') {
+          stage.innerHTML = dieSVG(Number(resultItems), animate);
+        } else {
+          stage.innerHTML = resultItems.split('').map((ch, idx) => coinSVG(ch, animate, idx * 70)).join('');
+        }
+      }
+    }
+
+    function initTab1Stage() {
+      const stage = document.getElementById('t1-stage');
+      if (curExp === '1k') stage.innerHTML = coinSVG('G', false);
+      else if (curExp === '2k') stage.innerHTML = coinSVG('G', false) + coinSVG('A', false);
+      else if (curExp === '3k') stage.innerHTML = coinSVG('G', false) + coinSVG('G', false) + coinSVG('A', false);
+      else stage.innerHTML = dieSVG(5, false);
+    }
+
+    document.querySelectorAll('.t1-exp-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        stopCountAnim();
+        curExp = btn.dataset.exp;
+        document.querySelectorAll('.t1-exp-btn').forEach(b => {
+          const active = b === btn;
+          b.className = active
+            ? 't1-exp-btn py-2.5 px-2 rounded-xl text-xs font-bold border bg-indigo-600 text-white border-indigo-600 transition cursor-pointer'
+            : 't1-exp-btn py-2.5 px-2 rounded-xl text-xs font-bold border bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-indigo-400 transition cursor-pointer';
+          b.querySelector('span').className = active
+            ? 'block text-[10px] opacity-85 font-semibold'
+            : 'block text-[10px] text-slate-500 dark:text-slate-400 font-semibold';
+        });
+        document.getElementById('t1-counter').textContent = 'Siap dihitung';
+        document.getElementById('t1-result-text').innerHTML = `Klik <strong>"Lempar Acak!"</strong> untuk melempar ${expData[curExp].label}.`;
+        initTab1Stage();
+        renderTab1(-1);
+      });
+    });
+
+    document.getElementById('t1-roll-btn').addEventListener('click', () => {
+      stopCountAnim();
+      const rollBtn = document.getElementById('t1-roll-btn');
+      const items = expData[curExp].items;
+      const idx = Math.floor(Math.random() * items.length);
+      const picked = items[idx];
+      const isDice = curExp === '1d';
+      const totalDuration = isDice ? 620 : (980 + (picked.length - 1) * 70);
+
+      rollBtn.disabled = true;
+      document.getElementById('t1-counter').textContent = isDice ? 'Mengocok dadu...' : 'Koin dilempar ke atas...';
+      document.getElementById('t1-result-text').innerHTML = isDice ? 'Dadu sedang dikocok...' : 'Koin melambung &amp; berputar di udara...';
+
+      renderTab1(-1, picked, true);
+
+      rollTimer = setTimeout(() => {
+        rollBtn.disabled = false;
+        rollTimer = null;
+        renderTab1(idx);
+        document.getElementById('t1-counter').textContent = `Muncul: ${picked}`;
+        document.getElementById('t1-result-text').innerHTML = `Hasil lemparan: <strong class="font-mono text-base">${picked}</strong> (disorot di himpunan S)`;
+      }, totalDuration);
+    });
+
+    document.getElementById('t1-count-btn').addEventListener('click', () => {
+      stopCountAnim();
+      const items = expData[curExp].items;
+      let i = 0;
+      document.getElementById('t1-counter').textContent = `Titik 1 dari ${items.length}`;
+      renderTab1(0, items[0], false);
+      countTimer = setInterval(() => {
+        i++;
+        if (i >= items.length) {
+          stopCountAnim();
+          document.getElementById('t1-counter').textContent = `Selesai! Total n(S) = ${items.length}`;
+          return;
+        }
+        document.getElementById('t1-counter').textContent = `Titik ${i + 1} dari ${items.length}`;
+        renderTab1(i, items[i], false);
+      }, 650);
+    });
+
+    document.getElementById('t1-reset-btn').addEventListener('click', () => {
+      stopCountAnim();
+      document.getElementById('t1-counter').textContent = 'Siap dihitung';
+      document.getElementById('t1-result-text').innerHTML = 'Klik <strong>"Lempar Acak!"</strong> untuk melihat hasil percobaan.';
+      initTab1Stage();
+      renderTab1(-1);
+    });
+
+    // Penemuan Bertahap
+    document.querySelectorAll('.disc-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.disc;
+        const body = document.getElementById(`disc-${id}`);
+        body.classList.toggle('hidden');
+      });
+    });
+
+    // =========================================================
+    // 3. TAB 2: DIAGRAM POHON, TABEL SILANG & ATURAN PERKALIAN
+    // =========================================================
+    let selectedTreePath = '';
+
+    function renderTree() {
+      const isDark = htmlEl.classList.contains('dark');
+      const lineDef = isDark ? '#475569' : '#94a3b8';
+      const nodeBg = isDark ? '#0f172a' : '#ffffff';
+      const txtDef = isDark ? '#e2e8f0' : '#0f172a';
+      const activeC = '#f59e0b';
+
+      const x0 = 56, x1 = 185, x2 = 335, x3 = 485, xEnd = 595;
+      const yStart = 170;
+      const leaves = ['GGG', 'GGA', 'GAG', 'GAA', 'AGG', 'AGA', 'AAG', 'AAA'];
+      const leafY = i => 32 + i * 39;
+
+      const y2 = [
+        (leafY(0) + leafY(1)) / 2,
+        (leafY(2) + leafY(3)) / 2,
+        (leafY(4) + leafY(5)) / 2,
+        (leafY(6) + leafY(7)) / 2
+      ];
+      const y1 = [(y2[0] + y2[1]) / 2, (y2[2] + y2[3]) / 2];
+
+      const isPath = prefix => selectedTreePath && selectedTreePath.startsWith(prefix);
+
+      let svg = `
+        <text x="${x0}" y="18" text-anchor="middle" font-size="11" font-weight="700" fill="#6366f1">Awal</text>
+        <text x="${x1}" y="18" text-anchor="middle" font-size="11" font-weight="700" fill="#6366f1">Koin I</text>
+        <text x="${x2}" y="18" text-anchor="middle" font-size="11" font-weight="700" fill="#6366f1">Koin II</text>
+        <text x="${x3}" y="18" text-anchor="middle" font-size="11" font-weight="700" fill="#6366f1">Koin III</text>
+        <text x="${xEnd}" y="18" text-anchor="middle" font-size="11" font-weight="700" fill="#0d9488">Titik Sampel</text>
+      `;
+
+      ['G', 'A'].forEach((c1, i1) => {
+        const hi = isPath(c1);
+        svg += `<line x1="${x0}" y1="${yStart}" x2="${x1}" y2="${y1[i1]}" stroke="${hi ? activeC : lineDef}" stroke-width="${hi ? 3.5 : 1.8}" />`;
+      });
+
+      ['G', 'A'].forEach((c1, i1) => {
+        ['G', 'A'].forEach((c2, i2) => {
+          const idx = i1 * 2 + i2;
+          const p = c1 + c2;
+          const hi = isPath(p);
+          svg += `<line x1="${x1}" y1="${y1[i1]}" x2="${x2}" y2="${y2[idx]}" stroke="${hi ? activeC : lineDef}" stroke-width="${hi ? 3.5 : 1.8}" />`;
+        });
+      });
+
+      leaves.forEach((lf, i) => {
+        const p2Idx = Math.floor(i / 2);
+        const hi = selectedTreePath === lf;
+        svg += `<line x1="${x2}" y1="${y2[p2Idx]}" x2="${x3}" y2="${leafY(i)}" stroke="${hi ? activeC : lineDef}" stroke-width="${hi ? 3.5 : 1.8}" />`;
+        svg += `<line x1="${x3}" y1="${leafY(i)}" x2="${xEnd - 34}" y2="${leafY(i)}" stroke="${hi ? activeC : lineDef}" stroke-width="${hi ? 2.5 : 1.4}" stroke-dasharray="4 3" />`;
+      });
+
+      svg += `<circle cx="${x0}" cy="${yStart}" r="8" fill="#4f46e5" />`;
+
+      ['G', 'A'].forEach((c1, i1) => {
+        const hi = isPath(c1);
+        const sc = c1 === 'G' ? '#0d9488' : '#d97706';
+        svg += `<circle cx="${x1}" cy="${y1[i1]}" r="13" fill="${hi ? activeC : nodeBg}" stroke="${hi ? activeC : sc}" stroke-width="2.5" />`;
+        svg += `<text x="${x1}" y="${y1[i1] + 4}" text-anchor="middle" font-size="12" font-weight="800" fill="${hi ? '#ffffff' : sc}">${c1}</text>`;
+      });
+
+      ['GG', 'GA', 'AG', 'AA'].forEach((p, idx) => {
+        const ch = p[1];
+        const hi = isPath(p);
+        const sc = ch === 'G' ? '#0d9488' : '#d97706';
+        svg += `<circle cx="${x2}" cy="${y2[idx]}" r="12" fill="${hi ? activeC : nodeBg}" stroke="${hi ? activeC : sc}" stroke-width="2.2" />`;
+        svg += `<text x="${x2}" y="${y2[idx] + 4}" text-anchor="middle" font-size="11" font-weight="800" fill="${hi ? '#ffffff' : sc}">${ch}</text>`;
+      });
+
+      leaves.forEach((lf, i) => {
+        const ch = lf[2];
+        const hi = selectedTreePath === lf;
+        const sc = ch === 'G' ? '#0d9488' : '#d97706';
+        svg += `<circle cx="${x3}" cy="${leafY(i)}" r="11" fill="${hi ? activeC : nodeBg}" stroke="${hi ? activeC : sc}" stroke-width="2" />`;
+        svg += `<text x="${x3}" y="${leafY(i) + 4}" text-anchor="middle" font-size="10" font-weight="800" fill="${hi ? '#ffffff' : sc}">${ch}</text>`;
+
+        svg += `<g class="tree-leaf cursor-pointer" data-leaf="${lf}">
+          <rect x="${xEnd - 30}" y="${leafY(i) - 13}" width="60" height="26" rx="8" fill="${hi ? activeC : (isDark ? '#1e293b' : '#ffffff')}" stroke="${hi ? '#d97706' : (isDark ? '#475569' : '#cbd5e1')}" stroke-width="1.8" />
+          <text x="${xEnd}" y="${leafY(i) + 4}" text-anchor="middle" font-family="monospace" font-size="12" font-weight="800" fill="${hi ? '#0f172a' : txtDef}">${lf}</text>
+        </g>`;
+      });
+
+      document.getElementById('t2-tree-svg').innerHTML = svg;
+      document.querySelectorAll('.tree-leaf').forEach(g => {
+        g.addEventListener('click', () => {
+          selectedTreePath = g.dataset.leaf;
+          document.getElementById('t2-tree-info').textContent = `Jalur disorot: Awal → ${selectedTreePath[0]} → ${selectedTreePath[1]} → ${selectedTreePath[2]} (${selectedTreePath})`;
+          renderTree();
+        });
+      });
+    }
+
+    function buildDice2Table() {
+      const tbl = document.getElementById('t2-dice2-table');
+      let html = `<thead><tr class="bg-indigo-50 dark:bg-indigo-950/60 text-indigo-800 dark:text-indigo-200"><th class="p-2 border border-slate-200 dark:border-slate-700 whitespace-nowrap">Dadu I \\ II</th>`;
+      for (let j = 1; j <= 6; j++) html += `<th class="p-2 border border-slate-200 dark:border-slate-700 font-bold">${j}</th>`;
+      html += `</tr></thead><tbody>`;
+      for (let i = 1; i <= 6; i++) {
+        html += `<tr><th class="p-2 bg-indigo-50/70 dark:bg-indigo-950/40 text-indigo-800 dark:text-indigo-200 border border-slate-200 dark:border-slate-700 font-bold">${i}</th>`;
+        for (let j = 1; j <= 6; j++) {
+          html += `<td data-d1="${i}" data-d2="${j}" class="d2-cell p-2 border border-slate-200 dark:border-slate-700 font-mono text-xs cursor-pointer hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition whitespace-nowrap">(${i},${j})</td>`;
+        }
+        html += `</tr>`;
+      }
+      html += `</tbody>`;
+      tbl.innerHTML = html;
+
+      document.querySelectorAll('.d2-cell').forEach(td => {
+        td.addEventListener('click', () => {
+          document.querySelectorAll('.d2-cell').forEach(c => c.classList.remove('bg-amber-400', 'text-slate-900', 'font-extrabold'));
+          td.classList.add('bg-amber-400', 'text-slate-900', 'font-extrabold');
+          const d1 = Number(td.dataset.d1), d2 = Number(td.dataset.d2);
+          document.getElementById('t2-dice2-info').textContent = `Dadu I = ${d1}, Dadu II = ${d2} → Jumlah = ${d1 + d2}`;
+        });
+      });
+    }
+
+    function buildCoinDiceTable() {
+      const tbl = document.getElementById('t2-cd-table');
+      let html = `<thead><tr class="bg-teal-50 dark:bg-teal-950/60 text-teal-800 dark:text-teal-200"><th class="p-2.5 border border-slate-200 dark:border-slate-700 whitespace-nowrap">Koin \\ Dadu</th>`;
+      for (let j = 1; j <= 6; j++) html += `<th class="p-2.5 border border-slate-200 dark:border-slate-700 font-bold">${j}</th>`;
+      html += `</tr></thead><tbody>`;
+      ['G', 'A'].forEach(k => {
+        html += `<tr><th class="p-2.5 bg-teal-50/70 dark:bg-teal-950/40 text-teal-800 dark:text-teal-200 border border-slate-200 dark:border-slate-700 font-bold">${k === 'G' ? 'G (Gambar)' : 'A (Angka)'}</th>`;
+        for (let j = 1; j <= 6; j++) {
+          html += `<td data-cd="${k}${j}" class="cd-cell p-2.5 border border-slate-200 dark:border-slate-700 font-mono text-xs sm:text-sm cursor-pointer hover:bg-teal-100 dark:hover:bg-teal-900/50 transition whitespace-nowrap">${k}${j}</td>`;
+        }
+        html += `</tr>`;
+      });
+      html += `</tbody>`;
+      tbl.innerHTML = html;
+
+      document.querySelectorAll('.cd-cell').forEach(td => {
+        td.addEventListener('click', () => {
+          document.querySelectorAll('.cd-cell').forEach(c => c.classList.remove('bg-amber-400', 'text-slate-900', 'font-extrabold'));
+          td.classList.add('bg-amber-400', 'text-slate-900', 'font-extrabold');
+          const v = td.dataset.cd;
+          document.getElementById('t2-cd-info').textContent = `Terpilih: ${v} (${v[0] === 'G' ? 'Gambar' : 'Angka'} & Mata Dadu ${v[1]})`;
+        });
+      });
+    }
+
+    document.querySelectorAll('.t2-mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const mode = btn.dataset.t2;
+        document.querySelectorAll('.t2-mode-btn').forEach(b => {
+          const active = b === btn;
+          b.className = active
+            ? 't2-mode-btn p-3 rounded-xl text-left border bg-indigo-600 text-white border-indigo-600 transition cursor-pointer'
+            : 't2-mode-btn p-3 rounded-xl text-left border bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-indigo-400 transition cursor-pointer';
+          b.querySelector('span').className = active
+            ? 'block text-[11px] font-semibold opacity-85'
+            : 'block text-[11px] font-semibold text-indigo-600 dark:text-indigo-400';
+        });
+        document.getElementById('t2-panel-tree').classList.toggle('hidden', mode !== 'tree');
+        document.getElementById('t2-panel-dice2').classList.toggle('hidden', mode !== 'dice2');
+        document.getElementById('t2-panel-coindice').classList.toggle('hidden', mode !== 'coindice');
+
+        if (mode === 'tree') {
+          document.getElementById('t2-rule-desc').textContent = 'Setiap koin memiliki 2 kemungkinan hasil (G atau A).';
+          document.getElementById('t2-rule-formula').innerHTML = 'n(S) = 2 &times; 2 &times; 2 = 8';
+        } else if (mode === 'dice2') {
+          document.getElementById('t2-rule-desc').textContent = 'Setiap dadu bersisi enam memiliki 6 kemungkinan mata dadu (1–6).';
+          document.getElementById('t2-rule-formula').innerHTML = 'n(S) = 6 &times; 6 = 36';
+        } else {
+          document.getElementById('t2-rule-desc').textContent = '1 koin (2 sisi) dipasangkan dengan 1 dadu (6 mata dadu).';
+          document.getElementById('t2-rule-formula').innerHTML = 'n(S) = 2 &times; 6 = 12';
+        }
+      });
+    });
+
+    // =========================================================
+    // 4. TAB 3: TITIK SAMPEL & KEJADIAN A — n(A)
+    // =========================================================
+    function renderT3D1(filter) {
+      const rules = {
+        ganjil: n => n % 2 === 1,
+        genap: n => n % 2 === 0,
+        prima: n => [2, 3, 5].includes(n),
+        gt4: n => n > 4
+      };
+      const fn = rules[filter];
+      const A = [];
+      document.getElementById('t3d1-grid').innerHTML = [1, 2, 3, 4, 5, 6].map(n => {
+        const ok = fn(n);
+        if (ok) A.push(n);
+        return `<div class="p-3.5 rounded-xl border text-center font-mono font-extrabold text-lg transition ${
+          ok
+            ? 'bg-emerald-500 text-white border-emerald-600 shadow-sm scale-[1.03]'
+            : 'bg-slate-50 dark:bg-slate-800/50 text-slate-400 border-slate-200 dark:border-slate-700'
+        }">${n}</div>`;
+      }).join('');
+      document.getElementById('t3d1-badge').textContent = `n(A) = ${A.length}`;
+      document.getElementById('t3d1-out').innerHTML = `A = { <strong>${A.join(', ')}</strong> } &nbsp;|&nbsp; <strong class="text-emerald-600 dark:text-emerald-400">n(A) = ${A.length}</strong>`;
+    }
+
+    document.querySelectorAll('.t3d1-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.t3d1-btn').forEach(b => {
+          const active = b === btn;
+          b.className = active
+            ? 't3d1-btn px-3.5 py-2 rounded-xl text-xs font-bold border bg-emerald-600 text-white border-emerald-600 transition cursor-pointer'
+            : 't3d1-btn px-3.5 py-2 rounded-xl text-xs font-bold border bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-emerald-400 transition cursor-pointer';
+        });
+        renderT3D1(btn.dataset.f);
+      });
+    });
+
+    function renderT3K3(filter) {
+      const all = ['GGG', 'GGA', 'GAG', 'GAA', 'AGG', 'AGA', 'AAG', 'AAA'];
+      const count = (s, ch) => s.split('').filter(c => c === ch).length;
+      const rules = {
+        '2g1a': s => count(s, 'G') === 2 && count(s, 'A') === 1,
+        'min2a': s => count(s, 'A') >= 2,
+        'allsame': s => s === 'GGG' || s === 'AAA'
+      };
+      const fn = rules[filter];
+      const A = [];
+      document.getElementById('t3k3-grid').innerHTML = all.map(s => {
+        const ok = fn(s);
+        if (ok) A.push(s);
+        return `<div class="p-3 rounded-xl border text-center font-mono font-extrabold text-sm transition ${
+          ok
+            ? 'bg-amber-400 text-slate-900 border-amber-500 shadow-sm scale-[1.03]'
+            : 'bg-slate-50 dark:bg-slate-800/50 text-slate-400 border-slate-200 dark:border-slate-700'
+        }">${s}</div>`;
+      }).join('');
+      document.getElementById('t3k3-badge').textContent = `n(A) = ${A.length}`;
+      document.getElementById('t3k3-out').innerHTML = `A = { <strong>${A.join(', ')}</strong> } &nbsp;|&nbsp; <strong class="text-amber-600 dark:text-amber-400">n(A) = ${A.length}</strong>`;
+    }
+
+    document.querySelectorAll('.t3k3-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.t3k3-btn').forEach(b => {
+          const active = b === btn;
+          b.className = active
+            ? 't3k3-btn px-3.5 py-2 rounded-xl text-xs font-bold border bg-amber-500 text-white border-amber-500 transition cursor-pointer'
+            : 't3k3-btn px-3.5 py-2 rounded-xl text-xs font-bold border bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-amber-400 transition cursor-pointer';
+        });
+        renderT3K3(btn.dataset.f);
+      });
+    });
+
+    function renderT3D2(filter) {
+      const rules = {
+        sum4: (i, j) => i + j === 4,
+        sum5: (i, j) => i + j === 5,
+        sum7: (i, j) => i + j === 7,
+        kembar: (i, j) => i === j
+      };
+      const fn = rules[filter];
+      const A = [];
+      let html = `<thead><tr class="bg-orange-50 dark:bg-orange-950/60 text-orange-800 dark:text-orange-200"><th class="p-2 border border-slate-200 dark:border-slate-700 whitespace-nowrap">I \\ II</th>`;
+      for (let j = 1; j <= 6; j++) html += `<th class="p-2 border border-slate-200 dark:border-slate-700 font-bold">${j}</th>`;
+      html += `</tr></thead><tbody>`;
+      for (let i = 1; i <= 6; i++) {
+        html += `<tr><th class="p-2 bg-orange-50/70 dark:bg-orange-950/40 text-orange-800 dark:text-orange-200 border border-slate-200 dark:border-slate-700 font-bold">${i}</th>`;
+        for (let j = 1; j <= 6; j++) {
+          const ok = fn(i, j);
+          if (ok) A.push(`(${i},${j})`);
+          html += `<td class="p-2 border border-slate-200 dark:border-slate-700 font-mono text-xs whitespace-nowrap ${
+            ok ? 'bg-orange-400 text-slate-900 font-extrabold' : 'text-slate-400'
+          }">(${i},${j})</td>`;
+        }
+        html += `</tr>`;
+      }
+      html += `</tbody>`;
+      document.getElementById('t3d2-table').innerHTML = html;
+      document.getElementById('t3d2-badge').textContent = `n(A) = ${A.length}`;
+      document.getElementById('t3d2-out').innerHTML = `A = { <strong>${A.join(', ')}</strong> } &nbsp;|&nbsp; <strong class="text-orange-600 dark:text-orange-400">n(A) = ${A.length}</strong>`;
+    }
+
+    document.querySelectorAll('.t3d2-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.t3d2-btn').forEach(b => {
+          const active = b === btn;
+          b.className = active
+            ? 't3d2-btn px-3.5 py-2 rounded-xl text-xs font-bold border bg-orange-500 text-white border-orange-500 transition cursor-pointer'
+            : 't3d2-btn px-3.5 py-2 rounded-xl text-xs font-bold border bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-orange-400 transition cursor-pointer';
+        });
+        renderT3D2(btn.dataset.f);
+      });
+    });
+
+    // =========================================================
+    // 5. TAB 4: KUIS EVALUASI & RAPORT STANDAR B
+    // =========================================================
+    const quizQuestions = [
+      { cat: 'Konsep Dasar', q: 'Himpunan semua hasil yang mungkin terjadi dari suatu percobaan acak disebut...', options: ['Titik sampel', 'Kejadian', 'Ruang sampel (S)', 'Peluang'], ans: 2, exp: 'Ruang sampel (S) adalah himpunan seluruh hasil yang mungkin muncul dari suatu percobaan acak.' },
+      { cat: 'Ruang Sampel', q: 'Banyak anggota ruang sampel n(S) pada pelemparan 2 koin bersamaan adalah...', options: ['2', '4', '6', '8'], ans: 1, exp: 'S = {GG, GA, AG, AA}, sehingga n(S) = 2 × 2 = 4.' },
+      { cat: 'Diagram Pohon', q: 'Pada diagram pohon pelemparan 3 koin, banyak seluruh titik sampelnya adalah...', options: ['6', '8', '12', '16'], ans: 1, exp: 'Menurut aturan perkalian: n(S) = 2 × 2 × 2 = 8.' },
+      { cat: 'Aturan Perkalian', q: 'Banyak anggota ruang sampel n(S) pada pelemparan 1 koin dan 1 dadu bersamaan adalah...', options: ['6', '8', '12', '36'], ans: 2, exp: 'n(S) = 2 × 6 = 12 (G1..G6 dan A1..A6).' },
+      { cat: 'Tabel Silang', q: 'Pada tabel silang pelemparan 2 dadu bersisi enam, nilai n(S) adalah...', options: ['12', '18', '24', '36'], ans: 3, exp: 'Setiap dadu memiliki 6 mata dadu, sehingga n(S) = 6 × 6 = 36.' },
+      { cat: 'Kejadian A', q: 'Pada pelemparan 1 dadu, banyak titik sampel muncul mata dadu ganjil adalah...', options: ['2', '3', '4', '5'], ans: 1, exp: 'A = {1, 3, 5}, sehingga n(A) = 3.' },
+      { cat: 'Kejadian A', q: 'Pada pelemparan 1 dadu, kejadian muncul mata dadu bilangan prima adalah...', options: ['{1, 2, 3, 5}', '{2, 3, 5}', '{2, 4, 6}', '{3, 5}'], ans: 1, exp: 'Ingat: 1 bukan bilangan prima! Jadi A = {2, 3, 5} dan n(A) = 3.' },
+      { cat: 'Kejadian A', q: 'Pada pelemparan 3 koin, banyak titik sampel muncul tepat 2 Gambar & 1 Angka adalah...', options: ['2', '3', '4', '6'], ans: 1, exp: 'A = {GGA, GAG, AGG}, sehingga n(A) = 3.' },
+      { cat: 'Kejadian A', q: 'Pada pelemparan 2 dadu, banyak titik sampel muncul mata dadu berjumlah 4 adalah...', options: ['2', '3', '4', '5'], ans: 1, exp: 'A = {(1,3), (2,2), (3,1)}, sehingga n(A) = 3.' },
+      { cat: 'Penalaran', q: 'Pada pelemparan 2 dadu, mengapa (1, 3) dan (3, 1) dihitung sebagai 2 titik sampel berbeda?', options: ['Karena angkanya berbeda', 'Karena urutan Dadu I dan Dadu II berbeda', 'Karena jumlahnya berbeda', 'Seharusnya dihitung sama'], ans: 1, exp: 'Pada (1, 3) Dadu I muncul 1 dan Dadu II muncul 3, sedangkan pada (3, 1) sebaliknya.' }
+    ];
+
+    const MODULE_TITLE = 'Lab Peluang #1: Ruang Sampel & Titik Sampel';
+    let currentQIdx = 0;
+    let correctCount = 0;
+    let answeredCurrent = false;
+    let studentName = 'Siswa Hebat';
+    let studentClass = '8A';
+    let studentAbsent = '1';
+
+    function initAbsentDropdown() {
+      const absentSelect = document.getElementById('student-absent-input');
+      if (!absentSelect) return;
+      absentSelect.innerHTML = '';
+      for (let i = 1; i <= 40; i++) {
+        const opt = document.createElement('option');
+        opt.value = i;
+        opt.textContent = i;
+        absentSelect.appendChild(opt);
+      }
+    }
+
+    function startQuiz() {
+      const input = document.getElementById('student-name-input').value.trim();
+      studentName = input || 'Siswa Hebat';
+      studentClass = document.getElementById('student-class-input').value || '8A';
+      studentAbsent = document.getElementById('student-absent-input').value || '1';
+      currentQIdx = 0;
+      correctCount = 0;
+      document.getElementById('quiz-start-screen').classList.add('hidden');
+      document.getElementById('quiz-result-screen').classList.add('hidden');
+      document.getElementById('quiz-question-screen').classList.remove('hidden');
+      renderQuizQuestion();
+    }
+
+    function renderQuizQuestion() {
+      answeredCurrent = false;
+      const q = quizQuestions[currentQIdx];
+      const total = quizQuestions.length;
+      document.getElementById('quiz-progress-text').textContent = `Soal ${currentQIdx + 1} dari ${total}`;
+      document.getElementById('quiz-live-score').textContent = `Benar: ${correctCount}`;
+      document.getElementById('quiz-progress-bar').style.width = `${((currentQIdx + 1) / total) * 100}%`;
+      document.getElementById('quiz-category-badge').textContent = q.cat;
+      document.getElementById('quiz-question-text').textContent = q.q;
+      document.getElementById('quiz-feedback').classList.add('hidden');
+      document.getElementById('quiz-next-btn').classList.add('hidden');
+
+      const optContainer = document.getElementById('quiz-options');
+      optContainer.innerHTML = '';
+      const letters = ['A', 'B', 'C', 'D'];
+      q.options.forEach((opt, i) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.id = `q-opt-${i}`;
+        btn.className = 'text-left px-4 py-3 rounded-2xl bg-slate-50 dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 hover:border-indigo-400 dark:hover:border-indigo-500 text-sm font-semibold text-slate-700 dark:text-slate-200 transition flex items-center gap-3 cursor-pointer';
+        btn.innerHTML = `<span class="w-7 h-7 shrink-0 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-xs font-extrabold text-indigo-600 dark:text-indigo-400">${letters[i]}</span><span>${opt}</span>`;
+        btn.onclick = () => selectQuizOption(i);
+        optContainer.appendChild(btn);
+      });
+    }
+
+    function selectQuizOption(selectedIdx) {
+      if (answeredCurrent) return;
+      answeredCurrent = true;
+      const q = quizQuestions[currentQIdx];
+      const fb = document.getElementById('quiz-feedback');
+      fb.classList.remove('hidden');
+
+      for (let i = 0; i < q.options.length; i++) {
+        const btn = document.getElementById(`q-opt-${i}`);
+        btn.classList.add('pointer-events-none');
+        if (i === q.ans) {
+          btn.className = 'text-left px-4 py-3 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 border-2 border-emerald-500 text-sm font-bold text-emerald-800 dark:text-emerald-200 flex items-center gap-3';
+        } else if (i === selectedIdx) {
+          btn.className = 'text-left px-4 py-3 rounded-2xl bg-rose-50 dark:bg-rose-950/60 border-2 border-rose-500 text-sm font-semibold text-rose-800 dark:text-rose-200 flex items-center gap-3';
+        }
+      }
+
+      if (selectedIdx === q.ans) {
+        correctCount++;
+        document.getElementById('quiz-live-score').textContent = `Benar: ${correctCount}`;
+        fb.className = 'rounded-2xl p-4 text-xs sm:text-sm font-medium leading-relaxed bg-emerald-50 dark:bg-emerald-950/50 text-emerald-900 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800';
+        fb.innerHTML = `✅ <strong>Benar!</strong> ${q.exp}`;
+      } else {
+        fb.className = 'rounded-2xl p-4 text-xs sm:text-sm font-medium leading-relaxed bg-rose-50 dark:bg-rose-950/50 text-rose-900 dark:text-rose-200 border border-rose-200 dark:border-rose-800';
+        fb.innerHTML = `❌ <strong>Belum tepat.</strong> ${q.exp}`;
+      }
+
+      const nextBtn = document.getElementById('quiz-next-btn');
+      nextBtn.textContent = currentQIdx === quizQuestions.length - 1 ? 'Lihat Raport & Peringkat 🏆' : 'Soal Berikutnya →';
+      nextBtn.classList.remove('hidden');
+    }
+
+    function nextQuizQuestion() {
+      if (currentQIdx < quizQuestions.length - 1) {
+        currentQIdx++;
+        renderQuizQuestion();
+      } else {
+        showQuizResult();
+      }
+    }
+
+    /* Raport Standar B: Skala Persentase (0-100) */
+    function getRankInfo(score) {
+      if (score === 100) return { name: 'Mythical Immortal', icon: '👑', color: 'text-rose-600 dark:text-rose-400', msg: 'Sempurna! Penguasaanmu tentang ruang sampel, aturan perkalian, diagram pohon, tabel silang, dan n(A) benar-benar tanpa cela!' };
+      if (score >= 90) return { name: 'Mythical Glory', icon: '🌟', color: 'text-fuchsia-600 dark:text-fuchsia-400', msg: 'Luar biasa tinggi! Hanya sedikit lagi menuju kesempurnaan mutlak.' };
+      if (score >= 80) return { name: 'Mythic', icon: '🏆', color: 'text-amber-600 dark:text-amber-400', msg: 'Selamat! Kamu sudah menembus peringkat Mythic dalam memahami Lab Peluang #1!' };
+      if (score >= 70) return { name: 'Legend', icon: '⚡', color: 'text-purple-600 dark:text-purple-400', msg: 'Keren sekali! Pemahamanmu sudah sangat solid. Coba sedikit lagi untuk meraih Mythic!' };
+      if (score >= 50) return { name: 'Epic', icon: '🛡️', color: 'text-teal-600 dark:text-teal-400', msg: 'Bagus! Kamu menguasai sebagian besar materi. Tinjau ulang beberapa konsep peluang agar makin mantap.' };
+      if (score >= 20) return { name: 'Elite', icon: '⚔️', color: 'text-indigo-600 dark:text-indigo-400', msg: 'Terus semangat berlatih! Pelajari kembali simulasi Tab 1–3 untuk naik peringkat lebih tinggi.' };
+      return { name: 'Warrior', icon: '🔰', color: 'text-slate-600 dark:text-slate-300', msg: 'Jangan menyerah! Pelajari kembali eksperimen di Tab 1–3 lalu coba ulangi kuisnya.' };
+    }
+
+    function showQuizResult() {
+      const total = quizQuestions.length;
+      const score = Math.round((correctCount / total) * 100);
+      const rank = getRankInfo(score);
+
+      document.getElementById('quiz-question-screen').classList.add('hidden');
+      document.getElementById('quiz-result-screen').classList.remove('hidden');
+
+      document.getElementById('cert-module-name').textContent = MODULE_TITLE;
+      document.getElementById('cert-student-name').textContent = studentName;
+      document.getElementById('cert-student-meta').textContent = `Kelas ${studentClass} • Absen ${studentAbsent}`;
+      document.getElementById('cert-score').textContent = `${score}%`;
+      document.getElementById('cert-correct-detail').textContent = `${correctCount} / ${total} Benar`;
+      document.getElementById('rank-icon').textContent = rank.icon;
+
+      const rankBadge = document.getElementById('cert-rank-badge');
+      rankBadge.textContent = rank.name;
+      rankBadge.className = `text-xl font-extrabold mt-1 ${rank.color}`;
+      document.getElementById('cert-message').textContent = rank.msg;
+
+      if (score >= 80) {
+        launchConfetti();
+      }
+    }
+
+    function resetQuiz() {
+      document.getElementById('quiz-result-screen').classList.add('hidden');
+      document.getElementById('quiz-start-screen').classList.remove('hidden');
+    }
+
+    function launchConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ['#6366f1', '#8b5cf6', '#14b8a6', '#f59e0b', '#f43f5e', '#38bdf8'];
+      const pieces = Array.from({ length: 130 }, () => ({
+        x: Math.random() * canvas.width, y: -20 - Math.random() * canvas.height * 0.4,
+        w: 6 + Math.random() * 6, h: 8 + Math.random() * 8,
+        vy: 2.5 + Math.random() * 3.5, vx: -1.5 + Math.random() * 3,
+        rot: Math.random() * Math.PI * 2, vr: -0.1 + Math.random() * 0.2,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      }));
+      let frames = 0;
+      function tick() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach(p => {
+          p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+          ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+          ctx.fillStyle = p.color; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        });
+        if (++frames < 220) requestAnimationFrame(tick);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      requestAnimationFrame(tick);
+    }
+
+    // Inisialisasi Awal
+    initTab1Stage();
+    renderTab1(-1);
+    renderTree();
+    buildDice2Table();
+    buildCoinDiceTable();
+    renderT3D1('ganjil');
+    renderT3K3('2g1a');
+    renderT3D2('sum4');
+    initAbsentDropdown();
+  </script>
+</body>
+</html>
